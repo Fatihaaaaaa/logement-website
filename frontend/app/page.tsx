@@ -1,8 +1,9 @@
 "use client";
-import { MapPin } from "lucide-react"; // make sure lucide-react is installed
-import { useEffect, useState } from "react";
 
-// Simple Card component
+import { MapPin } from "lucide-react";
+import React, { useEffect, useState } from "react";
+
+// 🟦 Modern Card
 function Card({
   children,
   className = "",
@@ -11,13 +12,15 @@ function Card({
   className?: string;
 }) {
   return (
-    <div className={`bg-white rounded-2xl shadow p-4 ${className}`}>
+    <div
+      className={`bg-white rounded-xl shadow-md p-5 border border-gray-100 ${className}`}
+    >
       {children}
     </div>
   );
 }
 
-// Simple CardContent component
+// 🟦 Modern CardContent
 function CardContent({
   children,
   className = "",
@@ -25,20 +28,18 @@ function CardContent({
   children: React.ReactNode;
   className?: string;
 }) {
-  return <div className={`p-4 ${className}`}>{children}</div>;
+  return <div className={`space-y-2 ${className}`}>{children}</div>;
 }
 
-// Simple Button component
-import React from "react";
-
-type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
-  className?: string;
-};
-
-function Button({ children, className = "", ...props }: ButtonProps) {
+// 🟦 Modern Button
+function Button({
+  children,
+  className = "",
+  ...props
+}: React.ButtonHTMLAttributes<HTMLButtonElement> & { className?: string }) {
   return (
     <button
-      className={`px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 ${className}`}
+      className={`px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition shadow-sm ${className}`}
       {...props}
     >
       {children}
@@ -46,6 +47,7 @@ function Button({ children, className = "", ...props }: ButtonProps) {
   );
 }
 
+// 🟦 Type des données
 type Annonce = {
   id: number;
   titre: string;
@@ -56,12 +58,13 @@ type Annonce = {
 export default function HomePage() {
   const [annonces, setAnnonces] = useState<Annonce[]>([]);
   const [loading, setLoading] = useState(true);
+
   useEffect(() => {
     console.log("API =", process.env.NEXT_PUBLIC_API_URL);
 
     fetch(`${process.env.NEXT_PUBLIC_API_URL}/annonces/`)
       .then((res) => res.json())
-      .then((data) => {
+      .then((data: Annonce[]) => {
         setAnnonces(data);
         setLoading(false);
       })
@@ -78,6 +81,7 @@ export default function HomePage() {
       </h1>
 
       <div className="grid md:grid-cols-2 gap-6">
+        {/* Annonces */}
         <section>
           <h2 className="text-red-700 font-semibold mb-4">Annonces récentes</h2>
 
@@ -87,15 +91,19 @@ export default function HomePage() {
             annonces.map((annonce) => (
               <Card
                 key={annonce.id}
-                className="mb-4 hover:shadow-lg transition"
+                className="hover:shadow-lg transition-all mb-4"
               >
-                <CardContent className="p-4">
-                  <h3 className="text-lg font-bold">{annonce.titre}</h3>
-                  <p className="text-sm text-gray-600">{annonce.ville}</p>
-                  <p className="text-blue-500 font-semibold mt-2">
+                <CardContent>
+                  <h3 className="text-lg font-bold text-gray-900">
+                    {annonce.titre}
+                  </h3>
+                  <p className="text-gray-600">{annonce.ville}</p>
+
+                  <p className="text-blue-600 font-semibold text-lg">
                     {annonce.prix} €
                   </p>
-                  <Button className="mt-3">Voir détails</Button>
+
+                  <Button className="mt-2">Voir détails</Button>
                 </CardContent>
               </Card>
             ))
@@ -104,9 +112,11 @@ export default function HomePage() {
           )}
         </section>
 
+        {/* Carte */}
         <section>
           <h2 className="text-red-500 font-semibold mb-4">Carte interactive</h2>
-          <div className="bg-white rounded-2xl shadow p-4 flex items-center justify-center h-[500px]">
+
+          <div className="bg-white rounded-2xl shadow p-4 flex items-center justify-center h-[500px] border border-gray-100">
             <MapPin className="text-blue-500 w-8 h-8 mr-2" />
             <span className="text-gray-600">Carte à intégrer ici</span>
           </div>
