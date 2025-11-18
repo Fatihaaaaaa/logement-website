@@ -14,6 +14,7 @@ function CardContent({ children, className = "" }: { children: React.ReactNode; 
 
 // Simple Button component
 import React from "react";
+import apiClient from "./api";
 
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   className?: string;
@@ -39,11 +40,12 @@ type Annonce = {
 export default function HomePage() {
  const [annonces, setAnnonces] = useState<Annonce[]>([]);
   const [loading, setLoading] = useState(true);
+useEffect(() => {
+  console.log("API =", process.env.NEXT_PUBLIC_API_URL);
 
-  useEffect(() => {
-  fetch("http://localhost:8000/api/annonces/")
+  fetch(`${process.env.NEXT_PUBLIC_API_URL}/annonces/`)
     .then((res) => res.json())
-    .then((data: Annonce[]) => {
+    .then((data) => {
       setAnnonces(data);
       setLoading(false);
     })
@@ -52,6 +54,8 @@ export default function HomePage() {
       setLoading(false);
     });
 }, []);
+
+
 
 
   return (
