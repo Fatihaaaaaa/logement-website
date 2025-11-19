@@ -3,10 +3,33 @@ from rest_framework import serializers
 from .models import Product, Cart, Order, Review
 from .models import Annonce
 
+from rest_framework import serializers
+from .models import Annonce
+
+from rest_framework import serializers
+from .models import Annonce
+
 class AnnonceSerializer(serializers.ModelSerializer):
     class Meta:
         model = Annonce
-        fields = '__all__'
+        fields = [
+            'id',
+            'titre',
+            'description',
+            'prix',
+            'surface',
+            'pieces',
+            'ville',
+            'adresse',
+            'latitude',
+            'longitude',
+            'url_source',
+            'created_at',
+            'updated_at',
+            'time',
+            'adverse'
+        ]
+        read_only_fields = ['id', 'created_at', 'updated_at']
 
 class UserSerializer(serializers.ModelSerializer):
     class Meta:

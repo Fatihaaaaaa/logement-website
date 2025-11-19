@@ -1,0 +1,53 @@
+export const annoncesData = [
+  {
+    id: 1,
+    titre: "Appartement lumineux",
+    description: "Bel appartement avec vue dégagée en plein cœur de Paris",
+    prix: 1200,
+    surface: 70,
+    pieces: 3,
+    ville: "Paris",
+    adresse: "123 Avenue des Champs-Élysées, 75008 Paris",
+    latitude: 48.8566,
+    longitude: 2.3522,
+    url_source: "https://example.com/annonce1",
+    time: 15,
+    adverse: 4.5,
+    created_at: "2024-01-15T10:00:00Z",
+    updated_at: "2024-01-15T10:00:00Z"
+  },
+  {
+    id: 2,
+    titre: "Studio moderne",
+    description: "Studio récemment rénové proche du centre-ville de Lyon",
+    prix: 800,
+    surface: 30,
+    pieces: 1,
+    ville: "Lyon",
+    adresse: "45 Rue de la République, 69002 Lyon",
+    latitude: 45.7640,
+    longitude: 4.8357,
+    url_source: "https://example.com/annonce2",
+    time: 10,
+    adverse: 4.2,
+    created_at: "2024-01-16T14:30:00Z",
+    updated_at: "2024-01-16T14:30:00Z"
+  },
+  {
+    id: 3,
+    titre: "Maison avec jardin",
+    description: "Maison familiale avec grand jardin et terrasse à Marseille",
+    prix: 1500,
+    surface: 120,
+    pieces: 4,
+    ville: "Marseille",
+    adresse: "78 Corniche Kennedy, 13007 Marseille",
+    latitude: 43.2965,
+    longitude: 5.3698,
+    url_source: "https://example.com/annonce3",
+    time: 20,
+    adverse: 4.8,
+    created_at: "2024-01-17T09:15:00Z",
+    updated_at: "2024-01-17T09:15:00Z"
+  }
+];

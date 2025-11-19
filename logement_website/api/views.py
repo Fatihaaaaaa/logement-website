@@ -18,10 +18,40 @@ User = get_user_model()
 from .models import Annonce
 from .serializers import AnnonceSerializer
 
+from rest_framework import viewsets
+from .models import Annonce
+from .serializers import AnnonceSerializer
+
+from django.http import JsonResponse
+from django.views import View
+import json
+import os
+
+from rest_framework import viewsets, permissions
+from .models import Annonce
+from .serializers import AnnonceSerializer
+
 class AnnonceViewSet(viewsets.ModelViewSet):
     queryset = Annonce.objects.all()
     serializer_class = AnnonceSerializer
-    permission_classes = [AllowAny]  # Pour tester, ensuite mettez [IsAuthenticated]
+    permission_classes = [permissions.AllowAny]  # Ou IsAuthenticated si besoin
+    
+    def get_queryset(self):
+        queryset = Annonce.objects.all()
+        
+        # Filtres optionnels
+        ville = self.request.query_params.get('ville', None)
+        prix_max = self.request.query_params.get('prix_max', None)
+        surface_min = self.request.query_params.get('surface_min', None)
+        
+        if ville:
+            queryset = queryset.filter(ville__icontains=ville)
+        if prix_max:
+            queryset = queryset.filter(prix__lte=int(prix_max))
+        if surface_min:
+            queryset = queryset.filter(surface__gte=int(surface_min))
+            
+        return queryset
 
 class UserCreate(generics.CreateAPIView):
     queryset = User.objects.all()

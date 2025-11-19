@@ -3,6 +3,7 @@ import {
   Filter,
   Home,
   LogOut,
+  Mail,
   MapPin,
   Search,
   User,
@@ -13,11 +14,7 @@ import "../styles/Home.css";
 
 // Composant Card
 function Card({ children, className = "" }) {
-  return (
-    <div className={`card ${className}`}>
-      {children}
-    </div>
-  );
+  return <div className={`card ${className}`}>{children}</div>;
 }
 
 // Composant Button
@@ -61,17 +58,12 @@ const HomePage = () => {
     window.location.href = "/profil";
   };
 
-  // Données simulées pour les démos
-  const demoAnnonces = [
-    { id: 1, titre: "Appartement lumineux", ville: "Paris", prix: 1200 },
-    { id: 2, titre: "Studio moderne", ville: "Lyon", prix: 800 },
-    { id: 3, titre: "Maison avec jardin", ville: "Marseille", prix: 1500 },
-  ];
-
-  const displayAnnonces = annonces.length > 0 ? annonces : demoAnnonces;
+  const handleContact = () => {
+    window.location.href = "/contact";
+  };
 
   const getUniqueCities = () => {
-    return new Set(displayAnnonces.map((a) => a.ville)).size;
+    return new Set(annonces.map((a) => a.ville)).size;
   };
 
   return (
@@ -91,9 +83,7 @@ const HomePage = () => {
                   e.target.nextSibling.style.display = "flex";
                 }}
               />
-              <div className="logo-fallback">
-                S
-              </div>
+              <div className="logo-fallback">S</div>
             </div>
             <h1 className="logo-text">Synergie</h1>
           </div>
@@ -110,6 +100,16 @@ const HomePage = () => {
             <Button variant="outline" className="nav-btn">
               <Building className="icon-sm" />
               <span>Logement</span>
+            </Button>
+
+            {/* Bouton Contact ajouté ici */}
+            <Button
+              variant="outline"
+              className="nav-btn"
+              onClick={handleContact}
+            >
+              <Mail className="icon-sm" />
+              <span>Contact</span>
             </Button>
 
             {isAuthorized ? (
@@ -152,7 +152,7 @@ const HomePage = () => {
             <div className="panel-header">
               <h2 className="section-title">Liste des logements</h2>
               <div className="listings-count">
-                {displayAnnonces.length} logements disponibles
+                {annonces.length} logements disponibles
               </div>
             </div>
 
@@ -179,32 +179,46 @@ const HomePage = () => {
                   <div className="loading-spinner"></div>
                   <p>Chargement des annonces...</p>
                 </div>
-              ) : (
-                displayAnnonces.map((annonce) => (
+              ) : annonces.length > 0 ? (
+                annonces.map((annonce) => (
                   <Card key={annonce.id} className="listing-card">
-                    <div className="listing-content">
+                    <div>
                       <h3 className="listing-title">{annonce.titre}</h3>
                       <div className="listing-location">
                         <MapPin className="icon-sm" />
-                        <span>{annonce.ville}</span>
+                        <span>
+                          {annonce.ville}{" "}
+                          {annonce.adresse && `- ${annonce.adresse}`}
+                        </span>
                       </div>
                       <div className="listing-features">
-                        <span className="feature">3 pièces</span>
-                        <span className="feature">70m²</span>
-                        <span className="feature">Balcon</span>
+                        <span className="feature">
+                          {annonce.pieces || 3} pièces
+                        </span>
+                        <span className="feature">
+                          {annonce.surface || 70}m²
+                        </span>
+                        {annonce.adverse && (
+                          <span className="feature">⭐ {annonce.adverse}</span>
+                        )}
                       </div>
                       <div className="listing-footer">
                         <div className="price-section">
                           <span className="price">{annonce.prix} €</span>
                           <span className="price-period">/ mois</span>
                         </div>
-                        <Button className="details-btn">
-                          Voir détails
-                        </Button>
+                        <Button className="details-btn">Voir détails</Button>
                       </div>
                     </div>
                   </Card>
                 ))
+              ) : (
+                <Card className="empty-state">
+                  <div className="empty-icon">🏠</div>
+                  <p className="empty-text">
+                    Aucune annonce disponible pour le moment.
+                  </p>
+                </Card>
               )}
             </div>
           </div>
@@ -225,7 +239,7 @@ const HomePage = () => {
                   </p>
                   <div className="map-stats">
                     <span className="stat stat-logements">
-                      {displayAnnonces.length} logements
+                      {annonces.length} logements
                     </span>
                     <span className="stat stat-villes">
                       {getUniqueCities()} villes
