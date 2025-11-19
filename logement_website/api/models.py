@@ -73,20 +73,6 @@ class Order(models.Model):
         super().save(*args, **kwargs)
 
 
-class Review(models.Model):
-    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='reviews')
-    user = models.ForeignKey(User, on_delete=models.CASCADE)
-    rating = models.IntegerField(choices=[(i, i) for i in range(1, 6)])
-    comment = models.TextField(null=True, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    def __str__(self):
-        return f"Review of {self.product.name} by {self.user.username}"
-    
-    class Meta:
-        unique_together = ('product', 'user')
-
 
 from django.db import models
 
