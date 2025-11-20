@@ -6,7 +6,7 @@ from.models import *
 admin.site.register(Product)
 admin.site.register(Cart)
 admin.site.register(Order)
-admin.site.register(Review)
+
 
 from django.contrib import admin
 from .models import Annonce
