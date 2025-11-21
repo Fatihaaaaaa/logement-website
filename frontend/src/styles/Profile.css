@@ -20,7 +20,7 @@
     background: transparent;
     border: 1px solid rgba(255, 255, 255, 0.4);
     color: #f5f5f7;
-    padding: 6px 14px;
+    padding: 4px 14px;
     border-radius: 999px;
     font-size: 0.9rem;
     cursor: pointer;
@@ -50,6 +50,8 @@
     align-items: center;
     justify-content: center;
     overflow: hidden;
+    margin-top: 20px;
+    margin-bottom: 20px;
 }
 
 .profile-avatar-wrapper.large {
@@ -98,7 +100,7 @@
 }
 
 .profile-card {
-    background: rgba(255, 255, 255, 0.02);
+    background: rgba(255, 255, 255, 0.397);
     border-radius: 18px;
     padding: 18px 20px 20px;
     border: 1px solid rgba(255, 255, 255, 0.08);
@@ -233,7 +235,7 @@
 }
 
 .upload-label:hover {
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(224, 224, 17, 0.08);
     border-color: #ffffff;
 }
 

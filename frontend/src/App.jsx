@@ -1,44 +1,41 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import "react-toastify/dist/ReactToastify.css";
-
-// import Navbar from "./components/Navbar"; 
-import { useAuth } from "./auth";
-import RedirectGoogleAuth from "./components/GoogleRedirectHandler";
-import AuthPage from "./pages/AuthPage";
+import React from "react";
+import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
+import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
-import NotFound from "./pages/NotFound";
+import AuthPage from "./pages/AuthPage";
 import Profile from "./pages/Profile";
 import Contact from "./pages/Contact";
+import NotFound from "./pages/NotFound";
+import RedirectGoogleAuth from "./components/GoogleRedirectHandler";
+import { useAuth } from "./auth";
+import MonLogement from "./pages/MonLogement";
 
 function App() {
   const { isAuthorized } = useAuth();
 
-  const ProtectedLogin = () => {
-    return isAuthorized ? (
-      <Navigate to="/" />
-    ) : (
-      <AuthPage initialMethod="login" />
-    );
-  };
-
-  const ProtectedRegister = () => {
-    return isAuthorized ? (
-      <Navigate to="/" />
-    ) : (
-      <AuthPage initialMethod="register" />
-    );
-  };
-
   return (
     <BrowserRouter>
+      <Navbar />
       <Routes>
         <Route path="/login/callback" element={<RedirectGoogleAuth />} />
+
         <Route path="/" element={<Home />} />
 
-       
-        <Route path="/login" element={<ProtectedLogin />} />
-        <Route path="/register" element={<ProtectedRegister />} />
-        <Route path="/profil" element={<Profile />} />
+        {/* AUTH */}
+        <Route path="/login" element={<AuthPage initialMethod="login" />} />
+        <Route path="/register" element={<AuthPage initialMethod="register" />} />
+
+        {/* PAGES PROTEGÉES */}
+        <Route 
+          path="/profil" 
+          element={isAuthorized ? <Profile /> : <Navigate to="/login?redirect=/profil" />} 
+        />
+
+        <Route 
+          path="/logement" 
+          element={isAuthorized ? <MonLogement /> : <Navigate to="/login?redirect=/logement" />} 
+        />
+
         <Route path="/contact" element={<Contact />} />
 
         <Route path="*" element={<NotFound />} />

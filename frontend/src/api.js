@@ -1,27 +1,24 @@
-import axios from "axios";
-import { ACCESS_TOKEN } from "./token";
+// src/api.js
+import axios from 'axios';
 
 const api = axios.create({
-    baseURL: import.meta.env.VITE_API_URL,
+    baseURL: 'http://localhost:8000',
+    headers: {
+        'Content-Type': 'application/json',
+    },
 });
 
 api.interceptors.request.use(
     (config) => {
-        const accessToken = localStorage.getItem(ACCESS_TOKEN);
-
-        if (accessToken) {
-            config.headers.Authorization = `Bearer ${accessToken}`;
+        const token = localStorage.getItem('access_token');
+        if (token) {
+            config.headers.Authorization = `Bearer ${token}`;
         }
-
-        const googleAccessToken = localStorage.getItem("GOOGLE_ACCESS_TOKEN");
-
-        if (googleAccessToken) {
-            config.headers["X-Google-Access-Token"] = googleAccessToken;
-        }
-
         return config;
     },
-    (error) => Promise.reject(error)
+    (error) => {
+        return Promise.reject(error);
+    }
 );
 
 export default api;

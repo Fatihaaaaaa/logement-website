@@ -1,0 +1,148 @@
+.ml-container {
+    padding: 40px;
+    background: #f3f8ff;
+    min-height: 100vh;
+}
+
+/* Layout */
+.ml-layout {
+    display: flex;
+    gap: 30px;
+}
+
+/* LEFT PANEL */
+.ml-list-panel {
+    width: 60%;
+}
+
+.ml-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.ml-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #1f2d5d;
+}
+
+.ml-counter {
+    background: #3d56ff;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 8px;
+}
+
+/* Search */
+.ml-search {
+    display: flex;
+    justify-content: space-between;
+    margin: 20px 0;
+}
+
+.ml-search-bar {
+    display: flex;
+    align-items: center;
+    background: white;
+    padding: 10px;
+    border-radius: 8px;
+    width: 70%;
+    border: 1px solid #d9dff8;
+}
+
+.ml-search-input {
+    border: none;
+    margin-left: 10px;
+    flex: 1;
+    outline: none;
+}
+
+.ml-filter-btn {
+    padding: 10px 15px;
+}
+
+/* Cards */
+.ml-card {
+    background: white;
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+    margin-bottom: 20px;
+}
+
+/* Listing item */
+.ml-item-title {
+    font-weight: 600;
+    font-size: 18px;
+}
+
+.ml-location {
+    display: flex;
+    align-items: center;
+    margin: 6px 0;
+    color: #3d56ff;
+}
+
+.ml-features span {
+    margin-right: 15px;
+    color: #4b4b4b;
+}
+
+.ml-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.ml-price {
+    font-size: 18px;
+    font-weight: bold;
+    color: #1f2d5d;
+}
+
+/* Map */
+.ml-map-panel {
+    width: 40%;
+}
+
+.ml-map-placeholder {
+    text-align: center;
+    padding: 40px 20px;
+    color: #4b4b4b;
+}
+
+.ml-map-icon {
+    width: 50px;
+    height: 50px;
+    color: #3d56ff;
+}
+
+.ml-stats {
+    margin-top: 10px;
+    font-weight: 600;
+}
+
+/* Buttons */
+.ml-btn {
+    padding: 10px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    border: none;
+}
+
+.ml-btn-primary {
+    background: #3d56ff;
+    color: white;
+}
+
+.ml-btn-outline {
+    background: white;
+    border: 1px solid #3d56ff;
+    color: #3d56ff;
+}
+
+.ml-btn-outline:hover {
+    background: #ebefff;
+}

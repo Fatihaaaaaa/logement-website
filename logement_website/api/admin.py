@@ -3,13 +3,6 @@ from django.contrib import admin
 from.models import *
 
 
-admin.site.register(Product)
-admin.site.register(Cart)
-admin.site.register(Order)
-
-
-from django.contrib import admin
-from .models import Annonce
 
 @admin.register(Annonce)
 class AnnonceAdmin(admin.ModelAdmin):
