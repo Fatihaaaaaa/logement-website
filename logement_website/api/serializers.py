@@ -2,22 +2,15 @@ from django.contrib.auth.models import User
 from rest_framework import serializers
 from .models import *
 
-
-
-
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ('id', 'username', 'email', 'password')  # ⭐ AJOUTER EMAIL ⭐
-        extra_kwargs = { 
-            'password': {'write_only': True},
-            'email': {'required': True}  # ⭐ RENDRE EMAIL OBLIGATOIRE ⭐
-        }
+        fields = ('id', 'username', 'password')
+        extra_kwargs = { 'password': {'write_only': True}}
 
     def create(self, validated_data):
         user = User.objects.create_user(**validated_data)
         return user
-
 
 class AnnonceSerializer(serializers.ModelSerializer):
     class Meta:
@@ -34,6 +27,7 @@ class AnnonceSerializer(serializers.ModelSerializer):
             'latitude',
             'longitude',
             'url_source',
+            'images',       
             'created_at',
             'updated_at',
             'time',

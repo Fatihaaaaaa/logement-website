@@ -13,12 +13,18 @@
       "latitude": 48.8566,
       "longitude": 2.3522,
       "url_source": "https://example.com/annonce1",
+      "images": [
+        "/public/annonces/paris1.jpg",
+        "/public/annonces/paris2.jpg",
+        "/public/annonces/paris3.jpg"
+      ],
       "time": 15,
       "adverse": 4.5,
       "created_at": "2024-01-01T12:00:00Z",
       "updated_at": "2024-01-01T12:00:00Z"
     }
   },
+
   {
     "model": "api.annonce",
     "pk": 2,
@@ -33,12 +39,14 @@
       "latitude": 45.764,
       "longitude": 4.8357,
       "url_source": "https://example.com/annonce2",
+      "images": ["/public/annonces/lyon1.jpg", "/public/annonces/lyon2.jpg"],
       "time": 10,
       "adverse": 4.2,
       "created_at": "2024-01-01T12:00:00Z",
       "updated_at": "2024-01-01T12:00:00Z"
     }
   },
+
   {
     "model": "api.annonce",
     "pk": 3,
@@ -53,6 +61,11 @@
       "latitude": 43.2965,
       "longitude": 5.3698,
       "url_source": "https://example.com/annonce3",
+      "images": [
+        "/public/annonces/marseille1.jpg",
+        "/public/annonces/marseille2.jpg",
+        "/public/annonces/marseille3.jpg"
+      ],
       "time": 20,
       "adverse": 4.8,
       "created_at": "2024-01-01T12:00:00Z",

@@ -16,13 +16,13 @@ class Annonce(models.Model):
     latitude = models.FloatField(default=0.0)
     longitude = models.FloatField(default=0.0)
     url_source = models.URLField(max_length=500, blank=True, null=True)
-    created_at = models.DateTimeField(auto_now_add=True)  # IMPORTANT
-    updated_at = models.DateTimeField(auto_now=True)      # IMPORTANT
+
+    images = models.JSONField(default=list, blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
     time = models.IntegerField(default=0, blank=True, null=True)
     adverse = models.FloatField(default=0.0, blank=True, null=True)
-    
+
     class Meta:
         ordering = ['-created_at']
-    
-    def __str__(self):
-        return f"{self.titre} - {self.ville} - {self.prix}€"

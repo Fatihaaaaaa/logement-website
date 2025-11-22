@@ -1,148 +1,501 @@
+/* MonLogement.css */
+
 .ml-container {
-    padding: 40px;
-    background: #f3f8ff;
-    min-height: 100vh;
+  min-height: 100vh;
+  background-color: #f8f9fa;
 }
 
-/* Layout */
 .ml-layout {
-    display: flex;
-    gap: 30px;
+  display: flex;
+  gap: 2rem;
+  padding: 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  align-items: flex-start;
 }
 
-/* LEFT PANEL */
+/* PANEL GAUCHE - Liste des annonces */
 .ml-list-panel {
-    width: 60%;
+  flex: 1;
+  min-width: 0;
 }
 
 .ml-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
 }
 
 .ml-title {
-    font-size: 24px;
-    font-weight: 700;
-    color: #1f2d5d;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0;
 }
 
 .ml-counter {
-    background: #3d56ff;
-    color: white;
-    padding: 6px 12px;
-    border-radius: 8px;
+  background: #007bff;
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 
-/* Search */
 .ml-search {
-    display: flex;
-    justify-content: space-between;
-    margin: 20px 0;
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  align-items: center;
 }
 
 .ml-search-bar {
-    display: flex;
-    align-items: center;
-    background: white;
-    padding: 10px;
-    border-radius: 8px;
-    width: 70%;
-    border: 1px solid #d9dff8;
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
 }
 
 .ml-search-input {
-    border: none;
-    margin-left: 10px;
-    flex: 1;
-    outline: none;
+  width: 100%;
+  padding: 0.75rem 1rem 0.75rem 2.5rem;
+  border: 1px solid #e1e5e9;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  background: white;
+}
+
+.ml-icon {
+  position: absolute;
+  left: 0.75rem;
+  color: #6c757d;
+  width: 1rem;
+  height: 1rem;
+}
+
+.ml-icon-sm {
+  width: 1rem;
+  height: 1rem;
 }
 
 .ml-filter-btn {
-    padding: 10px 15px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
 }
 
-/* Cards */
+/* GRID DES ANNONCES */
+.ml-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
 .ml-card {
-    background: white;
-    border-radius: 12px;
-    padding: 18px;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
-    margin-bottom: 20px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
-/* Listing item */
+.ml-annonce-card {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.ml-annonce-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.ml-annonce-img-container {
+  width: 100%;
+  height: 200px;
+  overflow: hidden;
+}
+
+.ml-annonce-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.ml-annonce-card:hover .ml-annonce-img {
+  transform: scale(1.05);
+}
+
 .ml-item-title {
-    font-weight: 600;
-    font-size: 18px;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin: 1rem 1rem 0.5rem;
 }
 
+/* LOCALISATION EN BLEU */
 .ml-location {
-    display: flex;
-    align-items: center;
-    margin: 6px 0;
-    color: #3d56ff;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #007bff;
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin: 0 1rem 0.5rem;
 }
 
-.ml-features span {
-    margin-right: 15px;
-    color: #4b4b4b;
+.ml-features {
+  display: flex;
+  gap: 1rem;
+  margin: 0 1rem 1rem;
+  font-size: 0.875rem;
+  color: #495057;
 }
 
 .ml-footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  border-top: 1px solid #f1f3f4;
+  margin-top: auto;
 }
 
+/* PRIX EN GRAS */
 .ml-price {
-    font-size: 18px;
-    font-weight: bold;
-    color: #1f2d5d;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #1a1a1a;
 }
 
-/* Map */
-.ml-map-panel {
-    width: 40%;
-}
-
-.ml-map-placeholder {
-    text-align: center;
-    padding: 40px 20px;
-    color: #4b4b4b;
-}
-
-.ml-map-icon {
-    width: 50px;
-    height: 50px;
-    color: #3d56ff;
-}
-
-.ml-stats {
-    margin-top: 10px;
-    font-weight: 600;
-}
-
-/* Buttons */
+/* BOUTONS */
 .ml-btn {
-    padding: 10px 15px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: 600;
-    border: none;
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 6px;
+  font-weight: 500;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  display: inline-block;
 }
 
 .ml-btn-primary {
-    background: #3d56ff;
-    color: white;
+  background-color: #007bff;
+  color: white;
+}
+
+.ml-btn-primary:hover {
+  background-color: #0056b3;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0, 123, 255, 0.3);
 }
 
 .ml-btn-outline {
-    background: white;
-    border: 1px solid #3d56ff;
-    color: #3d56ff;
+  background-color: transparent;
+  color: #007bff;
+  border: 1px solid #007bff;
 }
 
 .ml-btn-outline:hover {
-    background: #ebefff;
+  background-color: #007bff;
+  color: white;
+}
+
+/* PANEL DROIT - Carte */
+.ml-map-panel {
+  width: 420px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 6rem;
+  height: fit-content;
+  margin-top: 4rem;
+}
+
+.ml-map-card {
+  background: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  height: 550px;
+  display: flex;
+  flex-direction: column;
+}
+
+.ml-map-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: 1rem;
+  text-align: center;
+}
+
+.ml-map-placeholder {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: #f8f9fa;
+  border: 2px dashed #dee2e6;
+  border-radius: 8px;
+  padding: 2rem;
+  text-align: center;
+  color: #6c757d;
+}
+
+.ml-map-icon {
+  width: 3rem;
+  height: 3rem;
+  color: #6c757d;
+  margin-bottom: 1rem;
+}
+
+.ml-stats {
+  display: flex;
+  gap: 2rem;
+  margin-top: 1.5rem;
+  justify-content: center;
+}
+
+.ml-stats span {
+  background: white;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #007bff;
+  border: 1px solid #007bff;
+}
+
+/* MODAL STYLES */
+.ml-modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  padding: 2rem;
+}
+
+.ml-modal {
+  background: white;
+  border-radius: 12px;
+  max-width: 900px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  display: flex;
+  position: relative;
+}
+
+.ml-modal-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: #6c757d;
+  z-index: 10;
+}
+
+.ml-modal-close:hover {
+  color: #000;
+}
+
+.ml-modal-left {
+  flex: 1;
+  padding: 2rem;
+}
+
+.ml-modal-right {
+  flex: 1;
+  padding: 2rem;
+  border-left: 1px solid #e1e5e9;
+}
+
+.ml-modal-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  color: #1a1a1a;
+}
+
+.ml-slider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.ml-slider-btn {
+  background: rgba(0, 0, 0, 0.5);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 2rem;
+  height: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 1.2rem;
+}
+
+.ml-slider-btn:hover {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.ml-slider-image-wrapper {
+  flex: 1;
+  height: 300px;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.ml-slider-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ml-slider-dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.ml-slider-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #dee2e6;
+  cursor: pointer;
+}
+
+.ml-slider-dot.active {
+  background: #007bff;
+}
+
+.ml-modal-infos {
+  margin: 1.5rem 0;
+}
+
+.ml-modal-infos p {
+  margin: 0.5rem 0;
+  color: #495057;
+}
+
+.ml-modal-map {
+  margin-top: 2rem;
+}
+
+.ml-modal-map h4 {
+  margin-bottom: 1rem;
+  color: #1a1a1a;
+}
+
+.ml-modal-map-placeholder {
+  background: #f8f9fa;
+  border: 2px dashed #dee2e6;
+  border-radius: 8px;
+  padding: 2rem;
+  text-align: center;
+  color: #6c757d;
+}
+
+/* Loading et états */
+.ml-loading {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-content: center;
+  padding: 3rem;
+  color: #6c757d;
+}
+
+.ml-spinner {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid #f3f3f3;
+  border-top: 2px solid #007bff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .ml-layout {
+    flex-direction: column;
+    padding: 1rem;
+  }
+
+  .ml-map-panel {
+    width: 100%;
+    position: static;
+    order: -1;
+    margin-top: 0;
+    top: 0;
+  }
+
+  .ml-map-card {
+    height: 350px;
+  }
+
+  .ml-modal {
+    flex-direction: column;
+    max-height: 95vh;
+  }
+
+  .ml-modal-right {
+    border-left: none;
+    border-top: 1px solid #e1e5e9;
+  }
+}
+
+@media (max-width: 768px) {
+  .ml-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ml-search {
+    flex-direction: column;
+  }
+
+  .ml-search-bar {
+    width: 100%;
+  }
+
+  .ml-header {
+    flex-direction: column;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+
+  .ml-modal-backdrop {
+    padding: 1rem;
+  }
 }
