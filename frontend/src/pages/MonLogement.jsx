@@ -19,29 +19,33 @@ function Button({ children, variant = "primary", ...props }) {
 const MonLogement = () => {
   const [annonces, setAnnonces] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState(""); // État pour la recherche
   const { isAuthorized } = useAuth();
 
   // Modal "Voir plus"
   const [selectedAnnonce, setSelectedAnnonce] = useState(null);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
+  // Filtrer les annonces basé sur la recherche
+  const filteredAnnonces = annonces.filter(
+    (annonce) =>
+      annonce.titre.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      annonce.ville.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      annonce.description.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
   const getAnnonceImages = (annonce) => {
     const annonceId = annonce.id;
 
-    // Pour Paris (ID 1)
     if (annonceId === 1) {
       return [
         "/annonces/paris1.jpg",
         "/annonces/paris2.jpg",
         "/annonces/paris3.jpg",
       ];
-    }
-    // Pour Lyon (ID 2)
-    else if (annonceId === 2) {
+    } else if (annonceId === 2) {
       return ["/annonces/lyon1.jpg", "/annonces/lyon2.jpg"];
-    }
-    // Pour Marseille (ID 3)
-    else if (annonceId === 3) {
+    } else if (annonceId === 3) {
       return [
         "/annonces/marseille1.jpg",
         "/annonces/marseille2.jpg",
@@ -53,7 +57,7 @@ const MonLogement = () => {
   };
 
   const getUniqueCities = () => {
-    const cities = annonces.map((annonce) => annonce.ville);
+    const cities = filteredAnnonces.map((annonce) => annonce.ville); // Utiliser filteredAnnonces
     return [...new Set(cities.filter((city) => city))].length;
   };
 
@@ -109,7 +113,7 @@ const MonLogement = () => {
           <div className="ml-header">
             <h2 className="ml-title">Liste des logements</h2>
             <div className="ml-counter">
-              {annonces.length} logements disponibles
+              {filteredAnnonces.length} logements disponibles
             </div>
           </div>
 
@@ -121,6 +125,8 @@ const MonLogement = () => {
                 type="text"
                 placeholder="Rechercher un logement..."
                 className="ml-search-input"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
 
@@ -136,8 +142,8 @@ const MonLogement = () => {
               <div className="ml-loading">
                 <div className="ml-spinner"></div> Chargement...
               </div>
-            ) : annonces.length > 0 ? (
-              annonces.map((annonce) => {
+            ) : filteredAnnonces.length > 0 ? (
+              filteredAnnonces.map((annonce) => {
                 const images = getAnnonceImages(annonce);
 
                 return (
@@ -178,7 +184,7 @@ const MonLogement = () => {
                 );
               })
             ) : (
-              <p>Aucune annonce trouvée.</p>
+              <p>Aucune annonce trouvée pour "{searchTerm}"</p>
             )}
           </div>
         </div>
@@ -192,7 +198,7 @@ const MonLogement = () => {
               <p>Carte à venir</p>
 
               <div className="ml-stats">
-                <span>{annonces.length} logements</span>
+                <span>{filteredAnnonces.length} logements</span>
                 <span>{getUniqueCities()} villes</span>
               </div>
             </div>
