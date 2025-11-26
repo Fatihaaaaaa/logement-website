@@ -2,42 +2,53 @@
 import "leaflet/dist/leaflet.css";
 import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
 
-// Créer une icône personnalisée simple
+import L from "leaflet";
+import icon from "leaflet/dist/images/marker-icon.png";
+import iconShadow from "leaflet/dist/images/marker-shadow.png";
 
-const Map = ({ position, annonces = [] }) => {
-  const zoom = 13;
+// Configuration des icônes Leaflet
+let DefaultIcon = L.icon({
+  iconUrl: icon,
+  shadowUrl: iconShadow,
+  iconSize: [25, 41],
+  iconAnchor: [12, 41],
+});
 
-  // Position par défaut (centre de la France)
-  const defaultPosition = position || [46.603354, 1.888334];
+L.Marker.prototype.options.icon = DefaultIcon;
+
+const Map = ({ annonces = [] }) => {
+  // Centrer sur Paris par défaut
+  const parisCenter = [48.8566, 2.3522];
+  const zoom = 12; // Zoom plus proche pour Paris
 
   return (
     <MapContainer
-      center={defaultPosition}
+      center={parisCenter}
       zoom={zoom}
       style={{ height: "100%", width: "100%", borderRadius: "8px" }}
-      scrollWheelZoom={false}
+      scrollWheelZoom={true}
     >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
 
-      {/* Marqueurs pour toutes les annonces */}
       {annonces.map((annonce) => (
         <Marker
           key={annonce.id}
-          position={[
-            annonce.latitude || defaultPosition[0],
-            annonce.longitude || defaultPosition[1],
-          ]}
+          position={[annonce.latitude, annonce.longitude]}
         >
           <Popup>
-            <div>
+            <div style={{ minWidth: "200px" }}>
               <strong>{annonce.titre}</strong>
               <br />
-              {annonce.ville}
+              📍 {annonce.ville}
               <br />
-              {annonce.prix} € / mois
+              🏠 {annonce.surface} m² - {annonce.pieces} pièce(s)
+              <br />
+              💰 {annonce.prix} € / mois
+              <br />
+              <small>{annonce.adresse}</small>
             </div>
           </Popup>
         </Marker>

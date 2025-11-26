@@ -2,7 +2,7 @@ import { Filter, MapPin, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../auth";
-import Map from "../components/Map"; // ⭐ IMPORT DE LA CARTE
+import Map from "../components/Map";
 import "../styles/MonLogement.css";
 
 function Card({ children, className = "" }) {
@@ -30,51 +30,51 @@ const MonLogement = () => {
   // Filtrer les annonces basé sur la recherche
   const filteredAnnonces = annonces.filter(
     (annonce) =>
-      annonce.titre.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      annonce.ville.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      annonce.description.toLowerCase().includes(searchTerm.toLowerCase())
+      annonce.titre?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      annonce.ville?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      annonce.description?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  // Fonction pour obtenir les images d'une annonce
   const getAnnonceImages = (annonce) => {
-    const annonceId = annonce.id;
+    if (!annonce) return [];
 
-    if (annonceId === 1) {
-      return [
-        "/annonces/paris1.jpg",
-        "/annonces/paris2.jpg",
-        "/annonces/paris3.jpg",
-      ];
-    } else if (annonceId === 2) {
-      return ["/annonces/lyon1.jpg", "/annonces/lyon2.jpg"];
-    } else if (annonceId === 3) {
-      return [
-        "/annonces/marseille1.jpg",
-        "/annonces/marseille2.jpg",
-        "/annonces/marseille3.jpg",
-      ];
+    // Utilise directement les images de l'annonce
+    if (annonce.images && annonce.images.length > 0) {
+      return annonce.images;
     }
 
-    return ["/annonces/default-house.jpg"];
+    // Fallback simple si pas d'images
+    return ["https://picsum.photos/400/300?random=default&house"];
   };
 
   const getUniqueCities = () => {
-    const cities = filteredAnnonces.map((annonce) => annonce.ville);
-    return [...new Set(cities.filter((city) => city))].length;
+    const cities = filteredAnnonces
+      .map((annonce) => annonce.ville)
+      .filter(Boolean);
+    return [...new Set(cities)].length;
   };
 
-  // ⭐ FONCTION POUR OBTENIR LA POSITION DE LA CARTE
   const getMapPosition = () => {
     if (filteredAnnonces.length === 0) {
       return [46.603354, 1.888334]; // Centre de la France
     }
 
-    // Calculer le centre moyen de toutes les annonces
+    // Filtrer les annonces avec des coordonnées valides
+    const annoncesWithCoords = filteredAnnonces.filter(
+      (annonce) => annonce.latitude && annonce.longitude
+    );
+
+    if (annoncesWithCoords.length === 0) {
+      return [46.603354, 1.888334];
+    }
+
     const avgLat =
-      filteredAnnonces.reduce((sum, annonce) => sum + annonce.latitude, 0) /
-      filteredAnnonces.length;
+      annoncesWithCoords.reduce((sum, annonce) => sum + annonce.latitude, 0) /
+      annoncesWithCoords.length;
     const avgLng =
-      filteredAnnonces.reduce((sum, annonce) => sum + annonce.longitude, 0) /
-      filteredAnnonces.length;
+      annoncesWithCoords.reduce((sum, annonce) => sum + annonce.longitude, 0) /
+      annoncesWithCoords.length;
 
     return [avgLat, avgLng];
   };
@@ -103,22 +103,32 @@ const MonLogement = () => {
   };
 
   useEffect(() => {
-    fetch(`http://localhost:8000/api/annonces/`)
-      .then((res) => res.json())
-      .then((data) => {
-        console.log("📥 Données reçues:", data);
-        if (data && Array.isArray(data)) {
-          setAnnonces(data);
-        } else {
-          console.error("❌ Structure de données inattendue:", data);
-          setAnnonces([]);
+    const fetchAnnonces = async () => {
+      try {
+        setLoading(true);
+
+        console.log("🌐 Fetching data from Django API...");
+
+        const response = await fetch("http://localhost:8000/api/annonces/");
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
         }
+
+        const data = await response.json();
+
+        console.log("📥 Données reçues de l'API:", data);
+
+        setAnnonces(data);
+      } catch (err) {
+        console.error("❌ Erreur lors du fetch:", err);
+        setAnnonces([]);
+      } finally {
         setLoading(false);
-      })
-      .catch((error) => {
-        console.error("❌ Erreur fetch:", error);
-        setLoading(false);
-      });
+      }
+    };
+
+    fetchAnnonces();
   }, []);
 
   if (!isAuthorized) return <Navigate to="/login" replace />;
@@ -202,7 +212,14 @@ const MonLogement = () => {
                 );
               })
             ) : (
-              <p>Aucune annonce trouvée pour "{searchTerm}"</p>
+              <div className="ml-no-results">
+                <p>
+                  Aucune annonce trouvée {searchTerm && `pour "${searchTerm}"`}
+                </p>
+                {annonces.length === 0 && !loading && (
+                  <p>Aucune annonce disponible pour le moment.</p>
+                )}
+              </div>
             )}
           </div>
         </div>
@@ -211,7 +228,6 @@ const MonLogement = () => {
         <div className="ml-map-panel">
           <Card className="ml-map-card">
             <h3 className="ml-map-title">Carte des logements</h3>
-            {/* ⭐ REMPLACER LE PLACEHOLDER PAR LA VRAIE CARTE */}
             <div className="ml-map-container">
               <Map position={getMapPosition()} annonces={filteredAnnonces} />
             </div>
@@ -252,7 +268,7 @@ const MonLogement = () => {
                   />
                 </div>
 
-                <button className="ml-slider-btn" onClick={nextImage}>
+                <button className="ml-modal-slider-btn" onClick={nextImage}>
                   ›
                 </button>
               </div>
@@ -279,7 +295,8 @@ const MonLogement = () => {
                   <strong>Ville :</strong> {selectedAnnonce.ville}
                 </p>
                 <p>
-                  <strong>Adresse :</strong> {selectedAnnonce.adresse}
+                  <strong>Adresse :</strong>{" "}
+                  {selectedAnnonce.adresse || "Non spécifiée"}
                 </p>
                 <p>
                   <strong>Surface :</strong> {selectedAnnonce.surface} m²
@@ -290,16 +307,26 @@ const MonLogement = () => {
                 <p>
                   <strong>Prix :</strong> {selectedAnnonce.prix} € / mois
                 </p>
+                {selectedAnnonce.time && (
+                  <p>
+                    <strong>Temps de transport :</strong> {selectedAnnonce.time}{" "}
+                    min
+                  </p>
+                )}
+                {selectedAnnonce.adverse && (
+                  <p>
+                    <strong>Note :</strong> {selectedAnnonce.adverse}/5
+                  </p>
+                )}
               </div>
 
               <div className="ml-modal-map">
                 <h4>Localisation</h4>
-                {/* ⭐ CARTE DANS LE MODAL AUSSI */}
                 <div className="ml-modal-map-container">
                   <Map
                     position={[
-                      selectedAnnonce.latitude,
-                      selectedAnnonce.longitude,
+                      selectedAnnonce.latitude || 48.8566,
+                      selectedAnnonce.longitude || 2.3522,
                     ]}
                     annonces={[selectedAnnonce]}
                   />
