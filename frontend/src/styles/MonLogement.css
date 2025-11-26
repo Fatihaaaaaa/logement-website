@@ -499,3 +499,34 @@
     padding: 1rem;
   }
 }
+/* Styles pour la carte */
+.ml-map-container {
+  height: 400px;
+  width: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.ml-modal-map-container {
+  height: 250px;
+  width: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-top: 10px;
+}
+
+/* Ajustement de la hauteur de la carte principale */
+.ml-map-card {
+  background: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  height: 500px; /* Ajustez selon vos besoins */
+  display: flex;
+  flex-direction: column;
+}
+
+/* Supprimez l'ancien placeholder */
+.ml-map-placeholder {
+  display: none;
+}

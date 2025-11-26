@@ -2,6 +2,7 @@ import { Filter, MapPin, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../auth";
+import Map from "../components/Map"; // ⭐ IMPORT DE LA CARTE
 import "../styles/MonLogement.css";
 
 function Card({ children, className = "" }) {
@@ -19,7 +20,7 @@ function Button({ children, variant = "primary", ...props }) {
 const MonLogement = () => {
   const [annonces, setAnnonces] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState(""); // État pour la recherche
+  const [searchTerm, setSearchTerm] = useState("");
   const { isAuthorized } = useAuth();
 
   // Modal "Voir plus"
@@ -57,8 +58,25 @@ const MonLogement = () => {
   };
 
   const getUniqueCities = () => {
-    const cities = filteredAnnonces.map((annonce) => annonce.ville); // Utiliser filteredAnnonces
+    const cities = filteredAnnonces.map((annonce) => annonce.ville);
     return [...new Set(cities.filter((city) => city))].length;
+  };
+
+  // ⭐ FONCTION POUR OBTENIR LA POSITION DE LA CARTE
+  const getMapPosition = () => {
+    if (filteredAnnonces.length === 0) {
+      return [46.603354, 1.888334]; // Centre de la France
+    }
+
+    // Calculer le centre moyen de toutes les annonces
+    const avgLat =
+      filteredAnnonces.reduce((sum, annonce) => sum + annonce.latitude, 0) /
+      filteredAnnonces.length;
+    const avgLng =
+      filteredAnnonces.reduce((sum, annonce) => sum + annonce.longitude, 0) /
+      filteredAnnonces.length;
+
+    return [avgLat, avgLng];
   };
 
   const openAnnonce = (annonce) => {
@@ -192,15 +210,15 @@ const MonLogement = () => {
         {/* PANEL DROIT (CARTE) */}
         <div className="ml-map-panel">
           <Card className="ml-map-card">
-            <h3 className="ml-map-title">Carte</h3>
-            <div className="ml-map-placeholder">
-              <MapPin className="ml-map-icon" />
-              <p>Carte à venir</p>
+            <h3 className="ml-map-title">Carte des logements</h3>
+            {/* ⭐ REMPLACER LE PLACEHOLDER PAR LA VRAIE CARTE */}
+            <div className="ml-map-container">
+              <Map position={getMapPosition()} annonces={filteredAnnonces} />
+            </div>
 
-              <div className="ml-stats">
-                <span>{filteredAnnonces.length} logements</span>
-                <span>{getUniqueCities()} villes</span>
-              </div>
+            <div className="ml-stats">
+              <span>{filteredAnnonces.length} logements</span>
+              <span>{getUniqueCities()} villes</span>
             </div>
           </Card>
         </div>
@@ -275,13 +293,16 @@ const MonLogement = () => {
               </div>
 
               <div className="ml-modal-map">
-                <h4>Carte interactive (à venir)</h4>
-                <div className="ml-modal-map-placeholder">
-                  <MapPin className="ml-map-icon" />
-                  <p>
-                    Ici, tu pourras intégrer une vraie carte (Leaflet, Mapbox…)
-                    avec la position du logement.
-                  </p>
+                <h4>Localisation</h4>
+                {/* ⭐ CARTE DANS LE MODAL AUSSI */}
+                <div className="ml-modal-map-container">
+                  <Map
+                    position={[
+                      selectedAnnonce.latitude,
+                      selectedAnnonce.longitude,
+                    ]}
+                    annonces={[selectedAnnonce]}
+                  />
                 </div>
               </div>
             </div>
