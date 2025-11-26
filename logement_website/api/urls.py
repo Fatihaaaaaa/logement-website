@@ -7,4 +7,6 @@ router.register(r'annonces', AnnonceViewSet)
 
 urlpatterns = [
     path('', include(router.urls)),
+
+    path('annonces/', AnnonceViewSet.as_view({'get': 'list'}), name='annonces-list'),
 ]

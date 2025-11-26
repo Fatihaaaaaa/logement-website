@@ -1,19 +1,46 @@
+/* App.css - VERSION CORRIGÉE */
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Supprimez ou commentez ces styles qui causent le problème */
+/*
 #root {
   max-width: 1280px;
   margin: 0 auto;
   padding: 2rem;
   text-align: center;
 }
+*/
 
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Styles pour la page d'accueil seulement si nécessaire */
+.home-page {
+  text-align: center;
+  padding: 2rem;
+}
+
+/* Conservez les styles des logos si vous en avez besoin */
 .logo {
   height: 6em;
   padding: 1.5em;
   will-change: filter;
   transition: filter 300ms;
 }
+
 .logo:hover {
   filter: drop-shadow(0 0 2em #646cffaa);
 }
+
 .logo.react:hover {
   filter: drop-shadow(0 0 2em #61dafbaa);
 }

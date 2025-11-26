@@ -22,6 +22,7 @@ const AuthForm = ({ method }) => {
     event.preventDefault();
     setLoading(true);
     setError(null);
+    setSuccess(null);
 
     try {
       if (method === "login") {
@@ -35,7 +36,6 @@ const AuthForm = ({ method }) => {
       } else {
         console.log("🔄 Tentative d'inscription...");
 
-        // ⭐⭐ CHANGEMENT ICI : Utiliser la bonne URL ⭐⭐
         const successRegister = await register({
           username,
           email,
@@ -43,16 +43,14 @@ const AuthForm = ({ method }) => {
         });
 
         if (successRegister) {
-          setSuccess("Registration successful. Please login.");
-          setTimeout(() => navigate("/login"), 1500);
+          setSuccess("Inscription réussie ! Redirection...");
+          setTimeout(() => navigate(redirectTo, { replace: true }), 1500);
         } else {
-          setError("Registration failed. Please try again.");
+          setError("L'inscription a échoué. Veuillez réessayer.");
         }
       }
     } catch (err) {
       console.error("❌ ERREUR:", err);
-      console.error("❌ Response:", err.response);
-      console.error("❌ Data:", err.response?.data);
 
       if (err.response?.data) {
         const errorData = err.response.data;
@@ -60,10 +58,10 @@ const AuthForm = ({ method }) => {
           const errorMessages = Object.values(errorData).flat();
           setError(errorMessages.join(", "));
         } else {
-          setError(errorData || "Something went wrong.");
+          setError(errorData || "Une erreur est survenue.");
         }
       } else {
-        setError("Something went wrong. Please check the console.");
+        setError("Une erreur est survenue. Veuillez vérifier la console.");
       }
     } finally {
       setLoading(false);
@@ -76,67 +74,66 @@ const AuthForm = ({ method }) => {
 
   return (
     <div className="form-container">
-      {!loading ? (
-        <form onSubmit={handleSubmit} className="form">
-          <h2>{method === "register" ? "Register" : "Login"}</h2>
-          {error && <div className="error-message">{error}</div>}
-          {success && <div className="success-message">{success}</div>}
+      <form onSubmit={handleSubmit} className="form">
+        <h2>{method === "register" ? "Créer un compte" : "Se connecter"}</h2>
+        {error && <div className="error-message">{error}</div>}
+        {success && <div className="success-message">{success}</div>}
 
-          <div className="form-group">
-            <label>Username:</label>
-            <input
-              type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              required
-            />
-          </div>
-
-          {method === "register" && (
-            <div className="form-group">
-              <label>Email:</label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
-          )}
-
-          <div className="form-group">
-            <label>Password:</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          </div>
-
-          <button type="submit" className="form-button" disabled={loading}>
-            {loading
-              ? "Processing..."
-              : method === "register"
-              ? "Register"
-              : "Login"}
-          </button>
-
-          <button
-            type="button"
-            className="google-button"
-            onClick={handleGoogleLogin}
+        <div className="form-group">
+          <label>Nom d'utilisateur:</label>
+          <input
+            type="text"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            required
             disabled={loading}
-          >
-            <img src={google} className="google-icon" alt="Google" />
-            {method === "register"
-              ? "Register with Google"
-              : "Login with Google"}
-          </button>
-        </form>
-      ) : (
-        <div className="spinner">Loading...</div>
-      )}
+          />
+        </div>
+
+        {method === "register" && (
+          <div className="form-group">
+            <label>Email:</label>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              disabled={loading}
+            />
+          </div>
+        )}
+
+        <div className="form-group">
+          <label>Mot de passe:</label>
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            disabled={loading}
+          />
+        </div>
+
+        <button type="submit" className="form-button" disabled={loading}>
+          {loading
+            ? "Traitement en cours..."
+            : method === "register"
+            ? "S'inscrire"
+            : "Se connecter"}
+        </button>
+
+        <button
+          type="button"
+          className="google-button"
+          onClick={handleGoogleLogin}
+          disabled={loading}
+        >
+          <img src={google} className="google-icon" alt="Google" />
+          {method === "register"
+            ? "S'inscrire avec Google"
+            : "Se connecter avec Google"}
+        </button>
+      </form>
     </div>
   );
 };

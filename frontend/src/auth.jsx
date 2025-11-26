@@ -3,44 +3,91 @@ import { jwtDecode } from 'jwt-decode';
 import api from './api';
 import { ACCESS_TOKEN, REFRESH_TOKEN, GOOGLE_ACCESS_TOKEN } from "./token";
 
-const AuthContext = createContext({
-    isAuthorized: false,
-    user: null,
-    login: () => {},
-    logout: () => {},
-    register: () => {},
-});
+const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
     const [isAuthorized, setIsAuthorized] = useState(false);
     const [user, setUser] = useState(null);
+    const [loading, setLoading] = useState(true);
 
-    const register = useCallback(async (userData) => {
-        try {
-            console.log("🔧 Envoi des données d'inscription:", userData);
-            const response = await api.post("/api/user/register/", userData);
-            console.log("✅ Réponse d'inscription:", response);
-            
-            if (response.status === 201) {
+    // Fonction pour récupérer les infos utilisateur
+    const fetchUserInfo = useCallback(async () => {
+    try {
+        const token = localStorage.getItem(ACCESS_TOKEN);
+        if (!token) return null;
+
+        // ⭐⭐ CORRECTION : Utiliser la bonne URL
+        const response = await fetch('http://localhost:8000/api/user/', {
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            },
+        });
+
+        if (response.ok) {
+            const userData = await response.json();
+            setUser(userData);
+            return userData;
+        }
+        return null;
+    } catch (error) {
+        console.error("Error fetching user info:", error);
+        return null;
+    }
+}, []);
+
+const register = useCallback(async (userData) => {
+    try {
+        console.log("🔧 Envoi des données d'inscription:", userData);
+        
+        // ⭐⭐ CORRECTION : Utiliser la bonne URL d'inscription
+        const response = await fetch('http://localhost:8000/api/user/register/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(userData),
+        });
+
+        console.log("✅ Réponse d'inscription:", response);
+        
+        if (response.status === 201) {
+            // Connexion automatique après inscription
+            const loginResponse = await fetch('http://localhost:8000/api/token/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    username: userData.username,
+                    password: userData.password
+                }),
+            });
+
+            if (loginResponse.ok) {
+                const loginData = await loginResponse.json();
+                localStorage.setItem(ACCESS_TOKEN, loginData.access);
+                if (loginData.refresh) {
+                    localStorage.setItem(REFRESH_TOKEN, loginData.refresh);
+                }
+                
+                // Récupérer les infos utilisateur
+                await fetchUserInfo();
+                setIsAuthorized(true);
                 return true;
             }
-        } catch (error) {
-            console.error("❌ Erreur d'inscription:", error);
-            throw error;
+        } else {
+            const errorData = await response.json();
+            throw new Error(JSON.stringify(errorData));
         }
-        return false;
-    }, []);
+    } catch (error) {
+        console.error("❌ Erreur d'inscription:", error);
+        throw error;
+    }
+    return false;
+}, [fetchUserInfo]);
 
-    const fetchUserInfo = useCallback(async () => {
-        try {
-            const res = await api.get("/api/auth/user/");
-            setUser(res.data);
-            return res.data;
-        } catch {
-            console.error("Error fetching user info");
-            return null;
-        }
-    }, []);
+
 
     const validateGoogleToken = useCallback(async (googleToken) => {
         try {
@@ -61,7 +108,6 @@ export const AuthProvider = ({ children }) => {
         setUser(null);
     }, []);
 
-    // ⭐ SUPPRIMER refreshToken original et garder seulement refreshTokenFixed
     const refreshToken = useCallback(async () => {
         const refresh = localStorage.getItem(REFRESH_TOKEN);
 
@@ -114,8 +160,10 @@ export const AuthProvider = ({ children }) => {
             }
 
         } else {
-            logout();
+            setIsAuthorized(false);
+            setUser(null);
         }
+        setLoading(false);
     }, [refreshToken, validateGoogleToken, fetchUserInfo, logout]);
 
     const login = useCallback(async (credentials) => {
@@ -135,15 +183,16 @@ export const AuthProvider = ({ children }) => {
                 localStorage.setItem(REFRESH_TOKEN, res.data.refresh);
             }
 
-            await checkAuth();
+            // ⭐⭐ NOUVEAU : Récupérer les infos utilisateur après connexion ⭐⭐
             await fetchUserInfo();
+            setIsAuthorized(true);
             return true;
 
-        } catch {
-            console.error("Login failed");
+        } catch (error) {
+            console.error("Login failed:", error);
             return false;
         }
-    }, [checkAuth, fetchUserInfo]);
+    }, [fetchUserInfo]);
 
     useEffect(() => {
         checkAuth();
@@ -155,6 +204,11 @@ export const AuthProvider = ({ children }) => {
         return () => clearInterval(interval);
     }, [checkAuth]);
 
+    // Fonction pour mettre à jour les données utilisateur
+    const updateUser = useCallback((userData) => {
+        setUser(userData);
+    }, []);
+
     return (
         <AuthContext.Provider value={{
             isAuthorized,
@@ -162,7 +216,9 @@ export const AuthProvider = ({ children }) => {
             login,
             logout,
             register,
-            refreshToken
+            refreshToken,
+            updateUser,
+            loading
         }}>
             {children}
         </AuthContext.Provider>
@@ -170,4 +226,10 @@ export const AuthProvider = ({ children }) => {
 };
 
 // eslint-disable-next-line react-refresh/only-export-components
-export const useAuth = () => useContext(AuthContext);
+export const useAuth = () => {
+    const context = useContext(AuthContext);
+    if (!context) {
+        throw new Error('useAuth must be used within an AuthProvider');
+    }
+    return context;
+};

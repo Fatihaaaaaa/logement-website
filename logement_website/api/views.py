@@ -1,7 +1,7 @@
 from django.shortcuts import redirect
 from django.contrib.auth.models import User
-from rest_framework import generics, viewsets
-from .serializers import UserSerializer,AnnonceSerializer
+from rest_framework import generics, viewsets, status
+from .serializers import UserSerializer, AnnonceSerializer
 from rest_framework.permissions import IsAuthenticated, IsAdminUser, AllowAny
 from allauth.socialaccount.models import SocialToken, SocialAccount
 from django.contrib.auth.decorators import login_required
@@ -11,14 +11,10 @@ from django.http import JsonResponse
 from rest_framework.response import Response
 from django.views.decorators.csrf import csrf_exempt
 import json
-from .models import*
+from .models import *
 from rest_framework import viewsets, permissions
 
-
-
 User = get_user_model()
-
-
 
 class AnnonceViewSet(viewsets.ModelViewSet):
     queryset = Annonce.objects.all()
@@ -30,36 +26,61 @@ class AnnonceViewSet(viewsets.ModelViewSet):
         
         # Filtres optionnels
         ville = self.request.query_params.get('ville', None)
+        prix_min = self.request.query_params.get('prix_min', None)
         prix_max = self.request.query_params.get('prix_max', None)
         surface_min = self.request.query_params.get('surface_min', None)
+        surface_max = self.request.query_params.get('surface_max', None)
+        pieces = self.request.query_params.get('pieces', None)
         
         if ville:
             queryset = queryset.filter(ville__icontains=ville)
+        if prix_min:
+            queryset = queryset.filter(prix__gte=int(prix_min))
         if prix_max:
             queryset = queryset.filter(prix__lte=int(prix_max))
         if surface_min:
             queryset = queryset.filter(surface__gte=int(surface_min))
+        if surface_max:
+            queryset = queryset.filter(surface__lte=int(surface_max))
+        if pieces:
+            queryset = queryset.filter(pieces=int(pieces))
             
         return queryset
-
-
-
 
 class UserCreate(generics.CreateAPIView):
     queryset = User.objects.all()
     serializer_class = UserSerializer
     permission_classes = [AllowAny]
 
+# Dans views.py - MODIFIEZ UserDetailView
 class UserDetailView(generics.RetrieveUpdateAPIView):
-    queryset = User.objects.all()
     serializer_class = UserSerializer
     permission_classes = [IsAuthenticated]
 
     def get_object(self):
-        return self.request.user
+        user = self.request.user
+        print(f"🔍 [DEBUG] UserDetailView - User connecté: {user.username} (ID: {user.id})")
+        print(f"🔍 [DEBUG] Headers Auth: {self.request.headers.get('Authorization')}")
+        print(f"🔍 [DEBUG] Session: {self.request.session}")
+        return user
 
-  
+    def retrieve(self, request, *args, **kwargs):
+        instance = self.get_object()
+        print(f"🔍 [DEBUG] Retrieving user: {instance.username} (ID: {instance.id})")
+        serializer = self.get_serializer(instance)
+        return Response(serializer.data)
 
+    def update(self, request, *args, **kwargs):
+        instance = self.get_object()
+        print(f"🔍 [DEBUG] Updating user: {instance.username} (ID: {instance.id})")
+        print(f"🔍 [DEBUG] Data received: {request.data}")
+        
+        serializer = self.get_serializer(instance, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        self.perform_update(serializer)
+        
+        print(f"🔍 [DEBUG] User after update: {instance.username} (ID: {instance.id})")
+        return Response(serializer.data)
 
 @login_required
 def google_login_callback(request):
@@ -84,7 +105,6 @@ def google_login_callback(request):
     else:
         print('No Google token found for user', user)
         return redirect(f'http://localhost:5173/login/callback/?error=NoGoogleToken')
-
 
 @csrf_exempt
 def validate_google_token(request):

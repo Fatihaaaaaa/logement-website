@@ -1,0 +1,231 @@
+/* Filters.css - VERSION MODERNE ET PROPRE */
+
+.filters-page-container {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 40px 20px;
+  min-height: calc(100vh - 80px);
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  width: 100%;
+}
+
+.filters-form {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  padding: 40px;
+  border-radius: 20px;
+  width: 480px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15), 0 4px 6px rgba(0, 0, 0, 0.05);
+  color: #2d3748;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* TITLE */
+.filters-form h2 {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 30px;
+  text-align: center;
+  color: #2d3748;
+  position: relative;
+}
+
+.filters-form h2::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 3px;
+  background: linear-gradient(90deg, #667eea, #764ba2);
+  border-radius: 2px;
+}
+
+/* LABELS AND INPUTS */
+.filters-form label {
+  font-weight: 600;
+  margin-bottom: 8px;
+  display: block;
+  color: #4a5568;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.filters-form input[type="text"],
+.filters-form input[type="number"] {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 2px solid #e2e8f0;
+  background: #ffffff;
+  font-size: 15px;
+  outline: none;
+  transition: all 0.3s ease;
+  margin-top: 6px;
+  margin-bottom: 20px;
+  font-family: inherit;
+}
+
+.filters-form input:focus {
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  background-color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.filters-form input::placeholder {
+  color: #a0aec0;
+  font-weight: 400;
+}
+
+/* GROUPED INPUTS */
+.filters-form-group {
+  margin-bottom: 24px;
+}
+
+.filters-range-inputs {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.filters-range-inputs input {
+  flex: 1;
+}
+
+.filters-range-separator {
+  color: #a0aec0;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+/* SUBMIT BUTTON */
+.filters-submit-button {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+  padding: 16px 24px;
+  width: 100%;
+  border-radius: 12px;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 10px;
+  position: relative;
+  overflow: hidden;
+}
+
+.filters-submit-button::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.2),
+    transparent
+  );
+  transition: left 0.5s;
+}
+
+.filters-submit-button:hover::before {
+  left: 100%;
+}
+
+.filters-submit-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+}
+
+.filters-submit-button:active {
+  transform: translateY(0);
+}
+
+/* CLEAR BUTTON */
+.filters-clear-button {
+  background: transparent;
+  border: 2px solid #e2e8f0;
+  padding: 14px 24px;
+  width: 100%;
+  border-radius: 12px;
+  color: #4a5568;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 12px;
+}
+
+.filters-clear-button:hover {
+  border-color: #667eea;
+  color: #667eea;
+  background: rgba(102, 126, 234, 0.05);
+  transform: translateY(-1px);
+}
+
+/* RESPONSIVE DESIGN */
+@media (max-width: 768px) {
+  .filters-page-container {
+    padding: 20px 16px;
+  }
+
+  .filters-form {
+    padding: 30px 24px;
+    width: 100%;
+    max-width: 400px;
+  }
+
+  .filters-range-inputs {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .filters-range-separator {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .filters-form {
+    padding: 24px 20px;
+    border-radius: 16px;
+  }
+
+  .filters-form h2 {
+    font-size: 24px;
+  }
+
+  .filters-form input[type="text"],
+  .filters-form input[type="number"] {
+    padding: 12px 14px;
+  }
+}
+
+/* Animation d'apparition */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.filters-form {
+  animation: fadeInUp 0.6s ease-out;
+}
+
+/* Style pour les inputs avec valeur */
+.filters-form input:not(:placeholder-shown) {
+  border-color: #48bb78;
+  background: linear-gradient(90deg, #ffffff, #f0fff4);
+}
