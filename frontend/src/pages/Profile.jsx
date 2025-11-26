@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
 import "../styles/Profile.css";
@@ -8,22 +8,63 @@ const Profile = () => {
   const { user } = useAuth() || {};
 
   // -------------------------
-  // STATES
+  // STATES GLOBAUX DU PROFIL
   // -------------------------
   const [editInfos, setEditInfos] = useState(false);
   const [editCriteres, setEditCriteres] = useState(false);
 
-  const [email, setEmail] = useState(user?.email || "user@gmail.com");
-  const [username, setUsername] = useState(user?.username || "Utilisateur");
-  const [phone, setPhone] = useState("");
-  const [pmr, setPmr] = useState(true);
+  // États persistants pour les données du profil
+  const [profileData, setProfileData] = useState({
+    email: "",
+    username: "",
+    phone: "",
+    pmr: true,
+    budgetMax: 200000,
+    surfaceMin: 70
+  });
 
-  const [budgetMax, setBudgetMax] = useState(200000);
-  const [surfaceMin, setSurfaceMin] = useState(70);
-
+  // -------------------------
+  // DATE DE CRÉATION RÉELLE
+  // -------------------------
   const accountCreationDate = useMemo(() => {
-    return "27 novembre 2025";
-  }, []);
+    // Si l'utilisateur a une date de création dans l'auth, on l'utilise
+    if (user?.date_created) {
+      return new Date(user.date_created).toLocaleDateString('fr-FR', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+    }
+    
+    // Sinon, on utilise la date actuelle (comme si le compte venait d'être créé)
+    return new Date().toLocaleDateString('fr-FR', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    });
+  }, [user]);
+
+  // -------------------------
+  // CHARGEMENT DES DONNÉES AU DÉMARRAGE
+  // -------------------------
+  useEffect(() => {
+    // Charger les données depuis le localStorage ou utiliser les valeurs par défaut
+    const savedProfile = localStorage.getItem('userProfile');
+    
+    if (savedProfile) {
+      setProfileData(JSON.parse(savedProfile));
+    } else {
+      // Valeurs par défaut
+      setProfileData({
+        email: user?.email || "user@gmail.com",
+        username: user?.username || "Utilisateur",
+        phone: "",
+        pmr: true,
+        budgetMax: 200000,
+        surfaceMin: 70
+      });
+    }
+  }, [user]);
 
   // -------------------------
   // PHOTO DE PROFIL
@@ -39,17 +80,56 @@ const Profile = () => {
   };
 
   // -------------------------
-  // SAUVEGARDE
+  // GESTION DES MODIFICATIONS
+  // -------------------------
+  const handleInputChange = (field, value) => {
+    setProfileData(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
+  // -------------------------
+  // SAUVEGARDE RÉELLE
   // -------------------------
   const saveInfos = () => {
-    console.log("Infos envoyées :", { email, username, phone, pmr, avatarFile });
+    // Sauvegarder dans le localStorage
+    localStorage.setItem('userProfile', JSON.stringify(profileData));
+    
+    console.log("✅ Informations sauvegardées :", profileData);
+    
+    // Mettre à jour l'avatar s'il y en a un nouveau
+    if (avatarFile) {
+      localStorage.setItem('userAvatar', avatarPreview);
+      console.log("✅ Avatar sauvegardé");
+    }
+    
     setEditInfos(false);
+    alert("✅ Vos informations ont été sauvegardées !");
   };
 
   const saveCriteres = () => {
-    console.log("Critères envoyés :", { budgetMax, surfaceMin });
+    // Sauvegarder dans le localStorage
+    localStorage.setItem('userProfile', JSON.stringify(profileData));
+    
+    console.log("✅ Critères sauvegardés :", { 
+      budgetMax: profileData.budgetMax, 
+      surfaceMin: profileData.surfaceMin 
+    });
+    
     setEditCriteres(false);
+    alert("✅ Vos critères ont été sauvegardés !");
   };
+
+  // -------------------------
+  // CHARGER L'AVATAR AU DÉMARRAGE
+  // -------------------------
+  useEffect(() => {
+    const savedAvatar = localStorage.getItem('userAvatar');
+    if (savedAvatar) {
+      setAvatarPreview(savedAvatar);
+    }
+  }, []);
 
   // -------------------------
   // RENDU
@@ -66,16 +146,16 @@ const Profile = () => {
       <div className="profile-header">
         <div className="profile-avatar-wrapper">
           {avatarPreview ? (
-            <img src={avatarPreview} className="profile-avatar-img" />
+            <img src={avatarPreview} className="profile-avatar-img" alt="Avatar" />
           ) : (
             <div className="profile-avatar-placeholder">
-              {username[0]?.toUpperCase() || "U"}
+              {profileData.username[0]?.toUpperCase() || "U"}
             </div>
           )}
         </div>
 
         <div className="profile-header-text">
-          <h1>{username}</h1>
+          <h1>{profileData.username}</h1>
           <p>Mon Profil</p>
         </div>
       </div>
@@ -95,10 +175,10 @@ const Profile = () => {
               </button>
             </div>
 
-            <p><strong>Email :</strong> {email}</p>
-            <p><strong>Nom d’utilisateur :</strong> {username}</p>
-            <p><strong>Téléphone :</strong> {phone || "Non renseigné"}</p>
-            <p><strong>PMR :</strong> {pmr ? "Oui" : "Non"}</p>
+            <p><strong>Email :</strong> {profileData.email}</p>
+            <p><strong>Nom d'utilisateur :</strong> {profileData.username}</p>
+            <p><strong>Téléphone :</strong> {profileData.phone || "Non renseigné"}</p>
+            <p><strong>PMR :</strong> {profileData.pmr ? "Oui" : "Non"}</p>
 
             <p className="profile-creation-date">
               Compte créé le <span>{accountCreationDate}</span>
@@ -114,8 +194,8 @@ const Profile = () => {
               </button>
             </div>
 
-            <p><strong>Budget max :</strong> {budgetMax.toLocaleString()} €</p>
-            <p><strong>Surface minimum :</strong> {surfaceMin} m²</p>
+            <p><strong>Budget max :</strong> {profileData.budgetMax.toLocaleString()} €</p>
+            <p><strong>Surface minimum :</strong> {profileData.surfaceMin} m²</p>
           </section>
 
         </div>
@@ -134,55 +214,75 @@ const Profile = () => {
             <div className="edit-left">
               <div className="profile-avatar-wrapper large">
                 {avatarPreview ? (
-                  <img src={avatarPreview} className="profile-avatar-img" />
+                  <img src={avatarPreview} className="profile-avatar-img" alt="Avatar" />
                 ) : (
                   <div className="profile-avatar-placeholder large">
-                    {username[0]?.toUpperCase() || "U"}
+                    {profileData.username[0]?.toUpperCase() || "U"}
                   </div>
                 )}
               </div>
 
               <label className="upload-label">
                 <input type="file" accept="image/*" onChange={handleAvatarChange} className="upload-input" />
-                Charger une photo
+                📸 Charger une photo
               </label>
 
               <div className="pmr-toggle">
-                PMR :
-                <button
-                  type="button"
-                  className={`pmr-btn ${pmr ? "active" : ""}`}
-                  onClick={() => setPmr(true)}
-                >
-                  OUI
-                </button>
-                <button
-                  type="button"
-                  className={`pmr-btn ${!pmr ? "active" : ""}`}
-                  onClick={() => setPmr(false)}
-                >
-                  NON
-                </button>
+                <span>PMR :</span>
+                <div className="pmr-buttons">
+                  <button
+                    type="button"
+                    className={`pmr-btn ${profileData.pmr ? "active" : ""}`}
+                    onClick={() => handleInputChange('pmr', true)}
+                  >
+                    OUI
+                  </button>
+                  <button
+                    type="button"
+                    className={`pmr-btn ${!profileData.pmr ? "active" : ""}`}
+                    onClick={() => handleInputChange('pmr', false)}
+                  >
+                    NON
+                  </button>
+                </div>
               </div>
             </div>
 
             {/* Colonne droite */}
             <div className="edit-right">
               <label>Email</label>
-              <input value={email} onChange={(e) => setEmail(e.target.value)} />
+              <input 
+                type="email"
+                value={profileData.email} 
+                onChange={(e) => handleInputChange('email', e.target.value)}
+                className="edit-input"
+                placeholder="votre@email.com"
+              />
 
-              <label>Nom d’utilisateur</label>
-              <input value={username} onChange={(e) => setUsername(e.target.value)} />
+              <label>Nom d'utilisateur</label>
+              <input 
+                type="text"
+                value={profileData.username} 
+                onChange={(e) => handleInputChange('username', e.target.value)}
+                className="edit-input"
+                placeholder="Votre nom d'utilisateur"
+              />
 
               <label>Téléphone</label>
-              <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+33 ..." />
+              <input 
+                type="tel"
+                value={profileData.phone} 
+                onChange={(e) => handleInputChange('phone', e.target.value)}
+                placeholder="+33 1 23 45 67 89"
+                className="edit-input"
+              />
             </div>
 
           </div>
 
           <div className="profile-edit-actions">
-            <button className="ghost-btn" onClick={() => setEditInfos(false)}>Annuler</button>
-            <button className="primary-btn" onClick={saveInfos}>Enregistrer</button>
+            <button className="ghost-btn" onClick={() => setEditInfos(false)}>❌ Annuler</button>
+            <button className="primary-btn" onClick={saveInfos}>💾 Enregistrer</button>
           </div>
         </div>
       )}
@@ -194,17 +294,31 @@ const Profile = () => {
         <div className="profile-edit">
           <h2 className="edit-title">Modifier mes critères</h2>
 
-          <div className="edit-right">
+          <div className="edit-right full-width">
             <label>Budget maximum (€)</label>
-            <input type="number" value={budgetMax} onChange={(e) => setBudgetMax(Number(e.target.value))} />
+            <input 
+              type="number" 
+              value={profileData.budgetMax} 
+              onChange={(e) => handleInputChange('budgetMax', Number(e.target.value))}
+              className="edit-input"
+              min="0"
+              step="1000"
+            />
 
             <label>Surface minimum (m²)</label>
-            <input type="number" value={surfaceMin} onChange={(e) => setSurfaceMin(Number(e.target.value))} />
+            <input 
+              type="number" 
+              value={profileData.surfaceMin} 
+              onChange={(e) => handleInputChange('surfaceMin', Number(e.target.value))}
+              className="edit-input"
+              min="0"
+              step="5"
+            />
           </div>
 
           <div className="profile-edit-actions">
-            <button className="ghost-btn" onClick={() => setEditCriteres(false)}>Annuler</button>
-            <button className="primary-btn" onClick={saveCriteres}>Enregistrer</button>
+            <button className="ghost-btn" onClick={() => setEditCriteres(false)}>❌ Annuler</button>
+            <button className="primary-btn" onClick={saveCriteres}>💾 Enregistrer</button>
           </div>
         </div>
       )}
