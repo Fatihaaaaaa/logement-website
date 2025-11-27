@@ -1,0 +1,174 @@
+[
+  {
+    "model": "api.annonce",
+    "pk": 1,
+    "fields": {
+      "titre": "Appartement lumineux Champs-Élysées",
+      "description": "Bel appartement avec vue dégagée en plein cœur de Paris, proche des commerces et transports.",
+      "prix": 1200,
+      "surface": 70,
+      "pieces": 3,
+      "ville": "Paris",
+      "adresse": "123 Avenue des Champs-Élysées, 75008 Paris",
+      "latitude": 48.8718,
+      "longitude": 2.3041,
+      "url_source": "https://example.com/annonce1",
+      "images": [
+        "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800&h=600&fit=crop",
+        "https://images.unsplash.com/photo-1484154218962-a197022b5858?w=800&h=600&fit=crop",
+        "https://images.unsplash.com/photo-1560185127-6ed189bf02f4?w=800&h=600&fit=crop"
+      ],
+      "time": 15,
+      "adverse": 4.5,
+      "created_at": "2024-01-01T12:00:00Z",
+      "updated_at": "2024-01-01T12:00:00Z"
+    }
+  },
+  {
+    "model": "api.annonce",
+    "pk": 2,
+    "fields": {
+      "titre": "Studio moderne Le Marais",
+      "description": "Studio récemment rénové dans le quartier historique du Marais, calme et bien desservi.",
+      "prix": 950,
+      "surface": 28,
+      "pieces": 1,
+      "ville": "Paris",
+      "adresse": "15 Rue des Archives, 75004 Paris",
+      "latitude": 48.8584,
+      "longitude": 2.3549,
+      "url_source": "https://example.com/annonce2",
+      "images": [
+        "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800&h=600&fit=crop",
+        "https://images.unsplash.com/photo-1555854871-d4b0f09bdba7?w=800&h=600&fit=crop"
+      ],
+      "time": 8,
+      "adverse": 4.7,
+      "created_at": "2024-01-01T12:00:00Z",
+      "updated_at": "2024-01-01T12:00:00Z"
+    }
+  },
+  {
+    "model": "api.annonce",
+    "pk": 3,
+    "fields": {
+      "titre": "Duplex Montmartre",
+      "description": "Charmant duplex avec vue sur le Sacré-Cœur, dans un immeuble typique parisien.",
+      "prix": 1400,
+      "surface": 55,
+      "pieces": 2,
+      "ville": "Paris",
+      "adresse": "22 Rue Lepic, 75018 Paris",
+      "latitude": 48.8867,
+      "longitude": 2.3377,
+      "url_source": "https://example.com/annonce3",
+      "images": [
+        "https://images.unsplash.com/photo-1513584684374-8bab748fbf90?w=800&h=600&fit=crop",
+        "https://images.unsplash.com/photo-1567767292278-a4f21aa2d36e?w=800&h=600&fit=crop",
+        "https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=800&h=600&fit=crop"
+      ],
+      "time": 12,
+      "adverse": 4.8,
+      "created_at": "2024-01-01T12:00:00Z",
+      "updated_at": "2024-01-01T12:00:00Z"
+    }
+  },
+  {
+    "model": "api.annonce",
+    "pk": 4,
+    "fields": {
+      "titre": "Appartement standing La Défense",
+      "description": "Appartement moderne dans le quartier d'affaires de La Défense, proche du RER et métro.",
+      "prix": 1300,
+      "surface": 65,
+      "pieces": 2,
+      "ville": "Nanterre",
+      "adresse": "45 Avenue de la République, 92000 Nanterre",
+      "latitude": 48.8924,
+      "longitude": 2.2153,
+      "url_source": "https://example.com/annonce4",
+      "images": [
+        "https://images.unsplash.com/photo-1540518614846-7eded102d0bf?w=800&h=600&fit=crop",
+        "https://images.unsplash.com/photo-1586105251261-72a756497a11?w=800&h=600&fit=crop"
+      ],
+      "time": 18,
+      "adverse": 4.3,
+      "created_at": "2024-01-01T12:00:00Z",
+      "updated_at": "2024-01-01T12:00:00Z"
+    }
+  },
+  {
+    "model": "api.annonce",
+    "pk": 5,
+    "fields": {
+      "titre": "Pavillon avec jardin Vincennes",
+      "description": "Pavillon individuel avec jardin clos, proche du bois de Vincennes et métro ligne 1.",
+      "prix": 1800,
+      "surface": 85,
+      "pieces": 3,
+      "ville": "Vincennes",
+      "adresse": "12 Rue de Fontenay, 94300 Vincennes",
+      "latitude": 48.8476,
+      "longitude": 2.4376,
+      "url_source": "https://example.com/annonce5",
+      "images": [
+        "https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=800&h=600&fit=crop",
+        "https://images.unsplash.com/photo-1571624436279-b272aff752b5?w=800&h=600&fit=crop",
+        "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=800&h=600&fit=crop"
+      ],
+      "time": 22,
+      "adverse": 4.6,
+      "created_at": "2024-01-01T12:00:00Z",
+      "updated_at": "2024-01-01T12:00:00Z"
+    }
+  },
+  {
+    "model": "api.annonce",
+    "pk": 6,
+    "fields": {
+      "titre": "Studio étudiant Quartier Latin",
+      "description": "Studio fonctionnel idéal pour étudiant, dans le quartier animé du Quartier Latin.",
+      "prix": 750,
+      "surface": 22,
+      "pieces": 1,
+      "ville": "Paris",
+      "adresse": "8 Rue de la Sorbonne, 75005 Paris",
+      "latitude": 48.8489,
+      "longitude": 2.3443,
+      "url_source": "https://example.com/annonce6",
+      "images": [
+        "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=800&h=600&fit=crop",
+        "https://images.unsplash.com/photo-1555854871-d4b0f09bdba7?w=800&h=600&fit=crop"
+      ],
+      "time": 5,
+      "adverse": 4.2,
+      "created_at": "2024-01-01T12:00:00Z",
+      "updated_at": "2024-01-01T12:00:00Z"
+    }
+  },
+  {
+    "model": "api.annonce",
+    "pk": 7,
+    "fields": {
+      "titre": "Loft d'artiste Bastille",
+      "description": "Grand loft avec hauteur sous plafond, proche de la place de la Bastille.",
+      "prix": 1600,
+      "surface": 75,
+      "pieces": 1,
+      "ville": "Paris",
+      "adresse": "36 Rue de la Roquette, 75011 Paris",
+      "latitude": 48.8547,
+      "longitude": 2.3742,
+      "url_source": "https://example.com/annonce7",
+      "images": [
+        "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&h=600&fit=crop",
+        "https://images.unsplash.com/photo-1536376072261-38c75010e6c9?w=800&h=600&fit=crop",
+        "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&h=600&fit=crop"
+      ],
+      "time": 10,
+      "adverse": 4.9,
+      "created_at": "2024-01-01T12:00:00Z",
+      "updated_at": "2024-01-01T12:00:00Z"
+    }
+  }
+]

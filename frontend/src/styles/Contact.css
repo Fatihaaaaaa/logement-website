@@ -1,0 +1,105 @@
+/* PAGE ENTIÈRE */
+.contact-page {
+    display: flex;
+    justify-content: center;
+    gap: 50px;
+    padding: 60px 20px;
+    background-color: #061649;
+    /* même fond que home */
+    min-height: 100vh;
+    color: white;
+}
+
+/* FORMULAIRE */
+.contact-box {
+    background: #ffffff;
+    padding: 35px;
+    border-radius: 18px;
+    width: 450px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    color: #061649;
+}
+
+.contact-title {
+    font-size: 28px;
+    font-weight: bold;
+    margin-bottom: 5px;
+    text-align: center;
+}
+
+.contact-subtitle {
+    font-size: 14px;
+    opacity: 0.8;
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.contact-form .form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 20px;
+}
+
+.contact-form label {
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.contact-form input,
+.contact-form textarea {
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #c9c9c9;
+    background: #f7f7f7;
+    font-size: 15px;
+    outline: none;
+    transition: 0.2s;
+}
+
+.contact-form textarea {
+    height: 120px;
+    resize: none;
+}
+
+.contact-form input:focus,
+.contact-form textarea:focus {
+    border-color: #3D56FF;
+    box-shadow: 0 0 6px rgba(61, 86, 255, 0.5);
+    background-color: white;
+}
+
+.contact-btn {
+    background: #3D56FF;
+    border: none;
+    padding: 12px 18px;
+    width: 100%;
+    border-radius: 8px;
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.contact-btn:hover {
+    background: #2a3fd6;
+    transform: translateY(-2px);
+}
+
+/* COORDONNÉES */
+.contact-info {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 30px;
+    border-radius: 15px;
+    width: 300px;
+    height: fit-content;
+    text-align: left;
+    backdrop-filter: blur(4px);
+}
+
+.contact-info h2 {
+    margin-bottom: 15px;
+    font-size: 22px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+    padding-bottom: 6px;
+}
