@@ -1,0 +1,10 @@
+Django>=4.2,<5.0
+djangorestframework
+djangorestframework-simplejwt
+django-cors-headers
+whitenoise
+django-allauth
+requests
+cryptography
+Pillow
+faker

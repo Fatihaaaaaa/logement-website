@@ -1,6 +1,6 @@
 from django.shortcuts import redirect
 from django.contrib.auth.models import User
-from rest_framework import generics, viewsets, status
+from rest_framework import generics, viewsets, status, permissions
 from .serializers import UserSerializer, AnnonceSerializer
 from rest_framework.permissions import IsAuthenticated, IsAdminUser, AllowAny
 from allauth.socialaccount.models import SocialToken, SocialAccount
@@ -12,7 +12,6 @@ from rest_framework.response import Response
 from django.views.decorators.csrf import csrf_exempt
 import json
 from .models import *
-from rest_framework import viewsets, permissions
 
 User = get_user_model()
 
@@ -59,27 +58,27 @@ class UserDetailView(generics.RetrieveUpdateAPIView):
 
     def get_object(self):
         user = self.request.user
-        print(f"🔍 [DEBUG] UserDetailView - User connecté: {user.username} (ID: {user.id})")
-        print(f"🔍 [DEBUG] Headers Auth: {self.request.headers.get('Authorization')}")
-        print(f"🔍 [DEBUG] Session: {self.request.session}")
+        print(f"[DEBUG] UserDetailView - User connecté: {user.username} (ID: {user.id})")
+        print(f"[DEBUG] Headers Auth: {self.request.headers.get('Authorization')}")
+        print(f"[DEBUG] Session: {self.request.session}")
         return user
 
     def retrieve(self, request, *args, **kwargs):
         instance = self.get_object()
-        print(f"🔍 [DEBUG] Retrieving user: {instance.username} (ID: {instance.id})")
+        print(f"[DEBUG] Retrieving user: {instance.username} (ID: {instance.id})")
         serializer = self.get_serializer(instance)
         return Response(serializer.data)
 
     def update(self, request, *args, **kwargs):
         instance = self.get_object()
-        print(f"🔍 [DEBUG] Updating user: {instance.username} (ID: {instance.id})")
-        print(f"🔍 [DEBUG] Data received: {request.data}")
+        print(f"[DEBUG] Updating user: {instance.username} (ID: {instance.id})")
+        print(f"[DEBUG] Data received: {request.data}")
         
         serializer = self.get_serializer(instance, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         self.perform_update(serializer)
         
-        print(f"🔍 [DEBUG] User after update: {instance.username} (ID: {instance.id})")
+        print(f"[DEBUG] User after update: {instance.username} (ID: {instance.id})")
         return Response(serializer.data)
 
 @login_required
