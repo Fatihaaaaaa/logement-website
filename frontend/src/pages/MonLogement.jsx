@@ -3,6 +3,7 @@ import { useEffect, useState, useRef } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
 import Map from "../components/Map";
+import Filters from "./Filters"; 
 import "../styles/MonLogement.css";
 
 function Card({ children, className = "" }) {
@@ -33,7 +34,9 @@ const MonLogement = () => {
   const [mapExpanded, setMapExpanded] = useState(false);
   const mapContainerRef = useRef(null);
 
-  // Filtrer les annonces basé sur la recherche
+  // NEW: Filters popup state
+  const [showFilters, setShowFilters] = useState(false);
+
   const filteredAnnonces = annonces.filter(
     (annonce) =>
       annonce.titre?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -41,21 +44,16 @@ const MonLogement = () => {
       annonce.description?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  // Fonction pour obtenir les images d'une annonce
   const getAnnonceImages = (annonce) => {
     if (!annonce) return [];
-
     if (annonce.images && annonce.images.length > 0) {
       return annonce.images;
     }
-
     return ["https://picsum.photos/400/300?random=default&house"];
   };
 
   const getUniqueCities = () => {
-    const cities = filteredAnnonces
-      .map((annonce) => annonce.ville)
-      .filter(Boolean);
+    const cities = filteredAnnonces.map((annonce) => annonce.ville).filter(Boolean);
     return [...new Set(cities)].length;
   };
 
@@ -81,6 +79,7 @@ const MonLogement = () => {
     const avgLat =
       annoncesWithCoords.reduce((sum, annonce) => sum + annonce.latitude, 0) /
       annoncesWithCoords.length;
+
     const avgLng =
       annoncesWithCoords.reduce((sum, annonce) => sum + annonce.longitude, 0) /
       annoncesWithCoords.length;
@@ -115,10 +114,11 @@ const MonLogement = () => {
     setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length);
   };
 
-  const handleFilters = () => {
-    console.log("🎯 Navigation vers /filters");
-    navigate("/filters");
-  };
+  // OLD: navigate("/filters")
+  // const handleFilters = () => navigate("/filters");
+
+  // NEW: open popup
+  const handleFilters = () => setShowFilters(true);
 
   const toggleMapSize = () => {
     setMapExpanded(!mapExpanded);
@@ -146,17 +146,14 @@ const MonLogement = () => {
       setLoading(false);
     } else {
       setLoading(true);
-      console.log("🌐 Chargement des annonces sans filtres...");
-
       fetch(`http://localhost:8000/api/annonces/`)
         .then((res) => res.json())
         .then((data) => {
-          console.log("📥 Données reçues:", data);
           setAnnonces(data);
           setLoading(false);
         })
         .catch((err) => {
-          console.error("❌ Erreur de chargement:", err);
+          console.error("Erreur:", err);
           setLoading(false);
         });
     }
@@ -176,26 +173,28 @@ const MonLogement = () => {
             </div>
           </div>
 
-          {/* BARRE DE RECHERCHE */}
-          <div className="ml-search-container">
-            <div className="ml-search-bar">
-              <Search className="ml-search-icon" size={18} />
-              <input
-                type="text"
-                placeholder="Rechercher un logement..."
-                className="ml-search-input"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </div>
-            <button className="ml-filter-button" onClick={handleFilters}>
-              <Filter size={18} />
-              <span>Filtres</span>
-            </button>
-          </div>
+{/* BARRE DE RECHERCHE */}
+<div className="ml-search-container">
+  <div className="ml-search-bar">
+    <Search className="ml-search-icon" size={18} />
+    <input
+      type="text"
+      placeholder="Rechercher un logement..."
+      className="ml-search-input"
+      value={searchTerm}
+      onChange={(e) => setSearchTerm(e.target.value)}
+    />
+  </div>
 
-          {/* GRID DES LOGEMENTS */}
-          <div className={`ml-grid ${mapExpanded ? "ml-grid-minimized" : ""}`}>
+  <button className="ml-filter-button" onClick={handleFilters}>
+    <Filter size={18} />
+    <span>Filtres</span>
+  </button>
+</div>
+
+
+{/* GRID DES LOGEMENTS */}
+<div className={`ml-grid ${mapExpanded ? "ml-grid-minimized" : ""}`}>
             {loading ? (
               <div className="ml-loading">
                 <div className="ml-spinner"></div> Chargement...
@@ -203,7 +202,6 @@ const MonLogement = () => {
             ) : filteredAnnonces.length > 0 ? (
               filteredAnnonces.map((annonce) => {
                 const images = getAnnonceImages(annonce);
-
                 return (
                   <Card 
                     key={annonce.id} 
@@ -214,10 +212,6 @@ const MonLogement = () => {
                         src={images[0]}
                         alt={annonce.titre}
                         className="ml-annonce-img"
-                        onError={(e) => {
-                          e.target.src =
-                            "https://picsum.photos/400/300?random=default";
-                        }}
                       />
                     </div>
 
@@ -255,16 +249,13 @@ const MonLogement = () => {
                 <p>
                   Aucune annonce trouvée {searchTerm && `pour "${searchTerm}"`}
                 </p>
-                {annonces.length === 0 && !loading && (
-                  <p>Aucune annonce disponible pour le moment.</p>
-                )}
               </div>
             )}
           </div>
         </div>
 
-        {/* PANEL DROIT - CARTE */}
-        <div className={`ml-map-panel ${mapExpanded ? "ml-map-expanded" : ""}`}>
+{/* PANEL DROIT - CARTE */}
+<div className={`ml-map-panel ${mapExpanded ? "ml-map-expanded" : ""}`}>
           <Card className="ml-map-card">
             <div className="ml-map-header">
               <h3 className="ml-map-title">Carte des logements</h3>
@@ -316,7 +307,7 @@ const MonLogement = () => {
               ×
             </button>
 
-            <div className="ml-modal-left">
+                        <div className="ml-modal-left">
               <h2 className="ml-modal-title">{selectedAnnonce.titre}</h2>
 
               <div className="ml-slider">
@@ -440,6 +431,15 @@ const MonLogement = () => {
                 </Button>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* NEW: FILTERS POPUP MODAL */}
+      {showFilters && (
+        <div className="ml-modal-backdrop filters-backdrop" onClick={() => setShowFilters(false)}>
+          <div className="ml-modal filters-modal" onClick={(e) => e.stopPropagation()}>
+            <Filters onClose={() => setShowFilters(false)} />
           </div>
         </div>
       )}
