@@ -11,16 +11,13 @@ const Profile = () => {
   // STATES GLOBAUX DU PROFIL
   // -------------------------
   const [editInfos, setEditInfos] = useState(false);
-  const [editCriteres, setEditCriteres] = useState(false);
 
   // États persistants pour les données du profil
   const [profileData, setProfileData] = useState({
     email: "",
     username: "",
     phone: "",
-    pmr: true,
-    budgetMax: 200000,
-    surfaceMin: 70
+    pmr: true
   });
 
   // -------------------------
@@ -52,16 +49,20 @@ const Profile = () => {
     const savedProfile = localStorage.getItem('userProfile');
     
     if (savedProfile) {
-      setProfileData(JSON.parse(savedProfile));
+      const parsed = JSON.parse(savedProfile);
+      setProfileData({
+        email: parsed.email || user?.email || "user@gmail.com",
+        username: parsed.username || user?.username || "Utilisateur",
+        phone: parsed.phone || "",
+        pmr: parsed.pmr !== undefined ? parsed.pmr : true
+      });
     } else {
       // Valeurs par défaut
       setProfileData({
         email: user?.email || "user@gmail.com",
         username: user?.username || "Utilisateur",
         phone: "",
-        pmr: true,
-        budgetMax: 200000,
-        surfaceMin: 70
+        pmr: true
       });
     }
   }, [user]);
@@ -108,19 +109,6 @@ const Profile = () => {
     alert("✅ Vos informations ont été sauvegardées !");
   };
 
-  const saveCriteres = () => {
-    // Sauvegarder dans le localStorage
-    localStorage.setItem('userProfile', JSON.stringify(profileData));
-    
-    console.log("✅ Critères sauvegardés :", { 
-      budgetMax: profileData.budgetMax, 
-      surfaceMin: profileData.surfaceMin 
-    });
-    
-    setEditCriteres(false);
-    alert("✅ Vos critères ont été sauvegardés !");
-  };
-
   // -------------------------
   // CHARGER L'AVATAR AU DÉMARRAGE
   // -------------------------
@@ -163,7 +151,7 @@ const Profile = () => {
       {/* =========================================================
            MODE AFFICHAGE (AUCUNE SECTION EN ÉDITION)
          ========================================================= */}
-      {!editInfos && !editCriteres && (
+      {!editInfos && (
         <div className="profile-content">
 
           {/* INFOS */}
@@ -183,19 +171,6 @@ const Profile = () => {
             <p className="profile-creation-date">
               Compte créé le <span>{accountCreationDate}</span>
             </p>
-          </section>
-
-          {/* CRITERES */}
-          <section className="profile-card">
-            <div className="profile-card-header">
-              <h2>Critères</h2>
-              <button className="ghost-btn" onClick={() => setEditCriteres(true)}>
-                Modifier
-              </button>
-            </div>
-
-            <p><strong>Budget max :</strong> {profileData.budgetMax.toLocaleString()} €</p>
-            <p><strong>Surface minimum :</strong> {profileData.surfaceMin} m²</p>
           </section>
 
         </div>
@@ -283,42 +258,6 @@ const Profile = () => {
           <div className="profile-edit-actions">
             <button className="ghost-btn" onClick={() => setEditInfos(false)}>❌ Annuler</button>
             <button className="primary-btn" onClick={saveInfos}>💾 Enregistrer</button>
-          </div>
-        </div>
-      )}
-
-      {/* =========================================================
-           MODE EDIT CRITERES
-         ========================================================= */}
-      {editCriteres && (
-        <div className="profile-edit">
-          <h2 className="edit-title">Modifier mes critères</h2>
-
-          <div className="edit-right full-width">
-            <label>Budget maximum (€)</label>
-            <input 
-              type="number" 
-              value={profileData.budgetMax} 
-              onChange={(e) => handleInputChange('budgetMax', Number(e.target.value))}
-              className="edit-input"
-              min="0"
-              step="1000"
-            />
-
-            <label>Surface minimum (m²)</label>
-            <input 
-              type="number" 
-              value={profileData.surfaceMin} 
-              onChange={(e) => handleInputChange('surfaceMin', Number(e.target.value))}
-              className="edit-input"
-              min="0"
-              step="5"
-            />
-          </div>
-
-          <div className="profile-edit-actions">
-            <button className="ghost-btn" onClick={() => setEditCriteres(false)}>❌ Annuler</button>
-            <button className="primary-btn" onClick={saveCriteres}>💾 Enregistrer</button>
           </div>
         </div>
       )}
