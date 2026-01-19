@@ -22,15 +22,6 @@ function Navbar() {
 
         <li>
           <Link
-            to={isAuthorized ? "/logement" : "/login"}
-            className="navbar-link"
-          >
-            Mon Logement
-          </Link>
-        </li>
-
-        <li>
-          <Link
             to={isAuthorized ? "/profil" : "/login"}
             className="navbar-link"
           >
