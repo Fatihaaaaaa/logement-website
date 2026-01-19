@@ -1,4 +1,4 @@
-import { Filter, MapPin, Search } from "lucide-react";
+import { Filter, MapPin, Search, Maximize2, Minimize2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
@@ -28,6 +28,9 @@ const MonLogement = () => {
   // Modal "Voir plus"
   const [selectedAnnonce, setSelectedAnnonce] = useState(null);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  
+  // État pour l'agrandissement de la carte dans la page
+  const [mapExpanded, setMapExpanded] = useState(false);
 
   // Filtrer les annonces basé sur la recherche
   const filteredAnnonces = annonces.filter(
@@ -57,7 +60,7 @@ const MonLogement = () => {
 
   const getMapPosition = () => {
     if (filteredAnnonces.length === 0) {
-      return [46.603354, 1.888334];
+      return [48.8566, 2.3522]; // Paris par défaut
     }
 
     const annoncesWithCoords = filteredAnnonces.filter(
@@ -65,9 +68,15 @@ const MonLogement = () => {
     );
 
     if (annoncesWithCoords.length === 0) {
-      return [46.603354, 1.888334];
+      return [48.8566, 2.3522]; // Paris si pas de coordonnées
     }
 
+    // Si une seule annonce, centrer dessus
+    if (annoncesWithCoords.length === 1) {
+      return [annoncesWithCoords[0].latitude, annoncesWithCoords[0].longitude];
+    }
+
+    // Calculer le centre moyen des annonces
     const avgLat =
       annoncesWithCoords.reduce((sum, annonce) => sum + annonce.latitude, 0) /
       annoncesWithCoords.length;
@@ -106,6 +115,10 @@ const MonLogement = () => {
     navigate("/filters");
   };
 
+  const toggleMapSize = () => {
+    setMapExpanded(!mapExpanded);
+  };
+
   useEffect(() => {
     if (location.state?.annonces) {
       setAnnonces(location.state.annonces);
@@ -132,9 +145,9 @@ const MonLogement = () => {
 
   return (
     <div className="ml-container">
-      <div className="ml-layout">
-        {/* PANEL GAUCHE */}
-        <div className="ml-list-panel">
+      <div className={`ml-layout ${mapExpanded ? "ml-layout-expanded" : ""}`}>
+        {/* PANEL GAUCHE - LISTE (réduite quand carte agrandie) */}
+        <div className={`ml-list-panel ${mapExpanded ? "ml-list-minimized" : ""}`}>
           <div className="ml-header">
             <h2 className="ml-title">Liste des logements</h2>
             <div className="ml-counter">
@@ -142,7 +155,7 @@ const MonLogement = () => {
             </div>
           </div>
 
-          {/* ⚠️ BARRE DE RECHERCHE UNIQUE ET CORRECTE ⚠️ */}
+          {/* BARRE DE RECHERCHE */}
           <div className="ml-search-container">
             <div className="ml-search-bar">
               <Search className="ml-search-icon" size={18} />
@@ -161,7 +174,7 @@ const MonLogement = () => {
           </div>
 
           {/* GRID DES LOGEMENTS */}
-          <div className="ml-grid">
+          <div className={`ml-grid ${mapExpanded ? "ml-grid-minimized" : ""}`}>
             {loading ? (
               <div className="ml-loading">
                 <div className="ml-spinner"></div> Chargement...
@@ -171,7 +184,10 @@ const MonLogement = () => {
                 const images = getAnnonceImages(annonce);
 
                 return (
-                  <Card key={annonce.id} className="ml-annonce-card">
+                  <Card 
+                    key={annonce.id} 
+                    className={`ml-annonce-card ${mapExpanded ? "ml-annonce-minimized" : ""}`}
+                  >
                     <div className="ml-annonce-img-container">
                       <img
                         src={images[0]}
@@ -184,23 +200,25 @@ const MonLogement = () => {
                       />
                     </div>
 
-                    <h3 className="ml-item-title">{annonce.titre}</h3>
+                    <div style={{ flex: 1 }}>
+                      <h3 className="ml-item-title">{annonce.titre}</h3>
 
-                    <div className="ml-location">
-                      <MapPin className="ml-icon-sm" />
-                      {annonce.ville}
-                    </div>
+                      <div className="ml-location">
+                        <MapPin className="ml-icon-sm" />
+                        {annonce.ville}
+                      </div>
 
-                    <div className="ml-features">
-                      <span>{annonce.surface} m²</span>
-                      <span>{annonce.pieces} pièces</span>
-                    </div>
+                      <div className="ml-features">
+                        <span>{annonce.surface} m²</span>
+                        <span>{annonce.pieces} pièces</span>
+                      </div>
 
-                    <div className="ml-footer">
-                      <span className="ml-price">{annonce.prix} € / mois</span>
-                      <Button onClick={() => openAnnonce(annonce)}>
-                        Voir plus
-                      </Button>
+                      <div className="ml-footer">
+                        <span className="ml-price">{annonce.prix} € / mois</span>
+                        <Button onClick={() => openAnnonce(annonce)}>
+                          Voir plus
+                        </Button>
+                      </div>
                     </div>
                   </Card>
                 );
@@ -218,11 +236,30 @@ const MonLogement = () => {
           </div>
         </div>
 
-        {/* PANEL DROIT (CARTE) */}
-        <div className="ml-map-panel">
+        {/* PANEL DROIT - CARTE */}
+        <div className={`ml-map-panel ${mapExpanded ? "ml-map-expanded" : ""}`}>
           <Card className="ml-map-card">
-            <h3 className="ml-map-title">Carte des logements</h3>
-            <div className="ml-map-container">
+            <div className="ml-map-header">
+              <h3 className="ml-map-title">Carte des logements</h3>
+              <button 
+                className="ml-expand-button"
+                onClick={toggleMapSize}
+                title={mapExpanded ? "Réduire la carte" : "Agrandir la carte"}
+              >
+                {mapExpanded ? (
+                  <>
+                    <Minimize2 size={18} />
+                    <span>Réduire</span>
+                  </>
+                ) : (
+                  <>
+                    <Maximize2 size={18} />
+                    <span>Agrandir</span>
+                  </>
+                )}
+              </button>
+            </div>
+            <div className="ml-map-container" style={{ flex: 1 }}>
               <Map position={getMapPosition()} annonces={filteredAnnonces} />
             </div>
             <div className="ml-stats">
