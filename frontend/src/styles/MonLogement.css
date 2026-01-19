@@ -529,6 +529,18 @@
   gap: 1.5rem;
 }
 
+/*remove margin for filters popup*/
+.filters-backdrop {
+  padding: 0 ;
+}
+
+.filters-modal {
+  max-width: 600px;
+  padding: 0 ; /* remove default modal padding */
+  display: block;        /* no flex layout like Voir plus modal */
+}
+
+
 .ml-modal-close {
   position: absolute;
   top: 1rem;
