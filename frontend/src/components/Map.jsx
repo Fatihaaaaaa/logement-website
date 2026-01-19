@@ -1,7 +1,7 @@
 // components/Map.jsx
 import "leaflet/dist/leaflet.css";
 import { useEffect } from "react";
-import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
+import { MapContainer, Marker, TileLayer, useMap } from "react-leaflet";
 import L from "leaflet";
 import icon from "leaflet/dist/images/marker-icon.png";
 import iconShadow from "leaflet/dist/images/marker-shadow.png";
@@ -21,12 +21,10 @@ function MapResizer({ isSmallMap }) {
   const map = useMap();
 
   useEffect(() => {
-    // Redimensionner la carte quand le composant est monté
     const timeoutId = setTimeout(() => {
       map.invalidateSize();
-    }, isSmallMap ? 50 : 100); // Plus rapide pour les petites cartes
+    }, isSmallMap ? 50 : 100);
 
-    // Redimensionner quand la fenêtre change de taille
     const handleResize = () => {
       map.invalidateSize();
     };
@@ -42,17 +40,11 @@ function MapResizer({ isSmallMap }) {
   return null;
 }
 
-const Map = ({ annonces = [], position, zoom = 12, isSmallMap = false }) => {
-  // TOUJOURS centrer sur Paris par défaut
+const Map = ({ annonces = [], position, zoom = 12, isSmallMap = false, onMarkerClick }) => {
   const parisCenter = [48.8566, 2.3522];
-  
-  // Zoom plus proche pour les petites cartes
   const defaultZoom = isSmallMap ? 15 : 12;
-
-  // Utiliser la position fournie ou Paris par défaut
   const center = position && position.length === 2 ? position : parisCenter;
 
-  // S'assurer que les annonces ont des coordonnées valides
   const validAnnonces = annonces.filter(annonce => 
     annonce.latitude && annonce.longitude &&
     !isNaN(parseFloat(annonce.latitude)) && 
@@ -60,17 +52,23 @@ const Map = ({ annonces = [], position, zoom = 12, isSmallMap = false }) => {
   );
 
   useEffect(() => {
-    // Forcer le redimensionnement après le rendu
     const timer = setTimeout(() => {
       const mapElement = document.querySelector('.leaflet-container');
       if (mapElement) {
-        // Déclencher un événement resize pour que Leaflet se redimensionne
         window.dispatchEvent(new Event('resize'));
       }
-    }, isSmallMap ? 100 : 300); // Plus rapide pour les petites cartes
+    }, isSmallMap ? 100 : 300);
 
     return () => clearTimeout(timer);
   }, [annonces, position, isSmallMap]);
+
+  const handleMarkerClick = (annonce, event) => {
+    if (onMarkerClick) {
+      event.originalEvent.stopPropagation();
+      event.originalEvent.preventDefault();
+      onMarkerClick(annonce);
+    }
+  };
 
   return (
     <div style={{ 
@@ -93,10 +91,9 @@ const Map = ({ annonces = [], position, zoom = 12, isSmallMap = false }) => {
           height: "100%",
           borderRadius: "8px"
         }}
-        scrollWheelZoom={isSmallMap} // Permettre le zoom seulement sur les petites cartes
-        dragging={isSmallMap} // Permettre le déplacement seulement sur les petites cartes
+        scrollWheelZoom={isSmallMap}
+        dragging={isSmallMap}
         whenCreated={(map) => {
-          // Redimensionner après la création
           setTimeout(() => {
             map.invalidateSize();
           }, isSmallMap ? 50 : 200);
@@ -113,21 +110,10 @@ const Map = ({ annonces = [], position, zoom = 12, isSmallMap = false }) => {
           <Marker
             key={annonce.id}
             position={[parseFloat(annonce.latitude), parseFloat(annonce.longitude)]}
-          >
-            <Popup>
-              <div style={{ minWidth: "200px" }}>
-                <strong>{annonce.titre}</strong>
-                <br />
-                📍 {annonce.ville}
-                <br />
-                🏠 {annonce.surface} m² - {annonce.pieces} pièce(s)
-                <br />
-                💰 {annonce.prix} € / mois
-                <br />
-                <small>{annonce.adresse}</small>
-              </div>
-            </Popup>
-          </Marker>
+            eventHandlers={{
+              click: (e) => handleMarkerClick(annonce, e)
+            }}
+          />
         ))}
       </MapContainer>
     </div>
