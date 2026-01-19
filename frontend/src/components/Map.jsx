@@ -17,14 +17,14 @@ let DefaultIcon = L.icon({
 L.Marker.prototype.options.icon = DefaultIcon;
 
 // Composant pour redimensionner la carte automatiquement
-function MapResizer() {
+function MapResizer({ isSmallMap }) {
   const map = useMap();
 
   useEffect(() => {
     // Redimensionner la carte quand le composant est monté
     const timeoutId = setTimeout(() => {
       map.invalidateSize();
-    }, 100);
+    }, isSmallMap ? 50 : 100); // Plus rapide pour les petites cartes
 
     // Redimensionner quand la fenêtre change de taille
     const handleResize = () => {
@@ -37,15 +37,17 @@ function MapResizer() {
       clearTimeout(timeoutId);
       window.removeEventListener('resize', handleResize);
     };
-  }, [map]);
+  }, [map, isSmallMap]);
 
   return null;
 }
 
-const Map = ({ annonces = [], position }) => {
+const Map = ({ annonces = [], position, zoom = 12, isSmallMap = false }) => {
   // TOUJOURS centrer sur Paris par défaut
   const parisCenter = [48.8566, 2.3522];
-  const zoom = 12;
+  
+  // Zoom plus proche pour les petites cartes
+  const defaultZoom = isSmallMap ? 15 : 12;
 
   // Utiliser la position fournie ou Paris par défaut
   const center = position && position.length === 2 ? position : parisCenter;
@@ -65,10 +67,10 @@ const Map = ({ annonces = [], position }) => {
         // Déclencher un événement resize pour que Leaflet se redimensionne
         window.dispatchEvent(new Event('resize'));
       }
-    }, 300);
+    }, isSmallMap ? 100 : 300); // Plus rapide pour les petites cartes
 
     return () => clearTimeout(timer);
-  }, [annonces, position]);
+  }, [annonces, position, isSmallMap]);
 
   return (
     <div style={{ 
@@ -82,7 +84,7 @@ const Map = ({ annonces = [], position }) => {
     }}>
       <MapContainer
         center={center}
-        zoom={zoom}
+        zoom={zoom || defaultZoom}
         style={{ 
           position: "absolute",
           top: 0,
@@ -91,12 +93,13 @@ const Map = ({ annonces = [], position }) => {
           height: "100%",
           borderRadius: "8px"
         }}
-        scrollWheelZoom={true}
+        scrollWheelZoom={isSmallMap} // Permettre le zoom seulement sur les petites cartes
+        dragging={isSmallMap} // Permettre le déplacement seulement sur les petites cartes
         whenCreated={(map) => {
           // Redimensionner après la création
           setTimeout(() => {
             map.invalidateSize();
-          }, 200);
+          }, isSmallMap ? 50 : 200);
         }}
       >
         <TileLayer
@@ -104,7 +107,7 @@ const Map = ({ annonces = [], position }) => {
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
 
-        <MapResizer />
+        <MapResizer isSmallMap={isSmallMap} />
 
         {validAnnonces.map((annonce) => (
           <Marker

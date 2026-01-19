@@ -447,7 +447,7 @@
   z-index: 1;
 }
 
-/* ===== MODAL STYLES ===== */
+/* ===== MODAL SIMPLE (SANS CARTE) ===== */
 
 .ml-modal-backdrop {
   position: fixed;
@@ -459,19 +459,19 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 1000;
+  z-index: 2000;
   padding: 2rem;
 }
 
-.ml-modal {
+.ml-modal-simple {
   background: white;
   border-radius: 12px;
-  max-width: 900px;
+  max-width: 800px;
   width: 100%;
-  max-height: 90vh;
+  max-height: 85vh;
   overflow-y: auto;
-  display: flex;
   position: relative;
+  padding: 2rem;
 }
 
 .ml-modal-close {
@@ -484,30 +484,33 @@
   cursor: pointer;
   color: #6c757d;
   z-index: 10;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
 }
 
 .ml-modal-close:hover {
+  background: #f8f9fa;
   color: #000;
 }
 
-.ml-modal-left {
-  flex: 1;
-  padding: 2rem;
-}
-
-.ml-modal-right {
-  flex: 1;
-  padding: 2rem;
-  border-left: 1px solid #e1e5e9;
+.ml-modal-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
 }
 
 .ml-modal-title {
-  font-size: 1.5rem;
+  font-size: 1.75rem;
   font-weight: 700;
-  margin-bottom: 1rem;
+  margin-bottom: 0.5rem;
   color: #1a1a1a;
 }
 
+/* Slider dans le modal */
 .ml-slider {
   display: flex;
   align-items: center;
@@ -521,15 +524,16 @@
   color: white;
   border: none;
   border-radius: 50%;
-  width: 2rem;
-  height: 2rem;
+  width: 2.5rem;
+  height: 2.5rem;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  font-size: 1.2rem;
+  font-size: 1.5rem;
   z-index: 2;
   flex-shrink: 0;
+  transition: background 0.3s ease;
 }
 
 .ml-slider-btn:hover {
@@ -540,7 +544,7 @@
   flex: 1;
   height: 300px;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: 12px;
   position: relative;
 }
 
@@ -558,41 +562,80 @@
 }
 
 .ml-slider-dot {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background: #dee2e6;
   cursor: pointer;
+  transition: background 0.3s ease;
 }
 
 .ml-slider-dot.active {
   background: #007bff;
 }
 
-.ml-modal-infos {
-  margin: 1.5rem 0;
+/* Informations complètes dans le modal */
+.ml-modal-infos-full {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
 }
 
-.ml-modal-infos p {
-  margin: 0.5rem 0;
-  color: #495057;
-}
-
-.ml-modal-map {
-  margin-top: 2rem;
-}
-
-.ml-modal-map h4 {
-  margin-bottom: 1rem;
+.ml-modal-infos-full h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
   color: #1a1a1a;
+  margin-bottom: 0.5rem;
 }
 
-.ml-modal-map-container {
-  height: 250px;
-  width: 100%;
-  border-radius: 8px;
-  overflow: hidden;
-  margin-top: 10px;
+.ml-modal-description {
+  color: #495057;
+  line-height: 1.6;
+  font-size: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Grille de détails */
+.ml-modal-details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+  padding: 1.5rem;
+  background: #f8f9fa;
+  border-radius: 12px;
+}
+
+.ml-detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.ml-detail-label {
+  font-size: 0.875rem;
+  color: #6c757d;
+  font-weight: 500;
+}
+
+.ml-detail-value {
+  font-size: 1rem;
+  color: #1a1a1a;
+  font-weight: 600;
+}
+
+/* Actions dans le modal */
+.ml-modal-actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid #e1e5e9;
+}
+
+.ml-modal-actions .ml-btn {
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
 }
 
 /* Loading et états */
@@ -662,15 +705,15 @@
   .ml-map-expanded .ml-map-card {
     height: calc(100vh - 180px) !important;
   }
-
-  .ml-modal {
-    flex-direction: column;
-    max-height: 95vh;
+  
+  /* Modal responsive */
+  .ml-modal-simple {
+    max-width: 90%;
+    padding: 1.5rem;
   }
-
-  .ml-modal-right {
-    border-left: none;
-    border-top: 1px solid #e1e5e9;
+  
+  .ml-modal-details-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
@@ -728,31 +771,33 @@
     width: 100%;
     height: 150px;
   }
-
+  
+  /* Modal mobile */
   .ml-modal-backdrop {
     padding: 1rem;
   }
-
-  .ml-modal {
+  
+  .ml-modal-simple {
+    max-width: 95%;
+    padding: 1rem;
     margin: 1rem;
   }
-
-  .ml-slider {
+  
+  .ml-slider-image-wrapper {
+    height: 250px;
+  }
+  
+  .ml-modal-details-grid {
+    grid-template-columns: 1fr;
+    padding: 1rem;
+  }
+  
+  .ml-modal-actions {
     flex-direction: column;
   }
-
-  .ml-slider-btn {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-  }
-
-  .ml-slider-btn:first-child {
-    left: 10px;
-  }
-
-  .ml-slider-btn.next {
-    right: 10px;
+  
+  .ml-modal-actions .ml-btn {
+    width: 100%;
   }
 }
 
@@ -763,4 +808,289 @@
     .ml-search-input
   ):not(.ml-search-icon) {
   display: none !important;
+}
+
+/* Empêcher les conflits de clics */
+.ml-annonce-card * {
+  pointer-events: auto;
+}
+
+.ml-btn {
+  pointer-events: auto !important;
+  position: relative;
+  z-index: 5;
+}
+/* ===== MODAL AVEC CARTE ===== */
+
+.ml-modal-with-map {
+  background: white;
+  border-radius: 12px;
+  max-width: 1000px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  position: relative;
+  display: flex;
+}
+
+.ml-modal-left {
+  flex: 1.2;
+  padding: 2rem;
+  overflow-y: auto;
+  max-height: 85vh;
+}
+
+.ml-modal-right {
+  flex: 0.8;
+  padding: 2rem;
+  border-left: 1px solid #e1e5e9;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* Section carte dans le modal */
+.ml-modal-map-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  flex: 1;
+}
+
+.ml-modal-map-section h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: 0.5rem;
+}
+
+/* Conteneur de la petite carte */
+.ml-modal-map-container {
+  height: 300px;
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  flex: 1;
+  min-height: 250px;
+}
+
+/* Style spécifique pour les petites cartes */
+.ml-modal-map-container .leaflet-container {
+  border-radius: 10px !important;
+}
+
+/* Message quand pas de coordonnées */
+.ml-no-coords {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  background: #f8f9fa;
+  border-radius: 10px;
+  color: #6c757d;
+}
+
+/* Détails de localisation */
+.ml-location-details {
+  background: #f8f9fa;
+  padding: 1rem;
+  border-radius: 8px;
+  margin-top: 1rem;
+}
+
+.ml-location-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+  color: #495057;
+}
+
+.ml-location-item:last-child {
+  margin-bottom: 0;
+}
+
+.ml-location-item svg {
+  color: #007bff;
+  flex-shrink: 0;
+}
+
+.ml-address {
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+/* Responsive pour le modal avec carte */
+@media (max-width: 1024px) {
+  .ml-modal-with-map {
+    flex-direction: column;
+    max-width: 90%;
+    max-height: 90vh;
+  }
+  
+  .ml-modal-right {
+    border-left: none;
+    border-top: 1px solid #e1e5e9;
+    padding-top: 1.5rem;
+    flex: none;
+  }
+  
+  .ml-modal-map-container {
+    height: 250px;
+  }
+}
+
+@media (max-width: 768px) {
+  .ml-modal-with-map {
+    max-width: 95%;
+    margin: 1rem;
+    padding: 1rem;
+  }
+  
+  .ml-modal-left,
+  .ml-modal-right {
+    padding: 1rem;
+  }
+  
+  .ml-modal-map-container {
+    height: 200px;
+  }
+  
+  .ml-modal-actions {
+    flex-direction: column;
+  }
+  
+  .ml-modal-actions .ml-btn {
+    width: 100%;
+  }
+}
+
+/* Assurez-vous que la carte du modal ne gère pas les mêmes styles que la grande carte */
+.ml-modal-map-container .leaflet-container {
+  z-index: 1 !important;
+}
+
+/* Empêcher les conflits avec la carte principale */
+.ml-modal-backdrop {
+  z-index: 2000 !important;
+}
+
+.ml-modal-with-map {
+  z-index: 2001 !important;
+}
+/* Styles pour la grille de détails dans le modal */
+.ml-modal-details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+  padding: 1.5rem;
+  background: #f8f9fa;
+  border-radius: 12px;
+}
+
+.ml-detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.ml-detail-label {
+  font-size: 0.875rem;
+  color: #6c757d;
+  font-weight: 500;
+}
+
+.ml-detail-value {
+  font-size: 1rem;
+  color: #1a1a1a;
+  font-weight: 600;
+}
+
+/* Description dans le modal */
+.ml-modal-description {
+  color: #495057;
+  line-height: 1.6;
+  font-size: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Actions dans le modal */
+.ml-modal-actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: auto;
+  padding-top: 1.5rem;
+  border-top: 1px solid #e1e5e9;
+}
+
+.ml-modal-actions .ml-btn {
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+}
+
+/* Slider dans le modal */
+.ml-slider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  position: relative;
+}
+
+.ml-slider-btn {
+  background: rgba(0, 0, 0, 0.5);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 2.5rem;
+  height: 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 1.5rem;
+  z-index: 2;
+  flex-shrink: 0;
+  transition: background 0.3s ease;
+}
+
+.ml-slider-btn:hover {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.ml-slider-image-wrapper {
+  flex: 1;
+  height: 300px;
+  overflow: hidden;
+  border-radius: 12px;
+  position: relative;
+}
+
+.ml-slider-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ml-slider-dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.ml-slider-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #dee2e6;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.ml-slider-dot.active {
+  background: #007bff;
 }
