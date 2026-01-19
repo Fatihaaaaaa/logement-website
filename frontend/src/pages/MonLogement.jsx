@@ -124,6 +124,12 @@ const MonLogement = () => {
     setMapExpanded(!mapExpanded);
   };
 
+  // Fonction pour gérer le clic sur un marqueur de la carte
+  const handleMarkerClick = (annonce) => {
+    console.log("📍 Marqueur cliqué sur la carte:", annonce.titre);
+    openAnnonce(annonce, null); // Ouvrir directement le modal
+  };
+
   // Redimensionner la carte quand elle est agrandie/réduite
   useEffect(() => {
     if (mapContainerRef.current) {
@@ -287,7 +293,11 @@ const MonLogement = () => {
               ref={mapContainerRef}
               key={`map-container-${mapExpanded}`}
             >
-              <Map position={getMapPosition()} annonces={filteredAnnonces} />
+              <Map 
+                position={getMapPosition()} 
+                annonces={filteredAnnonces}
+                onMarkerClick={handleMarkerClick}
+              />
             </div>
             
             <div className="ml-stats">
@@ -395,8 +405,9 @@ const MonLogement = () => {
                         selectedAnnonce.longitude
                       ]} 
                       annonces={[selectedAnnonce]}
-                      zoom={15} // Zoom plus proche
-                      isSmallMap={true} // Indicateur pour carte petite
+                      zoom={15}
+                      isSmallMap={true}
+                      onMarkerClick={() => {}} // Vide pour éviter les doubles ouverts
                     />
                   ) : (
                     <div className="ml-no-coords">
