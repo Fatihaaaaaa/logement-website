@@ -1,7 +1,6 @@
 import React from "react";
 import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
 import Navbar from "./components/Navbar";
-import Home from "./pages/Home";
 import AuthPage from "./pages/AuthPage";
 import Profile from "./pages/Profile";
 import Contact from "./pages/Contact";
@@ -23,7 +22,11 @@ function App() {
           <Routes>
             <Route path="/login/callback" element={<RedirectGoogleAuth />} />
 
-            <Route path="/" element={<Home />} />
+            {/* PAGE D'ACCUEIL = MonLogement */}
+            <Route 
+              path="/" 
+              element={isAuthorized ? <MonLogement /> : <Navigate to="/login?redirect=/" />} 
+            />
 
             {/* AUTH */}
             <Route path="/login" element={<AuthPage initialMethod="login" />} />
@@ -35,10 +38,8 @@ function App() {
               element={isAuthorized ? <Profile /> : <Navigate to="/login?redirect=/profil" />} 
             />
 
-            <Route 
-              path="/logement" 
-              element={isAuthorized ? <MonLogement /> : <Navigate to="/login?redirect=/logement" />} 
-            />
+            {/* Redirection de /logement vers / pour compatibilité */}
+            <Route path="/logement" element={<Navigate to="/" replace />} />
 
             <Route
               path="/filters" 
