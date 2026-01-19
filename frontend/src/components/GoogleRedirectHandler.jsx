@@ -1,40 +1,31 @@
 import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import axios from "axios";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { GOOGLE_ACCESS_TOKEN } from "../token";
 
 function RedirectGoogleAuth() {
-    const navigate = useNavigate();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
-    useEffect(() => {
-        console.log("RedirectHandler mounted successfully");
+  useEffect(() => {
+    console.log("RedirectGoogleAuth mounted");
 
-        const queryParams = new URLSearchParams(window.location.search);
-        const accessToken = queryParams.get('access_token');
-        console.log("QueryParams: ", window.location.search);
+    // token renvoyé par ton backend dans l'URL callback
+    const accessToken = searchParams.get("access_token");
 
-        if (accessToken) {
-            console.log("AccessToken found: ", accessToken);
-            localStorage.setItem(GOOGLE_ACCESS_TOKEN, accessToken);
+    // page à rejoindre après login (si fournie)
+    const redirect = searchParams.get("redirect") || "/";
 
-            //verify the token from the backend
-            axios.defaults.headers.common["Authorization"] = `Bearer ${accessToken}`;
-            axios.get('http://localhost:8000/api/auth/user/')
-                .then(response => {
-                    console.log('User data:', response.data);
-                    navigate('/')
-                })
-                .catch(error => {
-                    console.error('Error verfiying token:', error.response ? error.response.data : error.message);
-                    navigate('/login');
-                });
-        } else {
-            console.log('No token found in URL');
-            navigate('/login');
-        }
-    }, [navigate])
+    if (accessToken) {
+      localStorage.setItem(GOOGLE_ACCESS_TOKEN, accessToken);
 
-    return <div>Logging In.........</div>
+      // ✅ On ne vérifie pas ici, c'est AuthProvider qui valide via /api/google/validate_token/
+      navigate(redirect, { replace: true });
+    } else {
+      navigate("/login", { replace: true });
+    }
+  }, [navigate, searchParams]);
+
+  return <div>Logging In...</div>;
 }
 
 export default RedirectGoogleAuth;
