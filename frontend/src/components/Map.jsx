@@ -1,5 +1,8 @@
-// components/Map.jsx (solution custom)
+// components/Map.jsx - Version sans styles inline
 import "leaflet/dist/leaflet.css";
+import "leaflet.markercluster/dist/MarkerCluster.css";
+import "leaflet.markercluster/dist/MarkerCluster.Default.css";
+import "../styles/Map.css"; // Importez votre fichier CSS
 import { useEffect, useRef } from "react";
 import { MapContainer, TileLayer, useMap } from "react-leaflet";
 import L from "leaflet";
@@ -32,10 +35,26 @@ const ClusterLayer = ({ annonces = [], onMarkerClick }) => {
 
     // Créer un nouveau cluster group
     const markerCluster = L.markerClusterGroup({
-      maxClusterRadius: 50,
+      maxClusterRadius: 60,
       spiderfyOnMaxZoom: true,
-      showCoverageOnHover: true,
+      showCoverageOnHover: false,
       zoomToBoundsOnClick: true,
+      disableClusteringAtZoom: 17,
+      
+      iconCreateFunction: function (cluster) {
+        const count = cluster.getChildCount();
+        
+        // Taille dynamique basée sur le nombre
+        let sizeClass = 'cluster-small';
+        if (count >= 10 && count < 30) sizeClass = 'cluster-medium';
+        if (count >= 30) sizeClass = 'cluster-large';
+        
+        return L.divIcon({
+          html: `<div class="cluster-icon ${sizeClass}">${count}</div>`,
+          className: 'custom-cluster',
+          iconSize: L.point(40, 40)
+        });
+      }
     });
 
     // Formater les données
@@ -49,6 +68,24 @@ const ClusterLayer = ({ annonces = [], onMarkerClick }) => {
       return annonce;
     });
 
+    // Fonction helper pour la couleur
+    const getColorByPrice = (prix) => {
+      if (!prix) return 'price-unknown';
+      if (prix < 800) return 'price-low';
+      if (prix < 1200) return 'price-medium';
+      if (prix < 1600) return 'price-high';
+      return 'price-premium';
+    };
+
+    // Fonction helper pour la taille de texte
+    const getTextSizeClass = (prix) => {
+      if (!prix) return 'text-normal';
+      const str = prix.toString();
+      if (str.length <= 3) return 'text-normal';
+      if (str.length === 4) return 'text-small';
+      return 'text-very-small';
+    };
+
     // Ajouter chaque marqueur au cluster
     formattedAnnonces.forEach(annonce => {
       const lat = parseFloat(annonce.latitude);
@@ -56,73 +93,76 @@ const ClusterLayer = ({ annonces = [], onMarkerClick }) => {
       
       if (isNaN(lat) || isNaN(lng)) return;
 
-      // Icône personnalisée
-      const getColorByPrice = (prix) => {
-        if (!prix) return '#95a5a6';
-        if (prix < 800) return '#27ae60';
-        if (prix < 1200) return '#3498db';
-        if (prix < 1600) return '#f39c12';
-        return '#e74c3c';
-      };
-
+      // Créer l'icône avec des classes CSS
       const customIcon = L.divIcon({
-        html: `<div style="
-          background-color: ${getColorByPrice(annonce.prix)};
-          width: 32px;
-          height: 32px;
-          border-radius: 50%;
-          border: 3px solid white;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          color: white;
-          font-weight: bold;
-          font-size: 12px;
-          box-shadow: 0 2px 5px rgba(0,0,0,0.3);
-        ">
-          ${annonce.prix ? `${annonce.prix}€` : '€'}
-        </div>`,
-        iconSize: [32, 32],
-        iconAnchor: [16, 16],
-        className: 'custom-marker-cluster'
+        html: `
+          <div class="marker-icon ${getColorByPrice(annonce.prix)} ${getTextSizeClass(annonce.prix)}">
+            ${annonce.prix ? `${annonce.prix}€` : '€'}
+          </div>
+        `,
+        iconSize: [34, 34],
+        iconAnchor: [17, 17],
+        popupAnchor: [0, -17],
+        className: 'custom-marker'
       });
 
       // Créer le marqueur
-      const marker = L.marker([lat, lng], { icon: customIcon });
+      const marker = L.marker([lat, lng], { 
+        icon: customIcon,
+        originalAnnonce: annonce
+      });
 
       // Ajouter popup
       const popupContent = `
-        <div style="max-width: 280px; padding: 10px;">
-          <h3 style="margin: 0 0 10px 0; color: #2c3e50;">${annonce.titre || 'Annonce'}</h3>
-          <div style="margin: 5px 0;">
-            <strong style="color: #e74c3c; font-size: 18px;">${annonce.prix || 'N/A'}€/mois</strong>
+        <div class="popup-content">
+          <h3 class="popup-title">${annonce.titre || 'Annonce'}</h3>
+          
+          <div class="popup-price-section">
+            <span class="popup-price">${annonce.prix || 'N/A'}€</span>
+            <span class="price-badge ${getColorByPrice(annonce.prix)}">
+              ${annonce.prix ? getPriceCategory(annonce.prix) : 'Prix'}
+            </span>
           </div>
-          <div style="margin: 5px 0; color: #7f8c8d;">
-            📍 ${annonce.ville || ''}${annonce.adresse ? `, ${annonce.adresse.split(',')[0]}` : ''}
+          
+          <div class="popup-info">
+            <span class="popup-icon">📍</span>
+            <span>${annonce.ville || ''}${annonce.adresse ? `, ${annonce.adresse.split(',')[0]}` : ''}</span>
           </div>
-          <div style="margin: 5px 0;">
-            🏠 ${annonce.surface || '?'}m² • ${annonce.pieces || '?'} pièce(s)
+          
+          <div class="popup-info">
+            <span class="popup-icon">🏠</span>
+            <span>${annonce.surface || '?'}m² • ${annonce.pieces || '?'} pièce(s)</span>
           </div>
-          ${annonce.time ? `<div style="margin: 5px 0;">⏱️ ${annonce.time} min</div>` : ''}
-          ${annonce.adverse ? `<div style="margin: 5px 0;">⭐ ${annonce.adverse}/5</div>` : ''}
+          
+          ${annonce.time ? `
+            <div class="popup-info">
+              <span class="popup-icon">⏱️</span>
+              <span>${annonce.time} min de transport</span>
+            </div>
+          ` : ''}
+          
+          ${annonce.adverse ? `
+            <div class="popup-info">
+              <span class="popup-icon">⭐</span>
+              <span>${annonce.adverse}/5</span>
+            </div>
+          ` : ''}
+          
           ${annonce.url_source ? `
-            <div style="margin-top: 10px;">
-              <a href="${annonce.url_source}" target="_blank" style="
-                background-color: #3498db;
-                color: white;
-                padding: 8px 16px;
-                border-radius: 4px;
-                text-decoration: none;
-                display: inline-block;
-              ">
-                Voir l'annonce
+            <div class="popup-actions">
+              <a href="${annonce.url_source}" target="_blank" class="popup-link">
+                👁️ Voir l'annonce complète
               </a>
             </div>
           ` : ''}
         </div>
       `;
 
-      marker.bindPopup(popupContent);
+      marker.bindPopup(popupContent, {
+        maxWidth: 350,
+        minWidth: 300,
+        className: 'custom-popup'
+      });
 
       // Gérer le clic
       if (onMarkerClick) {
@@ -144,7 +184,10 @@ const ClusterLayer = ({ annonces = [], onMarkerClick }) => {
       try {
         const bounds = markerCluster.getBounds();
         if (bounds && bounds.isValid()) {
-          map.fitBounds(bounds, { padding: [50, 50], maxZoom: 15 });
+          map.fitBounds(bounds, { 
+            padding: [50, 50], 
+            maxZoom: 14
+          });
         }
       } catch (error) {
         console.log("Erreur fitBounds:", error);
@@ -162,24 +205,33 @@ const ClusterLayer = ({ annonces = [], onMarkerClick }) => {
   return null;
 };
 
+// Helper function pour catégoriser les prix
+const getPriceCategory = (prix) => {
+  if (!prix) return 'Non spécifié';
+  if (prix < 800) return 'Économique';
+  if (prix < 1200) return 'Standard';
+  if (prix < 1600) return 'Confort';
+  return 'Premium';
+};
+
 // Composant principal
-const Map = ({ annonces = [], onMarkerClick, isSmallMap = false }) => {
+const Map = ({ 
+  annonces = [], 
+  onMarkerClick, 
+  className = "",
+  style = {}
+}) => {
   return (
-    <div style={{ 
-      width: "100%", 
-      height: "100%",
-      minHeight: "500px",
-      position: "relative"
-    }}>
+    <div className={`map-container ${className}`} style={style}>
       <MapContainer
         center={[48.8566, 2.3522]}
         zoom={12}
-        style={{ 
-          width: "100%", 
-          height: "100%",
-          borderRadius: "8px"
+        className="leaflet-map"
+        scrollWheelZoom={true}
+        zoomControl={true}
+        whenCreated={(map) => {
+          setTimeout(() => map.invalidateSize(), 200);
         }}
-        scrollWheelZoom={!isSmallMap}
       >
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'

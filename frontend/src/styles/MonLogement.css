@@ -994,49 +994,4 @@
   ):not(.ml-search-icon) {
   display: none !important;
 }
-/* Dans votre fichier CSS global */
-.custom-cluster-icon {
-  transition: all 0.3s ease !important;
-}
 
-.custom-cluster-icon:hover {
-  transform: scale(1.1) !important;
-  z-index: 1001 !important;
-}
-
-.custom-marker-icon {
-  transition: all 0.2s ease !important;
-}
-
-.custom-marker-icon:hover {
-  transform: scale(1.15) !important;
-  z-index: 1000 !important;
-}
-
-.leaflet-popup-content-wrapper {
-  border-radius: 10px !important;
-  box-shadow: 0 5px 20px rgba(0,0,0,0.2) !important;
-  border: none !important;
-}
-
-.leaflet-popup-tip {
-  box-shadow: 0 3px 14px rgba(0,0,0,0.3) !important;
-}
-
-.leaflet-popup-close-button {
-  font-size: 20px !important;
-  padding: 6px 10px !important;
-  color: #7f8c8d !important;
-}
-
-.leaflet-popup-close-button:hover {
-  color: #e74c3c !important;
-  background-color: transparent !important;
-}
-
-/* Pour les clusters lorsqu'ils sont spiderfiés */
-.marker-cluster-small,
-.marker-cluster-medium,
-.marker-cluster-large {
-  background-color: transparent !important;
-}
