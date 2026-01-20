@@ -1,6 +1,6 @@
 import { Filter, MapPin, Search, Maximize2, Minimize2 } from "lucide-react";
 import { useEffect, useState, useRef } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom"; // Retiré useNavigate
 import { useAuth } from "../auth";
 import Map from "../components/Map";
 import Filters from "./Filters"; 
@@ -20,7 +20,6 @@ function Button({ children, variant = "primary", ...props }) {
 
 const MonLogement = () => {
   const location = useLocation();
-  const navigate = useNavigate();
   const [annonces, setAnnonces] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
@@ -115,8 +114,6 @@ const MonLogement = () => {
   };
 
   // OLD: navigate("/filters")
-  // const handleFilters = () => navigate("/filters");
-
   // NEW: open popup
   const handleFilters = () => setShowFilters(true);
 
@@ -173,28 +170,27 @@ const MonLogement = () => {
             </div>
           </div>
 
-{/* BARRE DE RECHERCHE */}
-<div className="ml-search-container">
-  <div className="ml-search-bar">
-    <Search className="ml-search-icon" size={18} />
-    <input
-      type="text"
-      placeholder="Rechercher un logement..."
-      className="ml-search-input"
-      value={searchTerm}
-      onChange={(e) => setSearchTerm(e.target.value)}
-    />
-  </div>
+          {/* BARRE DE RECHERCHE */}
+          <div className="ml-search-container">
+            <div className="ml-search-bar">
+              <Search className="ml-search-icon" size={18} />
+              <input
+                type="text"
+                placeholder="Rechercher un logement..."
+                className="ml-search-input"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
 
-  <button className="ml-filter-button" onClick={handleFilters}>
-    <Filter size={18} />
-    <span>Filtres</span>
-  </button>
-</div>
+            <button className="ml-filter-button" onClick={handleFilters}>
+              <Filter size={18} />
+              <span>Filtres</span>
+            </button>
+          </div>
 
-
-{/* GRID DES LOGEMENTS */}
-<div className={`ml-grid ${mapExpanded ? "ml-grid-minimized" : ""}`}>
+          {/* GRID DES LOGEMENTS */}
+          <div className={`ml-grid ${mapExpanded ? "ml-grid-minimized" : ""}`}>
             {loading ? (
               <div className="ml-loading">
                 <div className="ml-spinner"></div> Chargement...
@@ -212,6 +208,9 @@ const MonLogement = () => {
                         src={images[0]}
                         alt={annonce.titre}
                         className="ml-annonce-img"
+                        onError={(e) => {
+                          e.target.src = "https://picsum.photos/400/300?random=default";
+                        }}
                       />
                     </div>
 
@@ -254,8 +253,8 @@ const MonLogement = () => {
           </div>
         </div>
 
-{/* PANEL DROIT - CARTE */}
-<div className={`ml-map-panel ${mapExpanded ? "ml-map-expanded" : ""}`}>
+        {/* PANEL DROIT - CARTE */}
+        <div className={`ml-map-panel ${mapExpanded ? "ml-map-expanded" : ""}`}>
           <Card className="ml-map-card">
             <div className="ml-map-header">
               <h3 className="ml-map-title">Carte des logements</h3>
@@ -307,7 +306,7 @@ const MonLogement = () => {
               ×
             </button>
 
-                        <div className="ml-modal-left">
+            <div className="ml-modal-left">
               <h2 className="ml-modal-title">{selectedAnnonce.titre}</h2>
 
               <div className="ml-slider">
@@ -439,6 +438,9 @@ const MonLogement = () => {
       {showFilters && (
         <div className="ml-modal-backdrop filters-backdrop" onClick={() => setShowFilters(false)}>
           <div className="ml-modal filters-modal" onClick={(e) => e.stopPropagation()}>
+            <button className="ml-modal-close" onClick={() => setShowFilters(false)}>
+              ×
+            </button>
             <Filters onClose={() => setShowFilters(false)} />
           </div>
         </div>
