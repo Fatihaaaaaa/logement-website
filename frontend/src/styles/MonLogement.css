@@ -1,4 +1,4 @@
-/* MonLogement.css - VERSION CORRIGÉE */
+/* MonLogement.css - FINAL (main + profile-ui fusion) */
 
 .ml-container {
   min-height: calc(100vh - 80px);
@@ -50,7 +50,7 @@
   height: 1rem;
 }
 
-/* ⚠️ BARRE DE RECHERCHE CORRIGÉE - UNE SEULE ⚠️ */
+/* BARRE DE RECHERCHE */
 .ml-search-container {
   display: flex;
   gap: 1rem;
@@ -206,7 +206,6 @@
   margin-top: auto;
 }
 
-/* PRIX EN GRAS */
 .ml-price {
   font-size: 1.125rem;
   font-weight: 700;
@@ -248,9 +247,20 @@
   color: white;
 }
 
+/* ✅ Favoris (match JSX: className="ml-fav-active") */
+.ml-fav-active {
+  background-color: #007bff !important;
+  color: #fff !important;
+  border-color: #007bff !important;
+}
+
+.ml-fav-active:hover {
+  background-color: #0056b3 !important;
+  border-color: #0056b3 !important;
+}
+
 /* ===== PANEL DROIT - CARTE ===== */
 
-/* Carte normale */
 .ml-map-panel {
   width: 420px;
   flex-shrink: 0;
@@ -270,15 +280,42 @@
   flex-direction: column;
 }
 
+.ml-map-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
 .ml-map-title {
   font-size: 1.25rem;
   font-weight: 600;
   color: #1a1a1a;
-  margin-bottom: 1rem;
-  text-align: center;
+  margin: 0;
 }
 
-/* CONTENEUR DE LA CARTE - CRITIQUE */
+.ml-expand-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: white;
+  border: 1px solid #e1e5e9;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #007bff;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  height: 40px;
+}
+
+.ml-expand-button:hover {
+  background: #f8f9fa;
+  border-color: #007bff;
+  box-shadow: 0 2px 4px rgba(0, 123, 255, 0.1);
+}
+
 .ml-map-container {
   position: relative !important;
   flex: 1 !important;
@@ -305,33 +342,27 @@
   border: 1px solid #007bff;
 }
 
-/* ===== STYLES POUR L'AGRANDISSEMENT DE LA CARTE ===== */
-
-/* Layout quand la carte est agrandie */
+/* ===== AGRANDISSEMENT CARTE ===== */
 .ml-layout-expanded {
   gap: 1rem;
 }
 
-/* Liste réduite quand carte agrandie */
 .ml-layout-expanded .ml-list-panel {
   flex: 0 0 400px;
   max-height: calc(100vh - 180px);
   overflow-y: auto;
 }
 
-/* Grid minimisée - une seule colonne */
 .ml-grid-minimized {
   grid-template-columns: 1fr;
   gap: 1rem;
 }
 
-/* Liste minimisée */
 .ml-list-minimized {
   max-height: calc(100vh - 180px);
   overflow-y: auto;
 }
 
-/* Annonce minimisée */
 .ml-annonce-minimized {
   display: flex;
   flex-direction: row;
@@ -346,16 +377,9 @@
   flex-shrink: 0;
 }
 
-.ml-annonce-minimized .ml-annonce-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
 .ml-annonce-minimized .ml-item-title {
   font-size: 1rem;
   margin: 0 0 0.5rem 0;
-  flex: 1;
 }
 
 .ml-annonce-minimized .ml-location {
@@ -386,42 +410,6 @@
   font-size: 0.75rem;
 }
 
-/* En-tête de la carte avec bouton d'agrandissement */
-.ml-map-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1rem;
-}
-
-.ml-expand-button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: white;
-  border: 1px solid #e1e5e9;
-  border-radius: 8px;
-  padding: 8px 16px;
-  font-size: 14px;
-  font-weight: 500;
-  color: #007bff;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  height: 40px;
-}
-
-.ml-expand-button:hover {
-  background: #f8f9fa;
-  border-color: #007bff;
-  box-shadow: 0 2px 4px rgba(0, 123, 255, 0.1);
-}
-
-.ml-expand-button svg {
-  color: #007bff;
-}
-
-/* ===== CARTE AGRANDIE - STYLES CORRIGÉS ===== */
-
 .ml-map-expanded {
   flex: 1 !important;
   width: auto !important;
@@ -435,9 +423,7 @@
   min-height: 600px;
 }
 
-/* ===== STYLES CRITIQUES POUR LEAFLET ===== */
-
-/* Assurez-vous que Leaflet prend tout l'espace */
+/* ===== LEAFLET ===== */
 .leaflet-container {
   position: absolute !important;
   top: 0 !important;
@@ -447,8 +433,7 @@
   z-index: 1;
 }
 
-/* ===== MODAL SIMPLE (SANS CARTE) ===== */
-
+/* ===== MODAL (Voir plus) ===== */
 .ml-modal-backdrop {
   position: fixed;
   top: 0;
@@ -463,15 +448,31 @@
   padding: 2rem;
 }
 
-.ml-modal-simple {
+.ml-modal-with-map {
   background: white;
   border-radius: 12px;
-  max-width: 800px;
+  max-width: 1000px;
   width: 100%;
   max-height: 85vh;
   overflow-y: auto;
   position: relative;
+  display: flex;
+}
+
+.ml-modal-left {
+  flex: 1.2;
   padding: 2rem;
+  overflow-y: auto;
+  max-height: 85vh;
+}
+
+.ml-modal-right {
+  flex: 0.8;
+  padding: 2rem;
+  border-left: 1px solid #e1e5e9;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
 }
 
 .ml-modal-close {
@@ -497,20 +498,69 @@
   color: #000;
 }
 
-.ml-modal-content {
+/* Popup filtres */
+.filters-backdrop {
+  padding: 0;
+}
+
+.filters-modal {
+  max-width: 600px;
+  padding: 0;
+  display: block;
+}
+
+/* Carte dans le modal */
+.ml-modal-map-container {
+  height: 300px;
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  flex: 1;
+  min-height: 250px;
+}
+
+.ml-no-coords {
   display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  background: #f8f9fa;
+  border-radius: 10px;
+  color: #6c757d;
 }
 
-.ml-modal-title {
-  font-size: 1.75rem;
-  font-weight: 700;
+.ml-location-details {
+  background: #f8f9fa;
+  padding: 1rem;
+  border-radius: 8px;
+  margin-top: 1rem;
+}
+
+.ml-location-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
   margin-bottom: 0.5rem;
-  color: #1a1a1a;
+  color: #495057;
 }
 
-/* Slider dans le modal */
+.ml-location-item:last-child {
+  margin-bottom: 0;
+}
+
+.ml-location-item svg {
+  color: #007bff;
+  flex-shrink: 0;
+}
+
+.ml-address {
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+/* Slider */
 .ml-slider {
   display: flex;
   align-items: center;
@@ -574,28 +624,7 @@
   background: #007bff;
 }
 
-/* Informations complètes dans le modal */
-.ml-modal-infos-full {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-
-.ml-modal-infos-full h3 {
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: #1a1a1a;
-  margin-bottom: 0.5rem;
-}
-
-.ml-modal-description {
-  color: #495057;
-  line-height: 1.6;
-  font-size: 1rem;
-  margin-bottom: 1.5rem;
-}
-
-/* Grille de détails */
+/* Details */
 .ml-modal-details-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -624,12 +653,19 @@
   font-weight: 600;
 }
 
-/* Actions dans le modal */
+.ml-modal-description {
+  color: #495057;
+  line-height: 1.6;
+  font-size: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Actions */
 .ml-modal-actions {
   display: flex;
   gap: 1rem;
-  margin-top: 2rem;
-  padding-top: 2rem;
+  margin-top: auto;
+  padding-top: 1.5rem;
   border-top: 1px solid #e1e5e9;
 }
 
@@ -638,7 +674,7 @@
   font-size: 1rem;
 }
 
-/* Loading et états */
+/* ===== LOADING ===== */
 .ml-loading {
   display: flex;
   align-items: center;
@@ -674,8 +710,36 @@
   }
 }
 
-/* ===== RESPONSIVE ===== */
+/* ✅ Toast (match JSX: ml-toast ml-toast-success/info/warning) */
+.ml-toast {
+  position: fixed;
+  top: 90px;
+  right: 20px;
+  z-index: 3000;
+  background: #111827;
+  color: #fff;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+  max-width: 320px;
+  opacity: 1;
+}
 
+.ml-toast-success {
+  border: 1px solid rgba(47, 109, 246, 0.55);
+}
+
+.ml-toast-info {
+  border: 1px solid rgba(148, 163, 184, 0.45);
+}
+
+.ml-toast-warning {
+  border: 1px solid rgba(245, 158, 11, 0.55);
+}
+
+/* ===== RESPONSIVE ===== */
 @media (max-width: 1024px) {
   .ml-layout {
     flex-direction: column;
@@ -693,7 +757,6 @@
     height: 400px;
   }
 
-  /* Mode agrandi sur tablette */
   .ml-layout-expanded {
     flex-direction: column;
   }
@@ -707,10 +770,21 @@
     height: calc(100vh - 180px) !important;
   }
 
-  /* Modal responsive */
-  .ml-modal-simple {
+  .ml-modal-with-map {
+    flex-direction: column;
     max-width: 90%;
-    padding: 1.5rem;
+    max-height: 90vh;
+  }
+
+  .ml-modal-right {
+    border-left: none;
+    border-top: 1px solid #e1e5e9;
+    padding-top: 1.5rem;
+    flex: none;
+  }
+
+  .ml-modal-map-container {
+    height: 250px;
   }
 
   .ml-modal-details-grid {
@@ -748,7 +822,6 @@
     height: 350px;
   }
 
-  /* Mode agrandi sur mobile */
   .ml-map-expanded .ml-map-card {
     height: calc(100vh - 160px) !important;
   }
@@ -773,19 +846,27 @@
     height: 150px;
   }
 
-  /* Modal mobile */
   .ml-modal-backdrop {
     padding: 1rem;
   }
 
-  .ml-modal-simple {
+  .ml-modal-with-map {
     max-width: 95%;
     padding: 1rem;
     margin: 1rem;
   }
 
+  .ml-modal-left,
+  .ml-modal-right {
+    padding: 1rem;
+  }
+
   .ml-slider-image-wrapper {
     height: 250px;
+  }
+
+  .ml-modal-map-container {
+    height: 200px;
   }
 
   .ml-modal-details-grid {
@@ -802,12 +883,7 @@
   }
 }
 
-/* ⚠️ SUPPRIMEZ TOUTE AUTRE BARRE DE RECHERCHE ⚠️ */
-.search-container,
-.search-bar,
-[class*="search"]:not(.ml-search-container):not(.ml-search-bar):not(.ml-search-input):not(.ml-search-icon) {
-  display: none !important;
-}
+/* ===== UTILITAIRES ===== */
 
 /* Empêcher les conflits de clics */
 .ml-annonce-card * {
@@ -820,159 +896,10 @@
   z-index: 5;
 }
 
-/* ===== MODAL AVEC CARTE ===== */
-
-.ml-modal-with-map {
-  background: white;
-  border-radius: 12px;
-  max-width: 1000px;
-  width: 100%;
-  max-height: 85vh;
-  overflow-y: auto;
-  position: relative;
-  display: flex;
-}
-
-.ml-modal-left {
-  flex: 1.2;
-  padding: 2rem;
-  overflow-y: auto;
-  max-height: 85vh;
-}
-
-.ml-modal-right {
-  flex: 0.8;
-  padding: 2rem;
-  border-left: 1px solid #e1e5e9;
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-
-/* Section carte dans le modal */
-.ml-modal-map-section {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  flex: 1;
-}
-
-.ml-modal-map-section h3 {
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: #1a1a1a;
-  margin-bottom: 0.5rem;
-}
-
-/* Conteneur de la petite carte */
-.ml-modal-map-container {
-  height: 300px;
-  width: 100%;
-  border-radius: 10px;
-  overflow: hidden;
-  position: relative;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  flex: 1;
-  min-height: 250px;
-}
-
-/* Style spécifique pour les petites cartes */
-.ml-modal-map-container .leaflet-container {
-  border-radius: 10px !important;
-}
-
-/* Message quand pas de coordonnées */
-.ml-no-coords {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  background: #f8f9fa;
-  border-radius: 10px;
-  color: #6c757d;
-}
-
-/* Détails de localisation */
-.ml-location-details {
-  background: #f8f9fa;
-  padding: 1rem;
-  border-radius: 8px;
-  margin-top: 1rem;
-}
-
-.ml-location-item {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 0.5rem;
-  color: #495057;
-}
-
-.ml-location-item:last-child {
-  margin-bottom: 0;
-}
-
-.ml-location-item svg {
-  color: #007bff;
-  flex-shrink: 0;
-}
-
-.ml-address {
-  font-size: 0.95rem;
-  line-height: 1.4;
-}
-
-/* Responsive pour le modal avec carte */
-@media (max-width: 1024px) {
-  .ml-modal-with-map {
-    flex-direction: column;
-    max-width: 90%;
-    max-height: 90vh;
-  }
-
-  .ml-modal-right {
-    border-left: none;
-    border-top: 1px solid #e1e5e9;
-    padding-top: 1.5rem;
-    flex: none;
-  }
-
-  .ml-modal-map-container {
-    height: 250px;
-  }
-}
-
-@media (max-width: 768px) {
-  .ml-modal-with-map {
-    max-width: 95%;
-    margin: 1rem;
-    padding: 1rem;
-  }
-
-  .ml-modal-left,
-  .ml-modal-right {
-    padding: 1rem;
-  }
-
-  .ml-modal-map-container {
-    height: 200px;
-  }
-
-  .ml-modal-actions {
-    flex-direction: column;
-  }
-
-  .ml-modal-actions .ml-btn {
-    width: 100%;
-  }
-}
-
-/* Assurez-vous que la carte du modal ne gère pas les mêmes styles que la grande carte */
 .ml-modal-map-container .leaflet-container {
   z-index: 1 !important;
 }
 
-/* Empêcher les conflits avec la carte principale */
 .ml-modal-backdrop {
   z-index: 2000 !important;
 }
@@ -981,190 +908,9 @@
   z-index: 2001 !important;
 }
 
-/* Styles pour la grille de détails dans le modal */
-.ml-modal-details-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 1rem;
-  margin: 1.5rem 0;
-  padding: 1.5rem;
-  background: #f8f9fa;
-  border-radius: 12px;
-}
-
-.ml-detail-item {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.ml-detail-label {
-  font-size: 0.875rem;
-  color: #6c757d;
-  font-weight: 500;
-}
-
-.ml-detail-value {
-  font-size: 1rem;
-  color: #1a1a1a;
-  font-weight: 600;
-}
-
-/* Description dans le modal */
-.ml-modal-description {
-  color: #495057;
-  line-height: 1.6;
-  font-size: 1rem;
-  margin-bottom: 1.5rem;
-}
-
-/* Actions dans le modal */
-.ml-modal-actions {
-  display: flex;
-  gap: 1rem;
-  margin-top: auto;
-  padding-top: 1.5rem;
-  border-top: 1px solid #e1e5e9;
-}
-
-.ml-modal-actions .ml-btn {
-  padding: 0.75rem 1.5rem;
-  font-size: 1rem;
-}
-
-/* Slider dans le modal */
-.ml-slider {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 1rem;
-  position: relative;
-}
-
-.ml-slider-btn {
-  background: rgba(0, 0, 0, 0.5);
-  color: white;
-  border: none;
-  border-radius: 50%;
-  width: 2.5rem;
-  height: 2.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  font-size: 1.5rem;
-  z-index: 2;
-  flex-shrink: 0;
-  transition: background 0.3s ease;
-}
-
-.ml-slider-btn:hover {
-  background: rgba(0, 0, 0, 0.7);
-}
-
-.ml-slider-image-wrapper {
-  flex: 1;
-  height: 300px;
-  overflow: hidden;
-  border-radius: 12px;
-  position: relative;
-}
-
-.ml-slider-image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.ml-slider-dots {
-  display: flex;
-  justify-content: center;
-  gap: 0.5rem;
-  margin-top: 1rem;
-}
-
-.ml-slider-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #dee2e6;
-  cursor: pointer;
-  transition: background 0.3s ease;
-}
-
-.ml-slider-dot.active {
-  background: #007bff;
-}
-
-/* ===== Toast (notif) ===== */
-.ml-toast {
-  position: fixed;
-  top: 90px;
-  right: 20px;
-  z-index: 3000;
-  background: #111827;
-  color: #fff;
-  padding: 12px 14px;
-  border-radius: 12px;
-  font-weight: 700;
-  font-size: 0.95rem;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
-  opacity: 0;
-  transform: translateY(-8px);
-  pointer-events: none;
-  transition: opacity 0.25s ease, transform 0.25s ease;
-  max-width: 320px;
-}
-
-.ml-toast.show {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.ml-toast.success {
-  background: #0f172a;
-  border: 1px solid rgba(47, 109, 246, 0.5);
-}
-
-.ml-toast.info {
-  background: #0f172a;
-  border: 1px solid rgba(148, 163, 184, 0.45);
-}
-
-.ml-toast.warn {
-  background: #0f172a;
-  border: 1px solid rgba(245, 158, 11, 0.55);
-}
-
-/* ===== Bouton favoris ===== */
-.ml-fav-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-}
-
-.ml-fav-btn-inner {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.ml-fav-btn .ml-fav-icon {
-  transition: transform 0.2s ease;
-}
-
-.ml-fav-btn:hover .ml-fav-icon {
-  transform: scale(1.05);
-}
-
-/* Etat actif: rempli (look du site) */
-.ml-fav-btn.active {
-  background-color: #2f6df6 !important;
-  color: #fff !important;
-  border-color: #2f6df6 !important;
-}
-
-.ml-fav-btn.active:hover {
-  filter: brightness(1.03);
+/* ⚠️ SUPPRIMEZ TOUTE AUTRE BARRE DE RECHERCHE ⚠️ */
+.search-container,
+.search-bar,
+[class*="search"]:not(.ml-search-container):not(.ml-search-bar):not(.ml-search-input):not(.ml-search-icon) {
+  display: none !important;
 }

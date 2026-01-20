@@ -1,6 +1,6 @@
 import { Filter, MapPin, Search, Maximize2, Minimize2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
 import Map from "../components/Map";
 import Filters from "./Filters";
@@ -70,7 +70,10 @@ const MonLogement = () => {
     };
   }, []);
 
-  const favoriteIds = useMemo(() => new Set(favorites.map((a) => a?.id)), [favorites]);
+  const favoriteIds = useMemo(
+    () => new Set(favorites.map((a) => a?.id)),
+    [favorites]
+  );
 
   const isFavorite = (annonceId) => favoriteIds.has(annonceId);
 
@@ -84,8 +87,6 @@ const MonLogement = () => {
 
     if (!isAuthorized) {
       showToast("Connecte-toi pour ajouter aux favoris.", "warning");
-      // optionnel: rediriger vers login avec redirect
-      // navigate(`/login?redirect=/`);
       return;
     }
 
@@ -126,17 +127,24 @@ const MonLogement = () => {
   const getMapPosition = () => {
     if (filteredAnnonces.length === 0) return [48.8566, 2.3522];
 
-    const annoncesWithCoords = filteredAnnonces.filter((a) => a.latitude && a.longitude);
+    const annoncesWithCoords = filteredAnnonces.filter(
+      (a) => a.latitude && a.longitude
+    );
     if (annoncesWithCoords.length === 0) return [48.8566, 2.3522];
 
     if (annoncesWithCoords.length === 1) {
-      return [annoncesWithCoords[0].latitude, annoncesWithCoords[0].longitude];
+      return [
+        annoncesWithCoords[0].latitude,
+        annoncesWithCoords[0].longitude,
+      ];
     }
 
     const avgLat =
-      annoncesWithCoords.reduce((sum, a) => sum + a.latitude, 0) / annoncesWithCoords.length;
+      annoncesWithCoords.reduce((sum, a) => sum + a.latitude, 0) /
+      annoncesWithCoords.length;
     const avgLng =
-      annoncesWithCoords.reduce((sum, a) => sum + a.longitude, 0) / annoncesWithCoords.length;
+      annoncesWithCoords.reduce((sum, a) => sum + a.longitude, 0) /
+      annoncesWithCoords.length;
 
     return [avgLat, avgLng];
   };
@@ -205,6 +213,10 @@ const MonLogement = () => {
       });
   }, [location.state]);
 
+  // ✅ OPTION: si vous voulez protéger cette page (comme main)
+  // Si tu veux laisser accessible même sans login, commente ces 2 lignes.
+  if (!isAuthorized) return <Navigate to="/login" replace />;
+
   return (
     <div className="ml-container">
       {/* ✅ Toast */}
@@ -219,7 +231,9 @@ const MonLogement = () => {
         <div className={`ml-list-panel ${mapExpanded ? "ml-list-minimized" : ""}`}>
           <div className="ml-header">
             <h2 className="ml-title">Liste des logements</h2>
-            <div className="ml-counter">{filteredAnnonces.length} logements disponibles</div>
+            <div className="ml-counter">
+              {filteredAnnonces.length} logements disponibles
+            </div>
           </div>
 
           {/* SEARCH + FILTERS */}
@@ -253,7 +267,9 @@ const MonLogement = () => {
                 return (
                   <Card
                     key={annonce.id}
-                    className={`ml-annonce-card ${mapExpanded ? "ml-annonce-minimized" : ""}`}
+                    className={`ml-annonce-card ${
+                      mapExpanded ? "ml-annonce-minimized" : ""
+                    }`}
                   >
                     <div className="ml-annonce-img-container">
                       <img
@@ -261,7 +277,8 @@ const MonLogement = () => {
                         alt={annonce.titre}
                         className="ml-annonce-img"
                         onError={(e) => {
-                          e.target.src = "https://picsum.photos/400/300?random=default";
+                          e.target.src =
+                            "https://picsum.photos/400/300?random=default";
                         }}
                       />
                     </div>
@@ -297,8 +314,12 @@ const MonLogement = () => {
               })
             ) : (
               <div className="ml-no-results">
-                <p>Aucune annonce trouvée {searchTerm && `pour "${searchTerm}"`}</p>
-                {annonces.length === 0 && !loading && <p>Aucune annonce disponible pour le moment.</p>}
+                <p>
+                  Aucune annonce trouvée {searchTerm && `pour "${searchTerm}"`}
+                </p>
+                {annonces.length === 0 && !loading && (
+                  <p>Aucune annonce disponible pour le moment.</p>
+                )}
               </div>
             )}
           </div>
@@ -382,7 +403,9 @@ const MonLogement = () => {
                 {getAnnonceImages(selectedAnnonce).map((_, idx) => (
                   <span
                     key={idx}
-                    className={"ml-slider-dot" + (idx === currentImageIndex ? " active" : "")}
+                    className={
+                      "ml-slider-dot" + (idx === currentImageIndex ? " active" : "")
+                    }
                   />
                 ))}
               </div>
@@ -472,7 +495,9 @@ const MonLogement = () => {
                   className={isFavorite(selectedAnnonce.id) ? "ml-fav-active" : ""}
                   onClick={() => toggleFavorite(selectedAnnonce)}
                 >
-                  {isFavorite(selectedAnnonce.id) ? "Retirer des favoris" : "Ajouter aux favoris"}
+                  {isFavorite(selectedAnnonce.id)
+                    ? "Retirer des favoris"
+                    : "Ajouter aux favoris"}
                 </Button>
               </div>
 
@@ -490,8 +515,6 @@ const MonLogement = () => {
       {showFilters && (
         <div className="ml-modal-backdrop filters-backdrop" onClick={() => setShowFilters(false)}>
           <div className="filters-modal" onClick={(e) => e.stopPropagation()}>
-            {/* Si ton Filters gère déjà "apply" via navigate, ça restera OK.
-                Si tu veux le rendre parfait: on pourra lui ajouter props onApply */}
             <Filters onClose={() => setShowFilters(false)} />
           </div>
         </div>
