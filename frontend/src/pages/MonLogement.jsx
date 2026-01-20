@@ -1,8 +1,9 @@
-import { Filter, MapPin, Search, Maximize2, Minimize2, Heart } from "lucide-react";
+import { Filter, MapPin, Search, Maximize2, Minimize2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
 import Map from "../components/Map";
+import Filters from "./Filters";
 import "../styles/MonLogement.css";
 
 function Card({ children, className = "" }) {
@@ -17,116 +18,100 @@ function Button({ children, variant = "primary", className = "", ...props }) {
   );
 }
 
+const FAVORITES_KEY = "favoriteAnnonces"; // localStorage key
+
 const MonLogement = () => {
   const location = useLocation();
   const navigate = useNavigate();
+
   const [annonces, setAnnonces] = useState([]);
   const [loading, setLoading] = useState(true);
+
   const [searchTerm, setSearchTerm] = useState("");
-  const { isAuthorized, user } = useAuth();
+  const { isAuthorized } = useAuth();
 
   // Modal "Voir plus"
   const [selectedAnnonce, setSelectedAnnonce] = useState(null);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
-  // État pour l'agrandissement de la carte
+  // Map expand
   const [mapExpanded, setMapExpanded] = useState(false);
   const mapContainerRef = useRef(null);
 
-  // Toast (notif)
-  const [toast, setToast] = useState({ show: false, message: "", type: "success" });
+  // ✅ Filters popup
+  const [showFilters, setShowFilters] = useState(false);
+
+  // ✅ Favorites
+  const [favorites, setFavorites] = useState([]); // array of annonce objects
+
+  // ✅ Toast
+  const [toast, setToast] = useState({ show: false, message: "", type: "info" });
   const toastTimerRef = useRef(null);
 
-  const showToast = (message, type = "success") => {
-    setToast({ show: true, message, type });
+  const showToast = (message, type = "info") => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setToast({ show: true, message, type });
     toastTimerRef.current = setTimeout(() => {
       setToast((t) => ({ ...t, show: false }));
     }, 2200);
   };
 
-  // ===== Favoris (localStorage) =====
-  const favKey = useMemo(() => {
-    const uid = user?.id ? String(user.id) : "guest";
-    return `favorites_${uid}`;
-  }, [user?.id]);
-
-  const readFavorites = () => {
-    try {
-      const raw = localStorage.getItem(favKey);
-      const arr = raw ? JSON.parse(raw) : [];
-      return Array.isArray(arr) ? arr : [];
-    } catch {
-      return [];
-    }
-  };
-
-  const writeFavorites = (arr) => {
-    localStorage.setItem(favKey, JSON.stringify(arr));
-  };
-
-  const [favoriteIds, setFavoriteIds] = useState(new Set());
-
-  // Charger favoris quand user change
+  // Load favorites at start
   useEffect(() => {
-    const favs = readFavorites();
-    setFavoriteIds(new Set(favs.map((a) => a?.id)));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [favKey]);
+    try {
+      const raw = localStorage.getItem(FAVORITES_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      setFavorites(Array.isArray(parsed) ? parsed : []);
+    } catch {
+      setFavorites([]);
+    }
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
-  const isSelectedFav = useMemo(() => {
-    if (!selectedAnnonce?.id) return false;
-    return favoriteIds.has(selectedAnnonce.id);
-  }, [favoriteIds, selectedAnnonce?.id]);
+  const favoriteIds = useMemo(() => new Set(favorites.map((a) => a?.id)), [favorites]);
+
+  const isFavorite = (annonceId) => favoriteIds.has(annonceId);
+
+  const persistFavorites = (next) => {
+    setFavorites(next);
+    localStorage.setItem(FAVORITES_KEY, JSON.stringify(next));
+  };
 
   const toggleFavorite = (annonce) => {
     if (!annonce?.id) return;
 
     if (!isAuthorized) {
-      showToast("Connecte-toi pour ajouter aux favoris.", "warn");
-      navigate(`/login?redirect=/`);
+      showToast("Connecte-toi pour ajouter aux favoris.", "warning");
+      // optionnel: rediriger vers login avec redirect
+      // navigate(`/login?redirect=/`);
       return;
     }
 
-    const current = readFavorites();
-    const exists = current.some((a) => a?.id === annonce.id);
+    const already = isFavorite(annonce.id);
 
-    if (exists) {
-      const next = current.filter((a) => a?.id !== annonce.id);
-      writeFavorites(next);
-      setFavoriteIds(new Set(next.map((a) => a?.id)));
-      showToast("Retiré des favoris 🗑️", "info");
+    if (already) {
+      const next = favorites.filter((a) => a?.id !== annonce.id);
+      persistFavorites(next);
+      showToast("Logement retiré des favoris.", "info");
     } else {
-      // On stocke une version "utile" (pas besoin de tout)
-      const toSave = {
-        id: annonce.id,
-        titre: annonce.titre,
-        description: annonce.description,
-        prix: annonce.prix,
-        surface: annonce.surface,
-        pieces: annonce.pieces,
-        ville: annonce.ville,
-        adresse: annonce.adresse,
-        latitude: annonce.latitude,
-        longitude: annonce.longitude,
-        images: annonce.images || [],
-      };
-      const next = [toSave, ...current];
-      writeFavorites(next);
-      setFavoriteIds(new Set(next.map((a) => a?.id)));
-      showToast("Logement ajouté aux favoris 💙", "success");
+      const next = [{ ...annonce }, ...favorites];
+      persistFavorites(next);
+      showToast("Logement ajouté aux favoris ✅", "success");
     }
   };
 
-  // Filtrer les annonces basé sur la recherche
-  const filteredAnnonces = annonces.filter(
-    (annonce) =>
-      annonce.titre?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      annonce.ville?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      annonce.description?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // Filter annonces with search input
+  const filteredAnnonces = annonces.filter((annonce) => {
+    const s = searchTerm.toLowerCase();
+    return (
+      annonce.titre?.toLowerCase().includes(s) ||
+      annonce.ville?.toLowerCase().includes(s) ||
+      annonce.description?.toLowerCase().includes(s)
+    );
+  });
 
-  // Fonction pour obtenir les images d'une annonce
   const getAnnonceImages = (annonce) => {
     if (!annonce) return [];
     if (annonce.images && annonce.images.length > 0) return annonce.images;
@@ -134,17 +119,14 @@ const MonLogement = () => {
   };
 
   const getUniqueCities = () => {
-    const cities = filteredAnnonces.map((annonce) => annonce.ville).filter(Boolean);
+    const cities = filteredAnnonces.map((a) => a.ville).filter(Boolean);
     return [...new Set(cities)].length;
   };
 
   const getMapPosition = () => {
     if (filteredAnnonces.length === 0) return [48.8566, 2.3522];
 
-    const annoncesWithCoords = filteredAnnonces.filter(
-      (annonce) => annonce.latitude && annonce.longitude
-    );
-
+    const annoncesWithCoords = filteredAnnonces.filter((a) => a.latitude && a.longitude);
     if (annoncesWithCoords.length === 0) return [48.8566, 2.3522];
 
     if (annoncesWithCoords.length === 1) {
@@ -152,11 +134,9 @@ const MonLogement = () => {
     }
 
     const avgLat =
-      annoncesWithCoords.reduce((sum, annonce) => sum + annonce.latitude, 0) /
-      annoncesWithCoords.length;
+      annoncesWithCoords.reduce((sum, a) => sum + a.latitude, 0) / annoncesWithCoords.length;
     const avgLng =
-      annoncesWithCoords.reduce((sum, annonce) => sum + annonce.longitude, 0) /
-      annoncesWithCoords.length;
+      annoncesWithCoords.reduce((sum, a) => sum + a.longitude, 0) / annoncesWithCoords.length;
 
     return [avgLat, avgLng];
   };
@@ -186,48 +166,63 @@ const MonLogement = () => {
     setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length);
   };
 
-  const handleFilters = () => navigate("/filters");
-  const toggleMapSize = () => setMapExpanded(!mapExpanded);
+  // ✅ Filters popup open
+  const handleFilters = () => setShowFilters(true);
 
-  // Redimensionner la carte quand elle est agrandie/réduite
+  const toggleMapSize = () => setMapExpanded((v) => !v);
+
+  const handleMarkerClick = (annonce) => {
+    openAnnonce(annonce, null);
+  };
+
+  // Resize map on expand
   useEffect(() => {
     if (mapContainerRef.current) {
-      setTimeout(() => window.dispatchEvent(new Event("resize")), 300);
+      setTimeout(() => {
+        window.dispatchEvent(new Event("resize"));
+      }, 300);
     }
   }, [mapExpanded]);
 
+  // Load annonces
   useEffect(() => {
     if (location.state?.annonces) {
       setAnnonces(location.state.annonces);
       setLoading(false);
-    } else {
-      setLoading(true);
-      fetch(`http://localhost:8000/api/annonces/`)
-        .then((res) => res.json())
-        .then((data) => {
-          setAnnonces(data);
-          setLoading(false);
-        })
-        .catch(() => setLoading(false));
+      return;
     }
+
+    setLoading(true);
+    fetch("http://localhost:8000/api/annonces/")
+      .then((res) => res.json())
+      .then((data) => {
+        setAnnonces(data);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error("❌ Erreur de chargement:", err);
+        setLoading(false);
+      });
   }, [location.state]);
 
   return (
     <div className="ml-container">
-      {/* Toast */}
-      <div className={`ml-toast ${toast.show ? "show" : ""} ${toast.type}`}>
-        {toast.message}
-      </div>
+      {/* ✅ Toast */}
+      {toast.show && (
+        <div className={`ml-toast ml-toast-${toast.type}`} role="status">
+          {toast.message}
+        </div>
+      )}
 
       <div className={`ml-layout ${mapExpanded ? "ml-layout-expanded" : ""}`}>
-        {/* PANEL GAUCHE - LISTE */}
+        {/* PANEL GAUCHE */}
         <div className={`ml-list-panel ${mapExpanded ? "ml-list-minimized" : ""}`}>
           <div className="ml-header">
             <h2 className="ml-title">Liste des logements</h2>
             <div className="ml-counter">{filteredAnnonces.length} logements disponibles</div>
           </div>
 
-          {/* BARRE DE RECHERCHE */}
+          {/* SEARCH + FILTERS */}
           <div className="ml-search-container">
             <div className="ml-search-bar">
               <Search className="ml-search-icon" size={18} />
@@ -239,13 +234,14 @@ const MonLogement = () => {
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
+
             <button className="ml-filter-button" onClick={handleFilters}>
               <Filter size={18} />
               <span>Filtres</span>
             </button>
           </div>
 
-          {/* GRID DES LOGEMENTS */}
+          {/* GRID */}
           <div className={`ml-grid ${mapExpanded ? "ml-grid-minimized" : ""}`}>
             {loading ? (
               <div className="ml-loading">
@@ -308,7 +304,7 @@ const MonLogement = () => {
           </div>
         </div>
 
-        {/* PANEL DROIT - CARTE */}
+        {/* PANEL DROIT - MAP */}
         <div className={`ml-map-panel ${mapExpanded ? "ml-map-expanded" : ""}`}>
           <Card className="ml-map-card">
             <div className="ml-map-header">
@@ -332,8 +328,16 @@ const MonLogement = () => {
               </button>
             </div>
 
-            <div className="ml-map-container" ref={mapContainerRef} key={`map-container-${mapExpanded}`}>
-              <Map position={getMapPosition()} annonces={filteredAnnonces} />
+            <div
+              className="ml-map-container"
+              ref={mapContainerRef}
+              key={`map-container-${mapExpanded}`}
+            >
+              <Map
+                position={getMapPosition()}
+                annonces={filteredAnnonces}
+                onMarkerClick={handleMarkerClick}
+              />
             </div>
 
             <div className="ml-stats">
@@ -435,6 +439,7 @@ const MonLogement = () => {
                       annonces={[selectedAnnonce]}
                       zoom={15}
                       isSmallMap={true}
+                      onMarkerClick={() => {}}
                     />
                   ) : (
                     <div className="ml-no-coords">
@@ -464,13 +469,10 @@ const MonLogement = () => {
                 <Button
                   variant="outline"
                   style={{ flex: 1 }}
-                  className={`ml-fav-btn ${isSelectedFav ? "active" : ""}`}
+                  className={isFavorite(selectedAnnonce.id) ? "ml-fav-active" : ""}
                   onClick={() => toggleFavorite(selectedAnnonce)}
                 >
-                  <span className="ml-fav-btn-inner">
-                    <Heart size={18} className="ml-fav-icon" />
-                    {isSelectedFav ? "En favoris" : "Ajouter aux favoris"}
-                  </span>
+                  {isFavorite(selectedAnnonce.id) ? "Retirer des favoris" : "Ajouter aux favoris"}
                 </Button>
               </div>
 
@@ -483,9 +485,19 @@ const MonLogement = () => {
           </div>
         </div>
       )}
+
+      {/* ✅ FILTERS POPUP */}
+      {showFilters && (
+        <div className="ml-modal-backdrop filters-backdrop" onClick={() => setShowFilters(false)}>
+          <div className="filters-modal" onClick={(e) => e.stopPropagation()}>
+            {/* Si ton Filters gère déjà "apply" via navigate, ça restera OK.
+                Si tu veux le rendre parfait: on pourra lui ajouter props onApply */}
+            <Filters onClose={() => setShowFilters(false)} />
+          </div>
+        </div>
+      )}
     </div>
   );
 };
 
 export default MonLogement;
-
