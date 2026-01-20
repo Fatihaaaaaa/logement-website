@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../styles/Filters.css";
 
-const Filters = () => {
+const Filters = ({ onClose }) => {
   const [ville, setVille] = useState("");
   const [priceMin, setPriceMin] = useState("");
   const [priceMax, setPriceMax] = useState("");
@@ -24,19 +24,11 @@ const Filters = () => {
       pieces,
     }).toString();
 
-    console.log("Sending filters:", {
-      ville,
-      priceMin,
-      priceMax,
-      surfaceMin,
-      surfaceMax,
-      pieces,
-    });
-
     fetch(`http://localhost:8000/api/annonces/?${query}`)
       .then((res) => res.json())
       .then((data) => {
         navigate("/logement", { state: { annonces: data } });
+        onClose(); // close popup after applying filters
       })
       .catch((err) => console.error("Erreur:", err));
   };
@@ -51,7 +43,11 @@ const Filters = () => {
   };
 
   return (
-    <div className="filters-page-container">
+    <div className="filters-form-container">
+      <button className="filters-close-button" onClick={onClose}>
+        ✖
+      </button>
+
       <form className="filters-form" onSubmit={handleSubmit}>
         <h2>Filtres de recherche</h2>
 
@@ -74,7 +70,7 @@ const Filters = () => {
               onChange={(e) => setPriceMin(e.target.value)}
               min="0"
             />
-            <span className="filters-range-separator">-</span>
+            <span className="filters-range-separator"></span>
             <input
               type="number"
               placeholder="Prix max"
@@ -95,7 +91,7 @@ const Filters = () => {
               onChange={(e) => setSurfaceMin(e.target.value)}
               min="0"
             />
-            <span className="filters-range-separator">-</span>
+            <span className="filters-range-separator"></span>
             <input
               type="number"
               placeholder="Surface max"

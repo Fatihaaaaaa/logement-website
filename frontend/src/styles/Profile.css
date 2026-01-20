@@ -1,12 +1,14 @@
-/* Page globale */
+/* Page globale avec fond blanc */
 .profile-page {
   min-height: calc(100vh - 70px);
-  /* approx hauteur navbar */
-  background: #001b4f;
-  /* même vibe que la home */
+  background: #ffffff;
   padding: 40px 7%;
-  color: #f5f5f7;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+  color: #1a1a1a;
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
     sans-serif;
 }
 
@@ -19,18 +21,21 @@
 
 .back-btn {
   background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  color: #f5f5f7;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  color: #1a1a1a;
   padding: 4px 14px;
   border-radius: 999px;
   font-size: 0.9rem;
   cursor: pointer;
-  transition: background 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+  transition:
+    background 0.2s ease,
+    transform 0.1s ease,
+    box-shadow 0.2s ease;
 }
 
 .back-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15);
+  background: rgba(0, 0, 0, 0.05);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
   transform: translateY(-1px);
 }
 
@@ -46,13 +51,14 @@
   width: 70px;
   height: 70px;
   border-radius: 50%;
-  background: radial-gradient(circle at 30% 30%, #ffffff, #c3cad8);
+  background: radial-gradient(circle at 30% 30%, #f0f0f0, #d0d0d0);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
   margin-top: 20px;
   margin-bottom: 20px;
+  border: 2px solid #e0e0e0;
 }
 
 .profile-avatar-wrapper.large {
@@ -70,12 +76,13 @@
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  background: linear-gradient(135deg, #8791ff, #3f51d3);
+  background: linear-gradient(135deg, #5a6bff, #3f51d3);
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
   font-size: 2rem;
+  color: white;
 }
 
 .profile-avatar-placeholder.large {
@@ -85,94 +92,92 @@
 .profile-header-text h1 {
   font-size: 1.8rem;
   margin: 0;
+  color: #1a1a1a;
 }
 
 .profile-header-text p {
   margin: 2px 0 0;
   font-size: 0.95rem;
-  opacity: 0.8;
+  color: #666;
 }
 
-/* Mode affichage : cartes */
+/* Mode affichage : carte unique */
 .profile-content {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: 24px;
+  display: flex;
+  justify-content: center;
+  max-width: 800px;
+  margin: 0 auto;
 }
 
 .profile-card {
-  background: rgba(255, 255, 255, 0.397);
+  background: #ffffff;
   border-radius: 18px;
-  padding: 18px 20px 20px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
-  backdrop-filter: blur(10px);
+  padding: 24px 28px;
+  border: 1px solid #e0e0e0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  width: 100%;
 }
 
 .profile-card-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 14px;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #f0f0f0;
 }
 
 .profile-card-header h2 {
   margin: 0;
-  font-size: 1.1rem;
+  font-size: 1.3rem;
+  color: #1a1a1a;
 }
 
-.profile-list {
-  margin: 0;
+.profile-card p {
+  margin: 12px 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #333;
 }
 
-.profile-list-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 6px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.profile-list-row:last-child {
-  border-bottom: none;
-}
-
-.profile-list-row dt {
-  font-weight: 500;
-  opacity: 0.85;
-}
-
-.profile-list-row dd {
-  margin: 0;
-  text-align: right;
-  font-weight: 400;
+.profile-card p strong {
+  color: #1a1a1a;
+  font-weight: 600;
+  min-width: 180px;
+  display: inline-block;
 }
 
 .profile-creation-date {
-  margin-top: 12px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #e0e0e0;
   font-size: 0.9rem;
-  opacity: 0.85;
+  color: #666;
 }
 
 .profile-creation-date span {
-  font-weight: 500;
+  font-weight: 600;
+  color: #1a1a1a;
 }
 
 /* Boutons génériques */
 .ghost-btn {
   background: transparent;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  color: #f5f5f7;
-  padding: 5px 14px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  color: #1a1a1a;
+  padding: 6px 16px;
   font-size: 0.85rem;
   cursor: pointer;
-  transition: background 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+  transition:
+    background 0.2s ease,
+    transform 0.1s ease,
+    box-shadow 0.2s ease;
 }
 
 .ghost-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15);
+  background: rgba(0, 0, 0, 0.05);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
   transform: translateY(-1px);
 }
 
@@ -180,40 +185,47 @@
   background: #5a6bff;
   border-radius: 999px;
   border: none;
-  color: #fdfdfd;
+  color: #ffffff;
   padding: 8px 22px;
   font-size: 0.95rem;
   font-weight: 500;
   cursor: pointer;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
-  transition: background 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+  box-shadow: 0 2px 8px rgba(90, 107, 255, 0.3);
+  transition:
+    background 0.2s ease,
+    transform 0.1s ease,
+    box-shadow 0.2s ease;
 }
 
 .primary-btn:hover {
   background: #7482ff;
   transform: translateY(-1px);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 4px 12px rgba(90, 107, 255, 0.4);
 }
 
 /* Mode édition */
 .profile-edit {
   margin-top: 16px;
-  background: rgba(255, 255, 255, 0.02);
+  background: #ffffff;
   border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 22px 22px 18px;
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+  border: 1px solid #e0e0e0;
+  padding: 28px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  max-width: 900px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .edit-title {
-  margin: 0 0 18px;
-  font-size: 1.2rem;
+  margin: 0 0 24px;
+  font-size: 1.3rem;
+  color: #1a1a1a;
 }
 
 .profile-edit-grid {
   display: grid;
   grid-template-columns: 0.9fr 1.2fr;
-  gap: 24px;
+  gap: 32px;
 }
 
 .edit-left {
@@ -226,18 +238,20 @@
 .upload-label {
   margin-top: 6px;
   display: inline-block;
-  padding: 6px 14px;
+  padding: 8px 16px;
   border-radius: 999px;
-  border: 1px dashed rgba(255, 255, 255, 0.6);
+  border: 1px dashed rgba(0, 0, 0, 0.3);
   font-size: 0.85rem;
   cursor: pointer;
-  opacity: 0.9;
-  transition: background 0.2s ease, border-color 0.2s ease;
+  color: #1a1a1a;
+  transition: all 0.3s ease;
+  background: rgba(0, 0, 0, 0.02);
 }
 
 .upload-label:hover {
-  background: rgba(224, 224, 17, 0.08);
-  border-color: #ffffff;
+  background: rgba(90, 107, 255, 0.1);
+  border-color: #5a6bff;
+  transform: translateY(-1px);
 }
 
 .upload-input {
@@ -251,60 +265,77 @@
   align-items: center;
   gap: 8px;
   font-size: 0.9rem;
+  color: #1a1a1a;
+}
+
+.pmr-buttons {
+  display: flex;
+  gap: 4px;
 }
 
 .pmr-btn {
   border-radius: 999px;
   padding: 4px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  border: 1px solid rgba(0, 0, 0, 0.2);
   background: transparent;
-  color: #f5f5f7;
+  color: #1a1a1a;
   font-size: 0.85rem;
   cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease;
+  transition: all 0.2s ease;
 }
 
 .pmr-btn.active {
   background: #5a6bff;
   border-color: #5a6bff;
+  color: white;
 }
 
-.pmr-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
+.pmr-btn:hover:not(.active) {
+  background: rgba(0, 0, 0, 0.05);
 }
 
 /* Colonne droite (form) */
 .edit-right {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
 }
 
 .edit-right label {
   display: flex;
   flex-direction: column;
   font-size: 0.9rem;
-  gap: 4px;
+  gap: 6px;
+  font-weight: 600;
+  color: #1a1a1a;
 }
 
-.edit-right input {
+.edit-input {
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  background: rgba(0, 0, 0, 0.12);
-  color: #f5f5f7;
-  padding: 7px 10px;
+  border: 1px solid #d0d0d0;
+  background: #fafafa;
+  color: #1a1a1a;
+  padding: 10px 12px;
   font-size: 0.9rem;
   outline: none;
+  width: 100%;
+  box-sizing: border-box;
+  transition: all 0.3s ease;
 }
 
-.edit-right input:focus {
-  border-color: #8f9bff;
-  box-shadow: 0 0 0 1px rgba(143, 155, 255, 0.4);
+.edit-input:focus {
+  border-color: #5a6bff;
+  box-shadow: 0 0 0 2px rgba(90, 107, 255, 0.2);
+  background: #ffffff;
+}
+
+.edit-input::placeholder {
+  color: #999;
 }
 
 /* Boutons bas */
 .profile-edit-actions {
-  margin-top: 20px;
+  margin-top: 24px;
   display: flex;
   justify-content: flex-end;
   gap: 10px;
@@ -342,111 +373,4 @@
   .profile-header-text h1 {
     font-size: 1.4rem;
   }
-}
-
-.pmr-toggle {
-  margin-top: 10px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.9rem;
-}
-
-.pmr-buttons {
-  display: flex;
-  gap: 4px;
-}
-
-.pmr-btn {
-  border-radius: 999px;
-  padding: 4px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  background: transparent;
-  color: #f5f5f7;
-  font-size: 0.85rem;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.pmr-btn.active {
-  background: #5a6bff;
-  border-color: #5a6bff;
-}
-
-.pmr-btn:hover:not(.active) {
-  background: rgba(255, 255, 255, 0.12);
-}
-
-.edit-input {
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  background: rgba(0, 0, 0, 0.12);
-  color: #f5f5f7;
-  padding: 8px 12px;
-  font-size: 0.9rem;
-  outline: none;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.edit-input:focus {
-  border-color: #8f9bff;
-  box-shadow: 0 0 0 1px rgba(143, 155, 255, 0.4);
-}
-/* Ajoutez ces styles à la fin de votre fichier CSS */
-
-.full-width {
-  width: 100%;
-}
-
-/* Style pour les messages d'alerte */
-.profile-edit-actions {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-}
-
-/* Amélioration des inputs */
-.edit-input {
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  background: rgba(0, 0, 0, 0.12);
-  color: #f5f5f7;
-  padding: 10px 12px;
-  font-size: 0.9rem;
-  outline: none;
-  width: 100%;
-  box-sizing: border-box;
-  transition: all 0.3s ease;
-}
-
-.edit-input:focus {
-  border-color: #5a6bff;
-  box-shadow: 0 0 0 2px rgba(90, 107, 255, 0.3);
-  background: rgba(0, 0, 0, 0.2);
-}
-
-.edit-input::placeholder {
-  color: rgba(255, 255, 255, 0.5);
-}
-
-/* Style pour le bouton upload */
-.upload-label {
-  margin-top: 6px;
-  display: inline-block;
-  padding: 8px 16px;
-  border-radius: 999px;
-  border: 1px dashed rgba(255, 255, 255, 0.6);
-  font-size: 0.85rem;
-  cursor: pointer;
-  opacity: 0.9;
-  transition: all 0.3s ease;
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.upload-label:hover {
-  background: rgba(90, 107, 255, 0.1);
-  border-color: #5a6bff;
-  transform: translateY(-1px);
 }

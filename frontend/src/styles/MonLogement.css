@@ -1,4 +1,4 @@
-/* MonLogement.css - VERSION CORRIGÉE */
+/* MonLogement.css - VERSION COMPLÈTE */
 
 .ml-container {
   min-height: calc(100vh - 80px);
@@ -50,7 +50,7 @@
   height: 1rem;
 }
 
-/* ⚠️ BARRE DE RECHERCHE CORRIGÉE - UNE SEULE ⚠️ */
+/* BARRE DE RECHERCHE */
 .ml-search-container {
   display: flex;
   gap: 1rem;
@@ -248,7 +248,9 @@
   color: white;
 }
 
-/* PANEL DROIT - Carte */
+/* ===== PANEL DROIT - CARTE ===== */
+
+/* Carte normale */
 .ml-map-panel {
   width: 420px;
   flex-shrink: 0;
@@ -276,12 +278,14 @@
   text-align: center;
 }
 
+/* CONTENEUR DE LA CARTE */
 .ml-map-container {
-  height: 400px;
-  width: 100%;
+  position: relative !important;
+  flex: 1 !important;
+  width: 100% !important;
+  min-height: 300px;
   border-radius: 8px;
   overflow: hidden;
-  flex: 1;
 }
 
 .ml-stats {
@@ -301,7 +305,189 @@
   border: 1px solid #007bff;
 }
 
-/* MODAL STYLES */
+/* ===== STYLES POUR L'AGRANDISSEMENT DE LA CARTE ===== */
+
+/* Layout quand la carte est agrandie */
+.ml-layout-expanded {
+  gap: 1rem;
+}
+
+/* Liste réduite quand carte agrandie */
+.ml-layout-expanded .ml-list-panel {
+  flex: 0 0 400px;
+  max-height: calc(100vh - 180px);
+  overflow-y: auto;
+}
+
+/* Grid minimisée - une seule colonne */
+.ml-grid-minimized {
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+/* Liste minimisée */
+.ml-list-minimized {
+  max-height: calc(100vh - 180px);
+  overflow-y: auto;
+}
+
+/* Annonce minimisée */
+.ml-annonce-minimized {
+  display: flex;
+  flex-direction: row;
+  padding: 0.75rem;
+  gap: 1rem;
+  align-items: center;
+}
+
+.ml-annonce-minimized .ml-annonce-img-container {
+  width: 100px;
+  height: 100px;
+  flex-shrink: 0;
+}
+
+.ml-annonce-minimized .ml-annonce-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ml-annonce-minimized .ml-item-title {
+  font-size: 1rem;
+  margin: 0 0 0.5rem 0;
+  flex: 1;
+}
+
+.ml-annonce-minimized .ml-location {
+  font-size: 0.75rem;
+  margin: 0 0 0.25rem 0;
+}
+
+.ml-annonce-minimized .ml-features {
+  font-size: 0.75rem;
+  margin: 0 0 0.5rem 0;
+}
+
+.ml-annonce-minimized .ml-footer {
+  border-top: none;
+  padding: 0;
+  margin-top: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.ml-annonce-minimized .ml-price {
+  font-size: 1rem;
+}
+
+.ml-annonce-minimized .ml-btn {
+  padding: 0.25rem 0.75rem;
+  font-size: 0.75rem;
+}
+
+/* En-tête de la carte avec bouton d'agrandissement */
+.ml-map-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.ml-expand-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: white;
+  border: 1px solid #e1e5e9;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #007bff;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  height: 40px;
+}
+
+.ml-expand-button:hover {
+  background: #f8f9fa;
+  border-color: #007bff;
+  box-shadow: 0 2px 4px rgba(0, 123, 255, 0.1);
+}
+
+.ml-expand-button svg {
+  color: #007bff;
+}
+
+/* ===== CARTE AGRANDIE ===== */
+
+.ml-map-expanded {
+  flex: 1 !important;
+  width: auto !important;
+  position: static !important;
+  top: auto !important;
+  margin-top: 0 !important;
+}
+
+.ml-map-expanded .ml-map-card {
+  height: calc(100vh - 200px) !important;
+  min-height: 600px;
+}
+
+/* ===== STYLES CRITIQUES POUR LEAFLET ===== */
+
+/* Assurez-vous que Leaflet prend tout l'espace */
+.leaflet-container {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 1;
+}
+
+/* ===== STYLES POUR LES MARQUEURS LEAFLET ===== */
+
+/* Personnaliser l'apparence des marqueurs */
+.leaflet-marker-icon {
+  transition: all 0.2s ease;
+  cursor: pointer !important;
+}
+
+.leaflet-marker-icon:hover {
+  transform: scale(1.1);
+  filter: drop-shadow(0 0 8px rgba(0, 123, 255, 0.3));
+}
+
+/* Animation pour le clic sur marqueur */
+@keyframes markerClick {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.marker-clicked {
+  animation: markerClick 0.3s ease;
+}
+
+/* S'assurer que la carte est cliquable */
+.leaflet-container {
+  cursor: grab !important;
+}
+
+.leaflet-container:active {
+  cursor: grabbing !important;
+}
+
+/* ===== MODAL AVEC CARTE ===== */
+
 .ml-modal-backdrop {
   position: fixed;
   top: 0;
@@ -312,20 +498,48 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 1000;
+  z-index: 2000;
   padding: 2rem;
 }
 
-.ml-modal {
+.ml-modal-with-map {
   background: white;
   border-radius: 12px;
-  max-width: 900px;
+  max-width: 1000px;
   width: 100%;
-  max-height: 90vh;
+  max-height: 85vh;
   overflow-y: auto;
-  display: flex;
   position: relative;
+  display: flex;
 }
+
+.ml-modal-left {
+  flex: 1.2;
+  padding: 2rem;
+  overflow-y: auto;
+  max-height: 85vh;
+}
+
+.ml-modal-right {
+  flex: 0.8;
+  padding: 2rem;
+  border-left: 1px solid #e1e5e9;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/*remove margin for filters popup*/
+.filters-backdrop {
+  padding: 0 ;
+}
+
+.filters-modal {
+  max-width: 600px;
+  padding: 0 ; /* remove default modal padding */
+  display: block;        /* no flex layout like Voir plus modal */
+}
+
 
 .ml-modal-close {
   position: absolute;
@@ -337,30 +551,102 @@
   cursor: pointer;
   color: #6c757d;
   z-index: 10;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
 }
 
 .ml-modal-close:hover {
+  background: #f8f9fa;
   color: #000;
 }
 
-.ml-modal-left {
+/* Section carte dans le modal */
+.ml-modal-map-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
   flex: 1;
-  padding: 2rem;
 }
 
-.ml-modal-right {
-  flex: 1;
-  padding: 2rem;
-  border-left: 1px solid #e1e5e9;
+.ml-modal-map-section h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: 0.5rem;
 }
+
+/* Conteneur de la petite carte */
+.ml-modal-map-container {
+  height: 300px;
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  flex: 1;
+  min-height: 250px;
+}
+
+/* Style spécifique pour les petites cartes */
+.ml-modal-map-container .leaflet-container {
+  border-radius: 10px !important;
+}
+
+/* Message quand pas de coordonnées */
+.ml-no-coords {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  background: #f8f9fa;
+  border-radius: 10px;
+  color: #6c757d;
+}
+
+/* Détails de localisation */
+.ml-location-details {
+  background: #f8f9fa;
+  padding: 1rem;
+  border-radius: 8px;
+  margin-top: 1rem;
+}
+
+.ml-location-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+  color: #495057;
+}
+
+.ml-location-item:last-child {
+  margin-bottom: 0;
+}
+
+.ml-location-item svg {
+  color: #007bff;
+  flex-shrink: 0;
+}
+
+.ml-address {
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+/* ===== STYLES POUR LE MODAL ===== */
 
 .ml-modal-title {
-  font-size: 1.5rem;
+  font-size: 1.75rem;
   font-weight: 700;
-  margin-bottom: 1rem;
+  margin-bottom: 0.5rem;
   color: #1a1a1a;
 }
 
+/* Slider dans le modal */
 .ml-slider {
   display: flex;
   align-items: center;
@@ -374,15 +660,16 @@
   color: white;
   border: none;
   border-radius: 50%;
-  width: 2rem;
-  height: 2rem;
+  width: 2.5rem;
+  height: 2.5rem;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  font-size: 1.2rem;
+  font-size: 1.5rem;
   z-index: 2;
   flex-shrink: 0;
+  transition: background 0.3s ease;
 }
 
 .ml-slider-btn:hover {
@@ -393,7 +680,7 @@
   flex: 1;
   height: 300px;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: 12px;
   position: relative;
 }
 
@@ -411,44 +698,84 @@
 }
 
 .ml-slider-dot {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background: #dee2e6;
   cursor: pointer;
+  transition: background 0.3s ease;
 }
 
 .ml-slider-dot.active {
   background: #007bff;
 }
 
-.ml-modal-infos {
-  margin: 1.5rem 0;
+/* Informations complètes dans le modal */
+.ml-modal-infos-full {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
 }
 
-.ml-modal-infos p {
-  margin: 0.5rem 0;
-  color: #495057;
-}
-
-.ml-modal-map {
-  margin-top: 2rem;
-}
-
-.ml-modal-map h4 {
-  margin-bottom: 1rem;
+.ml-modal-infos-full h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
   color: #1a1a1a;
+  margin-bottom: 0.5rem;
 }
 
-.ml-modal-map-container {
-  height: 250px;
-  width: 100%;
-  border-radius: 8px;
-  overflow: hidden;
-  margin-top: 10px;
+.ml-modal-description {
+  color: #495057;
+  line-height: 1.6;
+  font-size: 1rem;
+  margin-bottom: 1.5rem;
 }
 
-/* Loading et états */
+/* Grille de détails */
+.ml-modal-details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+  padding: 1.5rem;
+  background: #f8f9fa;
+  border-radius: 12px;
+}
+
+.ml-detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.ml-detail-label {
+  font-size: 0.875rem;
+  color: #6c757d;
+  font-weight: 500;
+}
+
+.ml-detail-value {
+  font-size: 1rem;
+  color: #1a1a1a;
+  font-weight: 600;
+}
+
+/* Actions dans le modal */
+.ml-modal-actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: auto;
+  padding-top: 1.5rem;
+  border-top: 1px solid #e1e5e9;
+}
+
+.ml-modal-actions .ml-btn {
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+}
+
+/* ===== LOADING ET ÉTATS ===== */
+
 .ml-loading {
   display: flex;
   align-items: center;
@@ -483,7 +810,8 @@
   }
 }
 
-/* Responsive */
+/* ===== RESPONSIVE ===== */
+
 @media (max-width: 1024px) {
   .ml-layout {
     flex-direction: column;
@@ -495,21 +823,46 @@
     position: static;
     order: -1;
     margin-top: 0;
-    top: 0;
   }
 
   .ml-map-card {
-    height: 350px;
+    height: 400px;
   }
 
-  .ml-modal {
+  /* Mode agrandi sur tablette */
+  .ml-layout-expanded {
     flex-direction: column;
-    max-height: 95vh;
   }
-
+  
+  .ml-layout-expanded .ml-list-panel {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+  
+  .ml-map-expanded .ml-map-card {
+    height: calc(100vh - 180px) !important;
+  }
+  
+  /* Modal responsive */
+  .ml-modal-with-map {
+    flex-direction: column;
+    max-width: 90%;
+    max-height: 90vh;
+  }
+  
   .ml-modal-right {
     border-left: none;
     border-top: 1px solid #e1e5e9;
+    padding-top: 1.5rem;
+    flex: none;
+  }
+  
+  .ml-modal-map-container {
+    height: 250px;
+  }
+  
+  .ml-modal-details-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
@@ -539,31 +892,98 @@
     align-items: flex-start;
   }
 
+  .ml-map-card {
+    height: 350px;
+  }
+
+  /* Mode agrandi sur mobile */
+  .ml-map-expanded .ml-map-card {
+    height: calc(100vh - 160px) !important;
+  }
+
+  .ml-map-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  
+  .ml-expand-button {
+    align-self: flex-end;
+  }
+  
+  .ml-annonce-minimized {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .ml-annonce-minimized .ml-annonce-img-container {
+    width: 100%;
+    height: 150px;
+  }
+  
+  /* Modal mobile */
   .ml-modal-backdrop {
     padding: 1rem;
   }
-
-  .ml-modal {
+  
+  .ml-modal-with-map {
+    max-width: 95%;
+    padding: 1rem;
     margin: 1rem;
   }
-
-  .ml-slider {
+  
+  .ml-modal-left,
+  .ml-modal-right {
+    padding: 1rem;
+  }
+  
+  .ml-slider-image-wrapper {
+    height: 250px;
+  }
+  
+  .ml-modal-map-container {
+    height: 200px;
+  }
+  
+  .ml-modal-details-grid {
+    grid-template-columns: 1fr;
+    padding: 1rem;
+  }
+  
+  .ml-modal-actions {
     flex-direction: column;
   }
-
-  .ml-slider-btn {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
+  
+  .ml-modal-actions .ml-btn {
+    width: 100%;
   }
+}
 
-  .ml-slider-btn:first-child {
-    left: 10px;
-  }
+/* ===== UTILITAIRES ===== */
 
-  .ml-slider-btn.next {
-    right: 10px;
-  }
+/* Empêcher les conflits de clics */
+.ml-annonce-card * {
+  pointer-events: auto;
+}
+
+.ml-btn {
+  pointer-events: auto !important;
+  position: relative;
+  z-index: 5;
+}
+
+/* Assurez-vous que la carte du modal ne gère pas les mêmes styles que la grande carte */
+.ml-modal-map-container .leaflet-container {
+  z-index: 1 !important;
+}
+
+/* Empêcher les interactions indésirables */
+.ml-modal-backdrop {
+  z-index: 2000 !important;
+}
+
+.ml-modal-with-map {
+  z-index: 2001 !important;
 }
 
 /* ⚠️ SUPPRIMEZ TOUTE AUTRE BARRE DE RECHERCHE ⚠️ */
