@@ -261,6 +261,7 @@
 
 /* ===== PANEL DROIT - CARTE ===== */
 
+/* Carte normale */
 .ml-map-panel {
   width: 420px;
   flex-shrink: 0;
@@ -316,6 +317,11 @@
   box-shadow: 0 2px 4px rgba(0, 123, 255, 0.1);
 }
 
+.ml-expand-button svg {
+  color: #007bff;
+}
+
+/* CONTENEUR DE LA CARTE */
 .ml-map-container {
   position: relative !important;
   flex: 1 !important;
@@ -342,27 +348,31 @@
   border: 1px solid #007bff;
 }
 
-/* ===== AGRANDISSEMENT CARTE ===== */
+/* ===== STYLES POUR L'AGRANDISSEMENT DE LA CARTE ===== */
 .ml-layout-expanded {
   gap: 1rem;
 }
 
+/* Liste réduite quand carte agrandie */
 .ml-layout-expanded .ml-list-panel {
   flex: 0 0 400px;
   max-height: calc(100vh - 180px);
   overflow-y: auto;
 }
 
+/* Grid minimisée - une seule colonne */
 .ml-grid-minimized {
   grid-template-columns: 1fr;
   gap: 1rem;
 }
 
+/* Liste minimisée */
 .ml-list-minimized {
   max-height: calc(100vh - 180px);
   overflow-y: auto;
 }
 
+/* Annonce minimisée */
 .ml-annonce-minimized {
   display: flex;
   flex-direction: row;
@@ -377,9 +387,16 @@
   flex-shrink: 0;
 }
 
+.ml-annonce-minimized .ml-annonce-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .ml-annonce-minimized .ml-item-title {
   font-size: 1rem;
   margin: 0 0 0.5rem 0;
+  flex: 1;
 }
 
 .ml-annonce-minimized .ml-location {
@@ -410,6 +427,7 @@
   font-size: 0.75rem;
 }
 
+/* ===== CARTE AGRANDIE ===== */
 .ml-map-expanded {
   flex: 1 !important;
   width: auto !important;
@@ -423,7 +441,7 @@
   min-height: 600px;
 }
 
-/* ===== LEAFLET ===== */
+/* ===== STYLES CRITIQUES POUR LEAFLET ===== */
 .leaflet-container {
   position: absolute !important;
   top: 0 !important;
@@ -431,9 +449,43 @@
   width: 100% !important;
   height: 100% !important;
   z-index: 1;
+  cursor: grab !important;
 }
 
-/* ===== MODAL (Voir plus) ===== */
+.leaflet-container:active {
+  cursor: grabbing !important;
+}
+
+/* ===== STYLES POUR LES MARQUEURS LEAFLET ===== */
+.leaflet-marker-icon {
+  transition: all 0.2s ease;
+  cursor: pointer !important;
+}
+
+.leaflet-marker-icon:hover {
+  transform: scale(1.1);
+  filter: drop-shadow(0 0 8px rgba(0, 123, 255, 0.3));
+}
+
+@keyframes markerClick {
+  0% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.2);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+.marker-clicked {
+  animation: markerClick 0.3s ease;
+}
+
+/* ===== MODAL AVEC CARTE ===== */
 .ml-modal-backdrop {
   position: fixed;
   top: 0;
@@ -457,6 +509,7 @@
   overflow-y: auto;
   position: relative;
   display: flex;
+  z-index: 2001 !important;
 }
 
 .ml-modal-left {
@@ -475,6 +528,18 @@
   gap: 1.5rem;
 }
 
+/* Popup filtres */
+.filters-backdrop {
+  padding: 0;
+}
+
+.filters-modal {
+  max-width: 600px;
+  padding: 0;
+  display: block;
+}
+
+/* Close modal */
 .ml-modal-close {
   position: absolute;
   top: 1rem;
@@ -498,18 +563,22 @@
   color: #000;
 }
 
-/* Popup filtres */
-.filters-backdrop {
-  padding: 0;
+/* Section carte dans le modal */
+.ml-modal-map-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  flex: 1;
 }
 
-.filters-modal {
-  max-width: 600px;
-  padding: 0;
-  display: block;
+.ml-modal-map-section h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: 0.5rem;
 }
 
-/* Carte dans le modal */
+/* Conteneur de la petite carte */
 .ml-modal-map-container {
   height: 300px;
   width: 100%;
@@ -519,6 +588,11 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   flex: 1;
   min-height: 250px;
+}
+
+.ml-modal-map-container .leaflet-container {
+  border-radius: 10px !important;
+  z-index: 1 !important;
 }
 
 .ml-no-coords {
@@ -560,7 +634,15 @@
   line-height: 1.4;
 }
 
-/* Slider */
+/* ===== STYLES POUR LE MODAL ===== */
+.ml-modal-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  color: #1a1a1a;
+}
+
+/* Slider dans le modal */
 .ml-slider {
   display: flex;
   align-items: center;
@@ -624,7 +706,28 @@
   background: #007bff;
 }
 
-/* Details */
+/* Informations complètes dans le modal */
+.ml-modal-infos-full {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.ml-modal-infos-full h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: 0.5rem;
+}
+
+.ml-modal-description {
+  color: #495057;
+  line-height: 1.6;
+  font-size: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Grille de détails */
 .ml-modal-details-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -653,14 +756,7 @@
   font-weight: 600;
 }
 
-.ml-modal-description {
-  color: #495057;
-  line-height: 1.6;
-  font-size: 1rem;
-  margin-bottom: 1.5rem;
-}
-
-/* Actions */
+/* Actions dans le modal */
 .ml-modal-actions {
   display: flex;
   gap: 1rem;
@@ -674,7 +770,7 @@
   font-size: 1rem;
 }
 
-/* ===== LOADING ===== */
+/* ===== LOADING ET ÉTATS ===== */
 .ml-loading {
   display: flex;
   align-items: center;
@@ -757,6 +853,7 @@
     height: 400px;
   }
 
+  /* Mode agrandi sur tablette */
   .ml-layout-expanded {
     flex-direction: column;
   }
@@ -770,6 +867,7 @@
     height: calc(100vh - 180px) !important;
   }
 
+  /* Modal responsive */
   .ml-modal-with-map {
     flex-direction: column;
     max-width: 90%;
@@ -822,6 +920,7 @@
     height: 350px;
   }
 
+  /* Mode agrandi sur mobile */
   .ml-map-expanded .ml-map-card {
     height: calc(100vh - 160px) !important;
   }
@@ -846,6 +945,7 @@
     height: 150px;
   }
 
+  /* Modal mobile */
   .ml-modal-backdrop {
     padding: 1rem;
   }
@@ -896,19 +996,14 @@
   z-index: 5;
 }
 
-.ml-modal-map-container .leaflet-container {
-  z-index: 1 !important;
-}
-
+/* Empêcher les interactions indésirables */
 .ml-modal-backdrop {
   z-index: 2000 !important;
 }
 
-.ml-modal-with-map {
-  z-index: 2001 !important;
-}
-
-/* ⚠️ SUPPRIMEZ TOUTE AUTRE BARRE DE RECHERCHE ⚠️ */
+/* ⚠️ SUPPRIMEZ TOUTE AUTRE BARRE DE RECHERCHE ⚠️
+   (Garde cette règle uniquement si tu as vraiment un bug de double search ailleurs)
+*/
 .search-container,
 .search-bar,
 [class*="search"]:not(.ml-search-container):not(.ml-search-bar):not(.ml-search-input):not(.ml-search-icon) {

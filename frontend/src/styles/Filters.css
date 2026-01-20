@@ -4,7 +4,9 @@
    On évite de styler "body" ici pour ne pas impacter tout le site.
    Le fond bleu est géré par MonLogement popup/backdrop ou par la page dédiée si besoin. */
 
-/* BOÎTE DU FORMULAIRE (base) */
+/* -----------------------------
+   BOÎTE DU FORMULAIRE (base)
+------------------------------ */
 .filters-form {
   background: #ffffff;
   padding: 35px;
@@ -151,10 +153,9 @@
   background: linear-gradient(90deg, #ffffff, #f0fff4);
 }
 
-/* ------------------------------------------------------ */
-/* ✅ VERSION POPUP (INSIDE MonLogement MODAL) */
-/* ------------------------------------------------------ */
-
+/* ------------------------------------------------------
+   ✅ VERSION POPUP (INSIDE MonLogement MODAL)
+------------------------------------------------------ */
 .filters-form-container {
   background: white;
   border-radius: 12px;
