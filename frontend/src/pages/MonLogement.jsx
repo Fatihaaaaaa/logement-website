@@ -1,5 +1,5 @@
-import { Filter, MapPin, Search, Maximize2, Minimize2 } from "lucide-react";
-import { useEffect, useState, useRef } from "react";
+import { Filter, MapPin, Search, Maximize2, Minimize2, Heart } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
 import Map from "../components/Map";
@@ -9,9 +9,9 @@ function Card({ children, className = "" }) {
   return <div className={`ml-card ${className}`}>{children}</div>;
 }
 
-function Button({ children, variant = "primary", ...props }) {
+function Button({ children, variant = "primary", className = "", ...props }) {
   return (
-    <button className={`ml-btn ml-btn-${variant}`} {...props}>
+    <button className={`ml-btn ml-btn-${variant} ${className}`} {...props}>
       {children}
     </button>
   );
@@ -23,7 +23,7 @@ const MonLogement = () => {
   const [annonces, setAnnonces] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
-  const { isAuthorized } = useAuth();
+  const { isAuthorized, user } = useAuth();
 
   // Modal "Voir plus"
   const [selectedAnnonce, setSelectedAnnonce] = useState(null);
@@ -32,6 +32,91 @@ const MonLogement = () => {
   // État pour l'agrandissement de la carte
   const [mapExpanded, setMapExpanded] = useState(false);
   const mapContainerRef = useRef(null);
+
+  // Toast (notif)
+  const [toast, setToast] = useState({ show: false, message: "", type: "success" });
+  const toastTimerRef = useRef(null);
+
+  const showToast = (message, type = "success") => {
+    setToast({ show: true, message, type });
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => {
+      setToast((t) => ({ ...t, show: false }));
+    }, 2200);
+  };
+
+  // ===== Favoris (localStorage) =====
+  const favKey = useMemo(() => {
+    const uid = user?.id ? String(user.id) : "guest";
+    return `favorites_${uid}`;
+  }, [user?.id]);
+
+  const readFavorites = () => {
+    try {
+      const raw = localStorage.getItem(favKey);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const writeFavorites = (arr) => {
+    localStorage.setItem(favKey, JSON.stringify(arr));
+  };
+
+  const [favoriteIds, setFavoriteIds] = useState(new Set());
+
+  // Charger favoris quand user change
+  useEffect(() => {
+    const favs = readFavorites();
+    setFavoriteIds(new Set(favs.map((a) => a?.id)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [favKey]);
+
+  const isSelectedFav = useMemo(() => {
+    if (!selectedAnnonce?.id) return false;
+    return favoriteIds.has(selectedAnnonce.id);
+  }, [favoriteIds, selectedAnnonce?.id]);
+
+  const toggleFavorite = (annonce) => {
+    if (!annonce?.id) return;
+
+    if (!isAuthorized) {
+      showToast("Connecte-toi pour ajouter aux favoris.", "warn");
+      navigate(`/login?redirect=/`);
+      return;
+    }
+
+    const current = readFavorites();
+    const exists = current.some((a) => a?.id === annonce.id);
+
+    if (exists) {
+      const next = current.filter((a) => a?.id !== annonce.id);
+      writeFavorites(next);
+      setFavoriteIds(new Set(next.map((a) => a?.id)));
+      showToast("Retiré des favoris 🗑️", "info");
+    } else {
+      // On stocke une version "utile" (pas besoin de tout)
+      const toSave = {
+        id: annonce.id,
+        titre: annonce.titre,
+        description: annonce.description,
+        prix: annonce.prix,
+        surface: annonce.surface,
+        pieces: annonce.pieces,
+        ville: annonce.ville,
+        adresse: annonce.adresse,
+        latitude: annonce.latitude,
+        longitude: annonce.longitude,
+        images: annonce.images || [],
+      };
+      const next = [toSave, ...current];
+      writeFavorites(next);
+      setFavoriteIds(new Set(next.map((a) => a?.id)));
+      showToast("Logement ajouté aux favoris 💙", "success");
+    }
+  };
 
   // Filtrer les annonces basé sur la recherche
   const filteredAnnonces = annonces.filter(
@@ -44,40 +129,28 @@ const MonLogement = () => {
   // Fonction pour obtenir les images d'une annonce
   const getAnnonceImages = (annonce) => {
     if (!annonce) return [];
-
-    if (annonce.images && annonce.images.length > 0) {
-      return annonce.images;
-    }
-
+    if (annonce.images && annonce.images.length > 0) return annonce.images;
     return ["https://picsum.photos/400/300?random=default&house"];
   };
 
   const getUniqueCities = () => {
-    const cities = filteredAnnonces
-      .map((annonce) => annonce.ville)
-      .filter(Boolean);
+    const cities = filteredAnnonces.map((annonce) => annonce.ville).filter(Boolean);
     return [...new Set(cities)].length;
   };
 
   const getMapPosition = () => {
-    if (filteredAnnonces.length === 0) {
-      return [48.8566, 2.3522]; // Paris par défaut
-    }
+    if (filteredAnnonces.length === 0) return [48.8566, 2.3522];
 
     const annoncesWithCoords = filteredAnnonces.filter(
       (annonce) => annonce.latitude && annonce.longitude
     );
 
-    if (annoncesWithCoords.length === 0) {
-      return [48.8566, 2.3522]; // Paris si pas de coordonnées
-    }
+    if (annoncesWithCoords.length === 0) return [48.8566, 2.3522];
 
-    // Si une seule annonce, centrer dessus
     if (annoncesWithCoords.length === 1) {
       return [annoncesWithCoords[0].latitude, annoncesWithCoords[0].longitude];
     }
 
-    // Calculer le centre moyen des annonces
     const avgLat =
       annoncesWithCoords.reduce((sum, annonce) => sum + annonce.latitude, 0) /
       annoncesWithCoords.length;
@@ -97,9 +170,7 @@ const MonLogement = () => {
     setCurrentImageIndex(0);
   };
 
-  const closeAnnonce = () => {
-    setSelectedAnnonce(null);
-  };
+  const closeAnnonce = () => setSelectedAnnonce(null);
 
   const nextImage = () => {
     if (!selectedAnnonce) return;
@@ -115,21 +186,13 @@ const MonLogement = () => {
     setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length);
   };
 
-  const handleFilters = () => {
-    console.log("🎯 Navigation vers /filters");
-    navigate("/filters");
-  };
-
-  const toggleMapSize = () => {
-    setMapExpanded(!mapExpanded);
-  };
+  const handleFilters = () => navigate("/filters");
+  const toggleMapSize = () => setMapExpanded(!mapExpanded);
 
   // Redimensionner la carte quand elle est agrandie/réduite
   useEffect(() => {
     if (mapContainerRef.current) {
-      setTimeout(() => {
-        window.dispatchEvent(new Event("resize"));
-      }, 300);
+      setTimeout(() => window.dispatchEvent(new Event("resize")), 300);
     }
   }, [mapExpanded]);
 
@@ -139,38 +202,29 @@ const MonLogement = () => {
       setLoading(false);
     } else {
       setLoading(true);
-      console.log("🌐 Chargement des annonces sans filtres...");
-
       fetch(`http://localhost:8000/api/annonces/`)
         .then((res) => res.json())
         .then((data) => {
-          console.log("📥 Données reçues:", data);
           setAnnonces(data);
           setLoading(false);
         })
-        .catch((err) => {
-          console.error("❌ Erreur de chargement:", err);
-          setLoading(false);
-        });
+        .catch(() => setLoading(false));
     }
   }, [location.state]);
 
-  // ✅ IMPORTANT: plus de redirect ici
-
   return (
     <div className="ml-container">
+      {/* Toast */}
+      <div className={`ml-toast ${toast.show ? "show" : ""} ${toast.type}`}>
+        {toast.message}
+      </div>
+
       <div className={`ml-layout ${mapExpanded ? "ml-layout-expanded" : ""}`}>
         {/* PANEL GAUCHE - LISTE */}
-        <div
-          className={`ml-list-panel ${
-            mapExpanded ? "ml-list-minimized" : ""
-          }`}
-        >
+        <div className={`ml-list-panel ${mapExpanded ? "ml-list-minimized" : ""}`}>
           <div className="ml-header">
             <h2 className="ml-title">Liste des logements</h2>
-            <div className="ml-counter">
-              {filteredAnnonces.length} logements disponibles
-            </div>
+            <div className="ml-counter">{filteredAnnonces.length} logements disponibles</div>
           </div>
 
           {/* BARRE DE RECHERCHE */}
@@ -200,13 +254,10 @@ const MonLogement = () => {
             ) : filteredAnnonces.length > 0 ? (
               filteredAnnonces.map((annonce) => {
                 const images = getAnnonceImages(annonce);
-
                 return (
                   <Card
                     key={annonce.id}
-                    className={`ml-annonce-card ${
-                      mapExpanded ? "ml-annonce-minimized" : ""
-                    }`}
+                    className={`ml-annonce-card ${mapExpanded ? "ml-annonce-minimized" : ""}`}
                   >
                     <div className="ml-annonce-img-container">
                       <img
@@ -214,8 +265,7 @@ const MonLogement = () => {
                         alt={annonce.titre}
                         className="ml-annonce-img"
                         onError={(e) => {
-                          e.target.src =
-                            "https://picsum.photos/400/300?random=default";
+                          e.target.src = "https://picsum.photos/400/300?random=default";
                         }}
                       />
                     </div>
@@ -251,13 +301,8 @@ const MonLogement = () => {
               })
             ) : (
               <div className="ml-no-results">
-                <p>
-                  Aucune annonce trouvée{" "}
-                  {searchTerm && `pour "${searchTerm}"`}
-                </p>
-                {annonces.length === 0 && !loading && (
-                  <p>Aucune annonce disponible pour le moment.</p>
-                )}
+                <p>Aucune annonce trouvée {searchTerm && `pour "${searchTerm}"`}</p>
+                {annonces.length === 0 && !loading && <p>Aucune annonce disponible pour le moment.</p>}
               </div>
             )}
           </div>
@@ -287,12 +332,7 @@ const MonLogement = () => {
               </button>
             </div>
 
-            {/* CONTENEUR DE LA CARTE */}
-            <div
-              className="ml-map-container"
-              ref={mapContainerRef}
-              key={`map-container-${mapExpanded}`}
-            >
+            <div className="ml-map-container" ref={mapContainerRef} key={`map-container-${mapExpanded}`}>
               <Map position={getMapPosition()} annonces={filteredAnnonces} />
             </div>
 
@@ -304,7 +344,7 @@ const MonLogement = () => {
         </div>
       </div>
 
-      {/* MODAL VOIR PLUS - AVEC PETITE CARTE */}
+      {/* MODAL VOIR PLUS */}
       {selectedAnnonce && (
         <div className="ml-modal-backdrop" onClick={closeAnnonce}>
           <div className="ml-modal-with-map" onClick={(e) => e.stopPropagation()}>
@@ -335,13 +375,10 @@ const MonLogement = () => {
               </div>
 
               <div className="ml-slider-dots">
-                {getAnnonceImages(selectedAnnonce).map((img, idx) => (
+                {getAnnonceImages(selectedAnnonce).map((_, idx) => (
                   <span
                     key={idx}
-                    className={
-                      "ml-slider-dot" +
-                      (idx === currentImageIndex ? " active" : "")
-                    }
+                    className={"ml-slider-dot" + (idx === currentImageIndex ? " active" : "")}
                   />
                 ))}
               </div>
@@ -389,7 +426,6 @@ const MonLogement = () => {
             </div>
 
             <div className="ml-modal-right">
-              {/* PETITE CARTE DANS LE MODAL */}
               <div className="ml-modal-map-section">
                 <h3>Localisation</h3>
                 <div className="ml-modal-map-container">
@@ -420,19 +456,27 @@ const MonLogement = () => {
                 </div>
               </div>
 
-              {/* Boutons d'action */}
               <div className="ml-modal-actions">
                 <Button variant="primary" style={{ flex: 1 }}>
                   Contacter le propriétaire
                 </Button>
-                <Button variant="outline" style={{ flex: 1 }}>
-                  Ajouter aux favoris
+
+                <Button
+                  variant="outline"
+                  style={{ flex: 1 }}
+                  className={`ml-fav-btn ${isSelectedFav ? "active" : ""}`}
+                  onClick={() => toggleFavorite(selectedAnnonce)}
+                >
+                  <span className="ml-fav-btn-inner">
+                    <Heart size={18} className="ml-fav-icon" />
+                    {isSelectedFav ? "En favoris" : "Ajouter aux favoris"}
+                  </span>
                 </Button>
               </div>
 
               {!isAuthorized && (
                 <p style={{ marginTop: "10px", fontSize: "0.9rem", opacity: 0.8 }}>
-                  Connecte-toi pour accéder à certaines actions (profil, réservation, etc.).
+                  Connecte-toi pour ajouter aux favoris.
                 </p>
               )}
             </div>
@@ -444,3 +488,4 @@ const MonLogement = () => {
 };
 
 export default MonLogement;
+
