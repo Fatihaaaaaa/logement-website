@@ -25,7 +25,7 @@ function App() {
             {/* PAGE D'ACCUEIL = MonLogement */}
             <Route 
               path="/" 
-              element={isAuthorized ? <MonLogement /> : <Navigate to="/login?redirect=/" />} 
+              element={<MonLogement />}
             />
 
             {/* AUTH */}
@@ -33,9 +33,9 @@ function App() {
             <Route path="/register" element={<AuthPage initialMethod="register" />} />
 
             {/* PAGES PROTEGÉES */}
-            <Route 
-              path="/profil" 
-              element={isAuthorized ? <Profile /> : <Navigate to="/login?redirect=/profil" />} 
+            <Route
+              path="/profil"
+              element={isAuthorized ? <Profile /> : <Navigate to="/login?redirect=/profil" replace />}
             />
 
             {/* Redirection de /logement vers / pour compatibilité */}
@@ -43,7 +43,7 @@ function App() {
 
             <Route
               path="/filters" 
-              element={isAuthorized ? <Filters /> : <Navigate to="/login?redirect=/filters" />} 
+              element={<Filters />}
             />
 
             <Route path="/contact" element={<Contact />} />

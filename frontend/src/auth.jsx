@@ -11,30 +11,36 @@ export const AuthProvider = ({ children }) => {
     const [loading, setLoading] = useState(true);
 
     // Fonction pour récupérer les infos utilisateur
-    const fetchUserInfo = useCallback(async () => {
-    try {
-        const token = localStorage.getItem(ACCESS_TOKEN);
-        if (!token) return null;
+    // Fonction pour récupérer les infos utilisateur
+const fetchUserInfo = useCallback(async () => {
+  try {
+    // ✅ on accepte token normal OU token google (jwt backend)
+    const token =
+      localStorage.getItem(ACCESS_TOKEN) ||
+      localStorage.getItem(GOOGLE_ACCESS_TOKEN);
 
-        // ⭐⭐ CORRECTION : Utiliser la bonne URL
-        const response = await fetch('http://localhost:8000/api/user/', {
-            headers: {
-                'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json',
-            },
-        });
+    if (!token) return null;
 
-        if (response.ok) {
-            const userData = await response.json();
-            setUser(userData);
-            return userData;
-        }
-        return null;
-    } catch (error) {
-        console.error("Error fetching user info:", error);
-        return null;
+    const response = await fetch("http://localhost:8000/api/user/", {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+    });
+
+    if (response.ok) {
+      const userData = await response.json();
+      setUser(userData);
+      return userData;
     }
+
+    return null;
+  } catch (error) {
+    console.error("Error fetching user info:", error);
+    return null;
+  }
 }, []);
+
 
 const register = useCallback(async (userData) => {
     try {

@@ -1,5 +1,6 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { MapPin, Heart } from "lucide-react";
 import { useAuth } from "../auth";
 import "../styles/Profile.css";
 
@@ -7,71 +8,69 @@ const Profile = () => {
   const navigate = useNavigate();
   const { user } = useAuth() || {};
 
-  // -------------------------
-  // STATES GLOBAUX DU PROFIL
-  // -------------------------
   const [editInfos, setEditInfos] = useState(false);
 
-  // États persistants pour les données du profil
   const [profileData, setProfileData] = useState({
     email: "",
     username: "",
     phone: "",
-    pmr: true
+    pmr: false,
   });
 
-  // -------------------------
-  // DATE DE CRÉATION RÉELLE
-  // -------------------------
-  const accountCreationDate = useMemo(() => {
-    // Si l'utilisateur a une date de création dans l'auth, on l'utilise
-    if (user?.date_created) {
-      return new Date(user.date_created).toLocaleDateString('fr-FR', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
-      });
-    }
-    
-    // Sinon, on utilise la date actuelle (comme si le compte venait d'être créé)
-    return new Date().toLocaleDateString('fr-FR', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric'
-    });
-  }, [user]);
-
-  // -------------------------
-  // CHARGEMENT DES DONNÉES AU DÉMARRAGE
-  // -------------------------
-  useEffect(() => {
-    // Charger les données depuis le localStorage ou utiliser les valeurs par défaut
-    const savedProfile = localStorage.getItem('userProfile');
-    
-    if (savedProfile) {
-      const parsed = JSON.parse(savedProfile);
-      setProfileData({
-        email: parsed.email || user?.email || "user@gmail.com",
-        username: parsed.username || user?.username || "Utilisateur",
-        phone: parsed.phone || "",
-        pmr: parsed.pmr !== undefined ? parsed.pmr : true
-      });
-    } else {
-      // Valeurs par défaut
-      setProfileData({
-        email: user?.email || "user@gmail.com",
-        username: user?.username || "Utilisateur",
-        phone: "",
-        pmr: true
-      });
-    }
-  }, [user]);
-
-  // -------------------------
-  // PHOTO DE PROFIL
-  // -------------------------
+  // Avatar (local)
   const [avatarPreview, setAvatarPreview] = useState(null);
   const [avatarFile, setAvatarFile] = useState(null);
+
+  // Favoris
+  const favKey = useMemo(() => {
+    const uid = user?.id ? String(user.id) : "guest";
+    return `favorites_${uid}`;
+  }, [user?.id]);
+
+  const [favorites, setFavorites] = useState([]);
+
+  const readFavorites = () => {
+    try {
+      const raw = localStorage.getItem(favKey);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const writeFavorites = (arr) => {
+    localStorage.setItem(favKey, JSON.stringify(arr));
+  };
+
+  useEffect(() => {
+    const savedAvatar = localStorage.getItem("userAvatar");
+    if (savedAvatar) setAvatarPreview(savedAvatar);
+  }, []);
+
+  // Load profile from localStorage + fallback user from auth
+  useEffect(() => {
+    const savedProfile = localStorage.getItem("userProfile");
+    const parsed = savedProfile ? JSON.parse(savedProfile) : {};
+
+    const username = parsed.username || user?.username || "Utilisateur";
+    const email = parsed.email || user?.email || "";
+    const phone = parsed.phone || "";
+    const pmr = parsed.pmr !== undefined ? parsed.pmr : false;
+
+    setProfileData({ username, email, phone, pmr });
+  }, [user]);
+
+  // Load favorites
+  useEffect(() => {
+    setFavorites(readFavorites());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [favKey]);
+
+  const initials = useMemo(() => {
+    const name = profileData.username || "U";
+    return name.trim()?.[0]?.toUpperCase() || "U";
+  }, [profileData.username]);
 
   const handleAvatarChange = (e) => {
     const file = e.target.files?.[0];
@@ -80,188 +79,215 @@ const Profile = () => {
     setAvatarPreview(URL.createObjectURL(file));
   };
 
-  // -------------------------
-  // GESTION DES MODIFICATIONS
-  // -------------------------
   const handleInputChange = (field, value) => {
-    setProfileData(prev => ({
-      ...prev,
-      [field]: value
-    }));
+    setProfileData((prev) => ({ ...prev, [field]: value }));
   };
 
-  // -------------------------
-  // SAUVEGARDE RÉELLE
-  // -------------------------
   const saveInfos = () => {
-    // Sauvegarder dans le localStorage
-    localStorage.setItem('userProfile', JSON.stringify(profileData));
-    
-    console.log("✅ Informations sauvegardées :", profileData);
-    
-    // Mettre à jour l'avatar s'il y en a un nouveau
-    if (avatarFile) {
-      localStorage.setItem('userAvatar', avatarPreview);
-      console.log("✅ Avatar sauvegardé");
+    localStorage.setItem("userProfile", JSON.stringify(profileData));
+    if (avatarFile && avatarPreview) {
+      localStorage.setItem("userAvatar", avatarPreview);
     }
-    
     setEditInfos(false);
-    alert("✅ Vos informations ont été sauvegardées !");
   };
 
-  // -------------------------
-  // CHARGER L'AVATAR AU DÉMARRAGE
-  // -------------------------
-  useEffect(() => {
-    const savedAvatar = localStorage.getItem('userAvatar');
-    if (savedAvatar) {
-      setAvatarPreview(savedAvatar);
-    }
-  }, []);
+  const removeFavorite = (id) => {
+    const next = favorites.filter((a) => a?.id !== id);
+    setFavorites(next);
+    writeFavorites(next);
+  };
 
-  // -------------------------
-  // RENDU
-  // -------------------------
   return (
     <div className="profile-page">
-
-      {/* ---- BOUTON RETOUR ---- */}
-      <button className="back-btn" onClick={() => navigate(-1)}>
-        ← Retour
-      </button>
-
-      {/* ---- AVATAR + NOM ---- */}
-      <div className="profile-header">
-        <div className="profile-avatar-wrapper">
-          {avatarPreview ? (
-            <img src={avatarPreview} className="profile-avatar-img" alt="Avatar" />
-          ) : (
-            <div className="profile-avatar-placeholder">
-              {profileData.username[0]?.toUpperCase() || "U"}
-            </div>
-          )}
-        </div>
-
-        <div className="profile-header-text">
-          <h1>{profileData.username}</h1>
-          <p>Mon Profil</p>
-        </div>
+      <div className="profile-top">
+        <button className="profile-back-btn" onClick={() => navigate(-1)}>
+          ← Retour
+        </button>
       </div>
 
-      {/* =========================================================
-           MODE AFFICHAGE (AUCUNE SECTION EN ÉDITION)
-         ========================================================= */}
-      {!editInfos && (
-        <div className="profile-content">
+      {/* Compact header card */}
+      <div className="profile-compact-card">
+        <div className="profile-compact-left">
+          <div className="profile-avatar">
+            {avatarPreview ? <img src={avatarPreview} alt="Avatar" /> : <span>{initials}</span>}
+          </div>
 
-          {/* INFOS */}
-          <section className="profile-card">
-            <div className="profile-card-header">
-              <h2>Informations</h2>
-              <button className="ghost-btn" onClick={() => setEditInfos(true)}>
-                Modifier
-              </button>
+          <div className="profile-compact-main">
+            <div className="profile-name-row">
+              <div className="profile-name">{profileData.username || "Utilisateur"}</div>
+
+              {!editInfos && (
+                <button className="profile-edit-btn" onClick={() => setEditInfos(true)}>
+                  ✏️ Modifier
+                </button>
+              )}
             </div>
 
-            <p><strong>Email :</strong> {profileData.email}</p>
-            <p><strong>Nom d'utilisateur :</strong> {profileData.username}</p>
-            <p><strong>Téléphone :</strong> {profileData.phone || "Non renseigné"}</p>
-            <p><strong>PMR :</strong> {profileData.pmr ? "Oui" : "Non"}</p>
+            <div className="profile-subtitle">Mon profil</div>
 
-            <p className="profile-creation-date">
-              Compte créé le <span>{accountCreationDate}</span>
-            </p>
-          </section>
+            {!editInfos ? (
+              <div className="profile-info-inline">
+                <div className="profile-info-item">
+                  <span className="profile-info-label">Email</span>
+                  <span className="profile-info-value">{profileData.email || "Email non disponible"}</span>
+                </div>
 
-        </div>
-      )}
+                <div className="profile-info-item">
+                  <span className="profile-info-label">Téléphone</span>
+                  <span className="profile-info-value">{profileData.phone || "Non renseigné"}</span>
+                </div>
 
-      {/* =========================================================
-           MODE EDIT INFOS
-         ========================================================= */}
-      {editInfos && (
-        <div className="profile-edit">
-          <h2 className="edit-title">Modifier mes informations</h2>
-
-          <div className="profile-edit-grid">
-
-            {/* Colonne gauche */}
-            <div className="edit-left">
-              <div className="profile-avatar-wrapper large">
-                {avatarPreview ? (
-                  <img src={avatarPreview} className="profile-avatar-img" alt="Avatar" />
-                ) : (
-                  <div className="profile-avatar-placeholder large">
-                    {profileData.username[0]?.toUpperCase() || "U"}
-                  </div>
-                )}
+                <div className="profile-info-item">
+                  <span className="profile-info-label">PMR</span>
+                  <span className="profile-info-value">{profileData.pmr ? "Oui" : "Non"}</span>
+                </div>
               </div>
+            ) : (
+              <div className="profile-edit-inline">
+                <div className="profile-edit-col">
+                  <label className="profile-label">Email</label>
+                  <input
+                    className="profile-input"
+                    type="email"
+                    value={profileData.email}
+                    onChange={(e) => handleInputChange("email", e.target.value)}
+                    placeholder="votre@email.com"
+                  />
+                </div>
 
-              <label className="upload-label">
-                <input type="file" accept="image/*" onChange={handleAvatarChange} className="upload-input" />
-                📸 Charger une photo
-              </label>
+                <div className="profile-edit-col">
+                  <label className="profile-label">Nom d'utilisateur</label>
+                  <input
+                    className="profile-input"
+                    type="text"
+                    value={profileData.username}
+                    onChange={(e) => handleInputChange("username", e.target.value)}
+                    placeholder="Votre nom"
+                  />
+                </div>
 
-              <div className="pmr-toggle">
-                <span>PMR :</span>
-                <div className="pmr-buttons">
-                  <button
-                    type="button"
-                    className={`pmr-btn ${profileData.pmr ? "active" : ""}`}
-                    onClick={() => handleInputChange('pmr', true)}
-                  >
-                    OUI
+                <div className="profile-edit-col">
+                  <label className="profile-label">Téléphone</label>
+                  <input
+                    className="profile-input"
+                    type="tel"
+                    value={profileData.phone}
+                    onChange={(e) => handleInputChange("phone", e.target.value)}
+                    placeholder="+33 ..."
+                  />
+                </div>
+
+                <div className="profile-edit-col">
+                  <label className="profile-label">PMR</label>
+                  <div className="profile-pmr-row">
+                    <button
+                      type="button"
+                      className={`profile-pmr-btn ${profileData.pmr ? "active" : ""}`}
+                      onClick={() => handleInputChange("pmr", true)}
+                    >
+                      OUI
+                    </button>
+                    <button
+                      type="button"
+                      className={`profile-pmr-btn ${!profileData.pmr ? "active" : ""}`}
+                      onClick={() => handleInputChange("pmr", false)}
+                    >
+                      NON
+                    </button>
+                  </div>
+                </div>
+
+                <div className="profile-edit-col">
+                  <label className="profile-label">Photo</label>
+                  <label className="profile-upload-btn">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleAvatarChange}
+                      style={{ display: "none" }}
+                    />
+                    📸 Changer
+                  </label>
+                </div>
+
+                <div className="profile-edit-actions">
+                  <button className="profile-ghost-btn" onClick={() => setEditInfos(false)}>
+                    Annuler
                   </button>
-                  <button
-                    type="button"
-                    className={`pmr-btn ${!profileData.pmr ? "active" : ""}`}
-                    onClick={() => handleInputChange('pmr', false)}
-                  >
-                    NON
+                  <button className="profile-primary-btn" onClick={saveInfos}>
+                    Enregistrer
                   </button>
                 </div>
               </div>
-            </div>
-
-            {/* Colonne droite */}
-            <div className="edit-right">
-              <label>Email</label>
-              <input 
-                type="email"
-                value={profileData.email} 
-                onChange={(e) => handleInputChange('email', e.target.value)}
-                className="edit-input"
-                placeholder="votre@email.com"
-              />
-
-              <label>Nom d'utilisateur</label>
-              <input 
-                type="text"
-                value={profileData.username} 
-                onChange={(e) => handleInputChange('username', e.target.value)}
-                className="edit-input"
-                placeholder="Votre nom d'utilisateur"
-              />
-
-              <label>Téléphone</label>
-              <input 
-                type="tel"
-                value={profileData.phone} 
-                onChange={(e) => handleInputChange('phone', e.target.value)}
-                placeholder="+33 1 23 45 67 89"
-                className="edit-input"
-              />
-            </div>
-
-          </div>
-
-          <div className="profile-edit-actions">
-            <button className="ghost-btn" onClick={() => setEditInfos(false)}>❌ Annuler</button>
-            <button className="primary-btn" onClick={saveInfos}>💾 Enregistrer</button>
+            )}
           </div>
         </div>
-      )}
+      </div>
 
+      {/* Favorites section */}
+      <div className="profile-favs-card">
+        <div className="profile-favs-header">
+          <h2>Mes favoris</h2>
+          <span className="profile-favs-badge">{favorites.length}</span>
+        </div>
+
+        {favorites.length === 0 ? (
+          <div className="profile-favs-empty">
+            <div className="profile-heart">💙</div>
+            <p>Aucun logement en favoris pour le moment.</p>
+          </div>
+        ) : (
+          <div className="profile-favs-grid">
+            {favorites.map((a) => {
+              const img =
+                a?.images && a.images.length > 0
+                  ? a.images[0]
+                  : "https://picsum.photos/400/300?random=fav&house";
+
+              return (
+                <div key={a.id} className="profile-fav-card">
+                  <div className="profile-fav-img">
+                    <img
+                      src={img}
+                      alt={a.titre}
+                      onError={(e) => {
+                        e.target.src = "https://picsum.photos/400/300?random=fallback";
+                      }}
+                    />
+                  </div>
+
+                  <div className="profile-fav-body">
+                    <div className="profile-fav-title">{a.titre}</div>
+
+                    <div className="profile-fav-loc">
+                      <MapPin size={16} />
+                      <span>{a.ville}</span>
+                    </div>
+
+                    <div className="profile-fav-meta">
+                      <span>{a.surface} m²</span>
+                      <span>{a.pieces} pièces</span>
+                    </div>
+
+                    <div className="profile-fav-footer">
+                      <div className="profile-fav-price">{a.prix} € / mois</div>
+
+                      <button
+                        className="profile-fav-remove"
+                        onClick={() => removeFavorite(a.id)}
+                        title="Retirer des favoris"
+                      >
+                        <Heart size={18} />
+                        Retirer
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
     </div>
   );
 };
