@@ -207,7 +207,7 @@ const MonLogement = () => {
 
   // ✅ OPTION: si vous voulez protéger cette page (comme main)
   // Si tu veux laisser accessible même sans login, commente ces 2 lignes.
-  if (!isAuthorized) return <Navigate to="/login" replace />;
+  
 
   return (
     <div className="ml-container">
