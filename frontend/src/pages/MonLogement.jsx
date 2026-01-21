@@ -75,9 +75,13 @@ const MonLogement = () => {
   const isFavorite = (annonceId) => favoriteIds.has(annonceId);
 
   const persistFavorites = (next) => {
-    setFavorites(next);
-    localStorage.setItem(FAVORITES_KEY, JSON.stringify(next));
-  };
+  setFavorites(next);
+  localStorage.setItem(FAVORITES_KEY, JSON.stringify(next));
+
+  // notifie les autres composants (ex: Profil)
+  window.dispatchEvent(new Event("favoritesUpdated"));
+};
+
 
   const toggleFavorite = (annonce) => {
     if (!annonce?.id) return;
