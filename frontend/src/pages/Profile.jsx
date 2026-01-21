@@ -4,9 +4,11 @@ import { MapPin, Heart } from "lucide-react";
 import { useAuth } from "../auth";
 import "../styles/Profile.css";
 
+const FAVORITES_KEY = "favoriteAnnonces"; // ✅ même clé que MonLogement
+
 const Profile = () => {
   const navigate = useNavigate();
-  const { user } = useAuth() || {};
+  const { user, isAuthorized } = useAuth();
 
   const [editInfos, setEditInfos] = useState(false);
 
@@ -22,16 +24,11 @@ const Profile = () => {
   const [avatarFile, setAvatarFile] = useState(null);
 
   // Favoris
-  const favKey = useMemo(() => {
-    const uid = user?.id ? String(user.id) : "guest";
-    return `favorites_${uid}`;
-  }, [user?.id]);
-
   const [favorites, setFavorites] = useState([]);
 
   const readFavorites = () => {
     try {
-      const raw = localStorage.getItem(favKey);
+      const raw = localStorage.getItem(FAVORITES_KEY);
       const arr = raw ? JSON.parse(raw) : [];
       return Array.isArray(arr) ? arr : [];
     } catch {
@@ -40,7 +37,7 @@ const Profile = () => {
   };
 
   const writeFavorites = (arr) => {
-    localStorage.setItem(favKey, JSON.stringify(arr));
+    localStorage.setItem(FAVORITES_KEY, JSON.stringify(arr));
   };
 
   useEffect(() => {
@@ -48,24 +45,42 @@ const Profile = () => {
     if (savedAvatar) setAvatarPreview(savedAvatar);
   }, []);
 
-  // Load profile from localStorage + fallback user from auth
+  // ✅ Load profile: l'email vient de l'auth en priorité
   useEffect(() => {
     const savedProfile = localStorage.getItem("userProfile");
     const parsed = savedProfile ? JSON.parse(savedProfile) : {};
 
     const username = parsed.username || user?.username || "Utilisateur";
-    const email = parsed.email || user?.email || "";
     const phone = parsed.phone || "";
     const pmr = parsed.pmr !== undefined ? parsed.pmr : false;
+
+    // ✅ email: auth d'abord
+    const email = user?.email || parsed.email || "";
 
     setProfileData({ username, email, phone, pmr });
   }, [user]);
 
-  // Load favorites
+  // ✅ Load favorites au montage + quand on reçoit un event custom
   useEffect(() => {
-    setFavorites(readFavorites());
+    const load = () => setFavorites(readFavorites());
+    load();
+
+    // Event custom (même onglet)
+    const onFavUpdate = () => load();
+    window.addEventListener("favoritesUpdated", onFavUpdate);
+
+    // Event storage (autre onglet)
+    const onStorage = (e) => {
+      if (e.key === FAVORITES_KEY) load();
+    };
+    window.addEventListener("storage", onStorage);
+
+    return () => {
+      window.removeEventListener("favoritesUpdated", onFavUpdate);
+      window.removeEventListener("storage", onStorage);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [favKey]);
+  }, []);
 
   const initials = useMemo(() => {
     const name = profileData.username || "U";
@@ -84,7 +99,17 @@ const Profile = () => {
   };
 
   const saveInfos = () => {
-    localStorage.setItem("userProfile", JSON.stringify(profileData));
+    // ✅ On évite d’écraser l’email auth avec un placeholder local
+    const toSave = {
+      username: profileData.username,
+      phone: profileData.phone,
+      pmr: profileData.pmr,
+      // email optionnel: seulement si pas connecté
+      ...(isAuthorized ? {} : { email: profileData.email }),
+    };
+
+    localStorage.setItem("userProfile", JSON.stringify(toSave));
+
     if (avatarFile && avatarPreview) {
       localStorage.setItem("userAvatar", avatarPreview);
     }
@@ -95,6 +120,8 @@ const Profile = () => {
     const next = favorites.filter((a) => a?.id !== id);
     setFavorites(next);
     writeFavorites(next);
+    // ✅ notifie les autres pages
+    window.dispatchEvent(new Event("favoritesUpdated"));
   };
 
   return (
@@ -109,7 +136,11 @@ const Profile = () => {
       <div className="profile-compact-card">
         <div className="profile-compact-left">
           <div className="profile-avatar">
-            {avatarPreview ? <img src={avatarPreview} alt="Avatar" /> : <span>{initials}</span>}
+            {avatarPreview ? (
+              <img src={avatarPreview} alt="Avatar" />
+            ) : (
+              <span>{initials}</span>
+            )}
           </div>
 
           <div className="profile-compact-main">
@@ -129,7 +160,9 @@ const Profile = () => {
               <div className="profile-info-inline">
                 <div className="profile-info-item">
                   <span className="profile-info-label">Email</span>
-                  <span className="profile-info-value">{profileData.email || "Email non disponible"}</span>
+                  <span className="profile-info-value">
+                    {user?.email || profileData.email || "Email non disponible"}
+                  </span>
                 </div>
 
                 <div className="profile-info-item">
@@ -149,9 +182,11 @@ const Profile = () => {
                   <input
                     className="profile-input"
                     type="email"
-                    value={profileData.email}
+                    value={user?.email || profileData.email}
+                    readOnly={!!isAuthorized} // ✅ si connecté, non editable
                     onChange={(e) => handleInputChange("email", e.target.value)}
                     placeholder="votre@email.com"
+                    style={isAuthorized ? { opacity: 0.8, cursor: "not-allowed" } : undefined}
                   />
                 </div>
 
