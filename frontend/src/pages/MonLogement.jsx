@@ -1,7 +1,8 @@
 import { Filter, MapPin, Search, Maximize2, Minimize2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
+import api from "../api";
 import Map from "../components/Map";
 import Filters from "./Filters";
 import "../styles/MonLogement.css";
@@ -18,17 +19,17 @@ function Button({ children, variant = "primary", className = "", ...props }) {
   );
 }
 
-const FAVORITES_KEY = "favoriteAnnonces"; // localStorage key
+const FAVORITES_KEY = "favoriteAnnonces"; // IMPORTANT: même clé que Profile.jsx
 
 const MonLogement = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { isAuthorized } = useAuth();
 
   const [annonces, setAnnonces] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const [searchTerm, setSearchTerm] = useState("");
-  const { isAuthorized } = useAuth();
 
   // Modal "Voir plus"
   const [selectedAnnonce, setSelectedAnnonce] = useState(null);
@@ -38,13 +39,13 @@ const MonLogement = () => {
   const [mapExpanded, setMapExpanded] = useState(false);
   const mapContainerRef = useRef(null);
 
-  // ✅ Filters popup
+  // Filters popup
   const [showFilters, setShowFilters] = useState(false);
 
-  // ✅ Favorites
-  const [favorites, setFavorites] = useState([]); // array of annonce objects
+  // ✅ Favorites localStorage (array d'objets annonce)
+  const [favorites, setFavorites] = useState([]);
 
-  // ✅ Toast
+  // Toast
   const [toast, setToast] = useState({ show: false, message: "", type: "info" });
   const toastTimerRef = useRef(null);
 
@@ -56,7 +57,13 @@ const MonLogement = () => {
     }, 2200);
   };
 
-  // Load favorites at start
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  // ✅ Charger favoris au démarrage
   useEffect(() => {
     try {
       const raw = localStorage.getItem(FAVORITES_KEY);
@@ -65,13 +72,9 @@ const MonLogement = () => {
     } catch {
       setFavorites([]);
     }
-    return () => {
-      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    };
   }, []);
 
   const favoriteIds = useMemo(() => new Set(favorites.map((a) => a?.id)), [favorites]);
-
   const isFavorite = (annonceId) => favoriteIds.has(annonceId);
 
   const persistFavorites = (next) => {
@@ -88,6 +91,7 @@ const MonLogement = () => {
 
     if (!isAuthorized) {
       showToast("Connecte-toi pour ajouter aux favoris.", "warning");
+      navigate(`/login?redirect=/`);
       return;
     }
 
@@ -104,7 +108,6 @@ const MonLogement = () => {
     }
   };
 
-  // Filter annonces with search input
   const filteredAnnonces = annonces.filter((annonce) => {
     const s = searchTerm.toLowerCase();
     return (
@@ -126,20 +129,12 @@ const MonLogement = () => {
   };
 
   const getMapPosition = () => {
-    // Paris par défaut
     if (filteredAnnonces.length === 0) return [48.8566, 2.3522];
-
     const annoncesWithCoords = filteredAnnonces.filter((a) => a.latitude && a.longitude);
-
-    // Si pas de coordonnées, Paris
     if (annoncesWithCoords.length === 0) return [48.8566, 2.3522];
-
-    // Si une seule annonce avec coords, on centre dessus
     if (annoncesWithCoords.length === 1) {
       return [annoncesWithCoords[0].latitude, annoncesWithCoords[0].longitude];
     }
-
-    // Sinon on garde Paris (simple et stable)
     return [48.8566, 2.3522];
   };
 
@@ -168,18 +163,10 @@ const MonLogement = () => {
     setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length);
   };
 
-  // ✅ Filters popup open
   const handleFilters = () => setShowFilters(true);
-
-  // Map expand / reduce
   const toggleMapSize = () => setMapExpanded((v) => !v);
+  const handleMarkerClick = (annonce) => openAnnonce(annonce, null);
 
-  // Click on marker
-  const handleMarkerClick = (annonce) => {
-    openAnnonce(annonce, null);
-  };
-
-  // Resize map on expand
   useEffect(() => {
     if (mapContainerRef.current) {
       setTimeout(() => {
@@ -188,34 +175,27 @@ const MonLogement = () => {
     }
   }, [mapExpanded]);
 
-  // Load annonces
+  // ✅ Load annonces (filtres backend via query params)
   useEffect(() => {
-    if (location.state?.annonces) {
-      setAnnonces(location.state.annonces);
-      setLoading(false);
-      return;
-    }
-
+    const query = location.state?.filtersQuery || "";
     setLoading(true);
-    fetch("http://localhost:8000/api/annonces/")
-      .then((res) => res.json())
-      .then((data) => {
-        setAnnonces(data);
+
+    const url = query ? `/api/annonces/?${query}` : "/api/annonces/";
+
+    api
+      .get(url)
+      .then((res) => {
+        setAnnonces(res.data || []);
         setLoading(false);
       })
       .catch((err) => {
-        console.error("Erreur:", err);
+        console.error("Erreur annonces:", err);
         setLoading(false);
       });
   }, [location.state]);
 
-  // ✅ OPTION: si vous voulez protéger cette page (comme main)
-  // Si tu veux laisser accessible même sans login, commente ces 2 lignes.
-  
-
   return (
     <div className="ml-container">
-      {/* ✅ Toast */}
       {toast.show && (
         <div className={`ml-toast ml-toast-${toast.type}`} role="status">
           {toast.message}
@@ -223,14 +203,12 @@ const MonLogement = () => {
       )}
 
       <div className={`ml-layout ${mapExpanded ? "ml-layout-expanded" : ""}`}>
-        {/* PANEL GAUCHE - LISTE */}
         <div className={`ml-list-panel ${mapExpanded ? "ml-list-minimized" : ""}`}>
           <div className="ml-header">
             <h2 className="ml-title">Liste des logements</h2>
             <div className="ml-counter">{filteredAnnonces.length} logements disponibles</div>
           </div>
 
-          {/* SEARCH + FILTERS */}
           <div className="ml-search-container">
             <div className="ml-search-bar">
               <Search className="ml-search-icon" size={18} />
@@ -249,7 +227,6 @@ const MonLogement = () => {
             </button>
           </div>
 
-          {/* GRID DES LOGEMENTS */}
           <div className={`ml-grid ${mapExpanded ? "ml-grid-minimized" : ""}`}>
             {loading ? (
               <div className="ml-loading">
@@ -282,15 +259,7 @@ const MonLogement = () => {
 
                       <div className="ml-footer">
                         <span className="ml-price">{annonce.prix} € / mois</span>
-                        <Button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            e.preventDefault();
-                            openAnnonce(annonce, e);
-                          }}
-                        >
-                          Voir plus
-                        </Button>
+                        <Button onClick={(e) => openAnnonce(annonce, e)}>Voir plus</Button>
                       </div>
                     </div>
                   </Card>
@@ -304,7 +273,6 @@ const MonLogement = () => {
           </div>
         </div>
 
-        {/* PANEL DROIT - CARTE */}
         <div className={`ml-map-panel ${mapExpanded ? "ml-map-expanded" : ""}`}>
           <Card className="ml-map-card">
             <div className="ml-map-header">
@@ -328,12 +296,7 @@ const MonLogement = () => {
               </button>
             </div>
 
-            {/* CONTENEUR DE LA CARTE */}
-            <div
-              className="ml-map-container"
-              ref={mapContainerRef}
-              key={`map-container-${mapExpanded}`}
-            >
+            <div className="ml-map-container" ref={mapContainerRef} key={`map-${mapExpanded}`}>
               <Map
                 position={getMapPosition()}
                 annonces={filteredAnnonces}
@@ -349,7 +312,6 @@ const MonLogement = () => {
         </div>
       </div>
 
-      {/* MODAL VOIR PLUS - AVEC PETITE CARTE */}
       {selectedAnnonce && (
         <div className="ml-modal-backdrop" onClick={closeAnnonce}>
           <div className="ml-modal-with-map" onClick={(e) => e.stopPropagation()}>
@@ -431,7 +393,6 @@ const MonLogement = () => {
             </div>
 
             <div className="ml-modal-right">
-              {/* PETITE CARTE DANS LE MODAL */}
               <div className="ml-modal-map-section">
                 <h3>Localisation</h3>
                 <div className="ml-modal-map-container">
@@ -450,7 +411,6 @@ const MonLogement = () => {
                   )}
                 </div>
 
-                {/* Informations de localisation */}
                 <div className="ml-location-details">
                   <div className="ml-location-item">
                     <MapPin size={16} />
@@ -464,7 +424,6 @@ const MonLogement = () => {
                 </div>
               </div>
 
-              {/* Boutons d'action */}
               <div className="ml-modal-actions">
                 <Button variant="primary" style={{ flex: 1 }}>
                   Contacter le propriétaire
@@ -490,7 +449,6 @@ const MonLogement = () => {
         </div>
       )}
 
-      {/* ✅ FILTERS POPUP */}
       {showFilters && (
         <div className="ml-modal-backdrop filters-backdrop" onClick={() => setShowFilters(false)}>
           <div className="filters-modal" onClick={(e) => e.stopPropagation()}>
