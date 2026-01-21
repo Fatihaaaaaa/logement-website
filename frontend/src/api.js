@@ -11,15 +11,28 @@ const api = axios.create({
 
 api.interceptors.request.use(
   (config) => {
-    const token =
-      localStorage.getItem(ACCESS_TOKEN) || localStorage.getItem(GOOGLE_ACCESS_TOKEN);
+    const publicEndpoints = [
+      "/api/annonces/",
+    ];
 
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+    const isPublic = publicEndpoints.some((url) =>
+      config.url?.startsWith(url)
+    );
+
+    if (!isPublic) {
+      const token =
+        localStorage.getItem(ACCESS_TOKEN) ||
+        localStorage.getItem(GOOGLE_ACCESS_TOKEN);
+
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
     }
+
     return config;
   },
   (error) => Promise.reject(error)
 );
+
 
 export default api;
