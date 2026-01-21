@@ -1,12 +1,14 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
-from .views import AnnonceViewSet
+from .views import AnnonceViewSet, FavoritesListView, FavoriteToggleView
 
 router = DefaultRouter()
-router.register(r'annonces', AnnonceViewSet)
+router.register(r'annonces', AnnonceViewSet, basename="annonce")
 
 urlpatterns = [
     path('', include(router.urls)),
 
-    path('annonces/', AnnonceViewSet.as_view({'get': 'list'}), name='annonces-list'),
+    # ✅ Favoris
+    path('favorites/', FavoritesListView.as_view(), name='favorites-list'),
+    path('favorites/<int:annonce_id>/', FavoriteToggleView.as_view(), name='favorite-toggle'),
 ]
