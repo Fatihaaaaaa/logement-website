@@ -1,14 +1,27 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState, useCallback } from "react";
+import { MapPin, RefreshCw, Trash2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { MapPin, Heart } from "lucide-react";
 import { useAuth } from "../auth";
+import api from "../api";
 import "../styles/Profile.css";
 
-const FAVORITES_KEY = "favoriteAnnonces"; // ✅ même clé que MonLogement
+const FAVORITES_KEY = "favoriteAnnonces"; // ✅ même clé que MonLogement (local)
+const EXTRAS_KEY = "userProfileExtras";
+const AVATAR_KEY = "userAvatar";
+
+// Normalise différents formats possibles
+// - API: [{ annonce: {...} }, ...]
+// - Local: [{...annonce}, ...] ou [{ annonce: {...}}, ...]
+const normalizeFavorites = (data) => {
+  if (!Array.isArray(data)) return [];
+  return data
+    .map((item) => (item?.annonce ? item.annonce : item))
+    .filter((a) => a && a.id);
+};
 
 const Profile = () => {
   const navigate = useNavigate();
-  const { user, isAuthorized } = useAuth();
+  const { user, updateUser, isAuthorized } = useAuth();
 
   const [editInfos, setEditInfos] = useState(false);
 
@@ -16,310 +29,408 @@ const Profile = () => {
     email: "",
     username: "",
     phone: "",
-    pmr: false,
+    pmr: true,
   });
 
-  // Avatar (local)
   const [avatarPreview, setAvatarPreview] = useState(null);
   const [avatarFile, setAvatarFile] = useState(null);
 
   // Favoris
   const [favorites, setFavorites] = useState([]);
+  const [favLoading, setFavLoading] = useState(true);
+  const [favSource, setFavSource] = useState("api"); // "api" | "local"
 
-  const readFavorites = () => {
-    try {
-      const raw = localStorage.getItem(FAVORITES_KEY);
-      const arr = raw ? JSON.parse(raw) : [];
-      return Array.isArray(arr) ? arr : [];
-    } catch {
-      return [];
+  const accountCreationDate = useMemo(() => {
+    if (user?.date_created) {
+      return new Date(user.date_created).toLocaleDateString("fr-FR", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      });
     }
-  };
-
-  const writeFavorites = (arr) => {
-    localStorage.setItem(FAVORITES_KEY, JSON.stringify(arr));
-  };
-
-  useEffect(() => {
-    const savedAvatar = localStorage.getItem("userAvatar");
-    if (savedAvatar) setAvatarPreview(savedAvatar);
-  }, []);
-
-  // ✅ Load profile: l'email vient de l'auth en priorité
-  useEffect(() => {
-    const savedProfile = localStorage.getItem("userProfile");
-    const parsed = savedProfile ? JSON.parse(savedProfile) : {};
-
-    const username = parsed.username || user?.username || "Utilisateur";
-    const phone = parsed.phone || "";
-    const pmr = parsed.pmr !== undefined ? parsed.pmr : false;
-
-    // ✅ email: auth d'abord
-    const email = user?.email || parsed.email || "";
-
-    setProfileData({ username, email, phone, pmr });
+    return null;
   }, [user]);
 
-  // ✅ Load favorites au montage + quand on reçoit un event custom
+  // base depuis backend
   useEffect(() => {
-    const load = () => setFavorites(readFavorites());
-    load();
+    setProfileData((prev) => ({
+      ...prev,
+      email: user?.email || "",
+      username: user?.username || "",
+    }));
+  }, [user]);
 
-    // Event custom (même onglet)
-    const onFavUpdate = () => load();
-    window.addEventListener("favoritesUpdated", onFavUpdate);
-
-    // Event storage (autre onglet)
-    const onStorage = (e) => {
-      if (e.key === FAVORITES_KEY) load();
-    };
-    window.addEventListener("storage", onStorage);
-
-    return () => {
-      window.removeEventListener("favoritesUpdated", onFavUpdate);
-      window.removeEventListener("storage", onStorage);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  // extras local (phone/pmr)
+  useEffect(() => {
+    const saved = localStorage.getItem(EXTRAS_KEY);
+    if (!saved) return;
+    try {
+      const parsed = JSON.parse(saved);
+      setProfileData((prev) => ({
+        ...prev,
+        phone: parsed.phone ?? prev.phone,
+        pmr: parsed.pmr ?? prev.pmr,
+      }));
+    } catch {
+      // ignore
+    }
   }, []);
 
-  const initials = useMemo(() => {
-    const name = profileData.username || "U";
-    return name.trim()?.[0]?.toUpperCase() || "U";
-  }, [profileData.username]);
+  // avatar local
+  useEffect(() => {
+    const savedAvatar = localStorage.getItem(AVATAR_KEY);
+    if (savedAvatar) setAvatarPreview(savedAvatar);
+  }, []);
 
   const handleAvatarChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setAvatarFile(file);
-    setAvatarPreview(URL.createObjectURL(file));
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const base64 = reader.result; // data:image/...;base64,...
+      setAvatarFile(file);
+      setAvatarPreview(base64);
+      localStorage.setItem(AVATAR_KEY, base64);
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleInputChange = (field, value) => {
     setProfileData((prev) => ({ ...prev, [field]: value }));
   };
 
-  const saveInfos = () => {
-    // ✅ On évite d’écraser l’email auth avec un placeholder local
-    const toSave = {
-      username: profileData.username,
-      phone: profileData.phone,
-      pmr: profileData.pmr,
-      // email optionnel: seulement si pas connecté
-      ...(isAuthorized ? {} : { email: profileData.email }),
-    };
-
-    localStorage.setItem("userProfile", JSON.stringify(toSave));
-
-    if (avatarFile && avatarPreview) {
-      localStorage.setItem("userAvatar", avatarPreview);
-    }
-    setEditInfos(false);
+  const getAnnonceThumb = (annonce) => {
+    const imgs = annonce?.images;
+    if (Array.isArray(imgs) && imgs.length > 0 && typeof imgs[0] === "string") return imgs[0];
+    return "https://picsum.photos/800/500?random=fav";
   };
 
-  const removeFavorite = (id) => {
-    const next = favorites.filter((a) => a?.id !== id);
-    setFavorites(next);
-    writeFavorites(next);
-    // ✅ notifie les autres pages
-    window.dispatchEvent(new Event("favoritesUpdated"));
+  const loadFavoritesFromLocal = useCallback(() => {
+    try {
+      const raw = localStorage.getItem(FAVORITES_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      const normalized = normalizeFavorites(parsed);
+      setFavorites(normalized);
+      setFavSource("local");
+    } catch {
+      setFavorites([]);
+      setFavSource("local");
+    }
+  }, []);
+
+  const loadFavorites = useCallback(async () => {
+    setFavLoading(true);
+
+    // si pas connecté: on affiche le local
+    if (!isAuthorized) {
+      loadFavoritesFromLocal();
+      setFavLoading(false);
+      return;
+    }
+
+    try {
+      const res = await api.get("/api/favorites/");
+      const normalized = normalizeFavorites(res.data);
+
+      // Si API vide, fallback local (évite “je vois rien”)
+      if (normalized.length === 0) {
+        loadFavoritesFromLocal();
+      } else {
+        setFavorites(normalized);
+        setFavSource("api");
+      }
+    } catch (e) {
+      console.error("Erreur chargement favoris (API):", e);
+      // fallback local si l’API bug
+      loadFavoritesFromLocal();
+    } finally {
+      setFavLoading(false);
+    }
+  }, [isAuthorized, loadFavoritesFromLocal]);
+
+  // Load favoris au montage + quand auth change
+  useEffect(() => {
+    loadFavorites();
+  }, [loadFavorites]);
+
+  // Sync favoris si MonLogement déclenche un event
+  useEffect(() => {
+    const onFavUpdate = () => loadFavoritesFromLocal();
+    const onStorage = (e) => {
+      if (e.key === FAVORITES_KEY) loadFavoritesFromLocal();
+    };
+
+    window.addEventListener("favoritesUpdated", onFavUpdate);
+    window.addEventListener("storage", onStorage);
+
+    return () => {
+      window.removeEventListener("favoritesUpdated", onFavUpdate);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, [loadFavoritesFromLocal]);
+
+  const removeFavorite = async (annonceId) => {
+    if (!annonceId) return;
+
+    // Si source local: enlever du local
+    if (favSource === "local") {
+      const next = favorites.filter((a) => a.id !== annonceId);
+      setFavorites(next);
+      localStorage.setItem(FAVORITES_KEY, JSON.stringify(next));
+      window.dispatchEvent(new Event("favoritesUpdated"));
+      return;
+    }
+
+    // Sinon API
+    try {
+      await api.delete(`/api/favorites/${annonceId}/`);
+      setFavorites((prev) => prev.filter((a) => a.id !== annonceId));
+    } catch (e) {
+      console.error("Erreur suppression favoris:", e);
+      alert("❌ Impossible de retirer des favoris.");
+    }
+  };
+
+  const saveInfos = async () => {
+    try {
+      const cleanUsername = (profileData.username || "").trim().replace(/\s+/g, "_");
+      if (!cleanUsername) {
+        alert("❌ Nom d'utilisateur vide.");
+        return;
+      }
+
+      // update backend username
+      const res = await api.patch("/api/user/", { username: cleanUsername });
+      updateUser?.(res.data);
+
+      // extras local
+      localStorage.setItem(EXTRAS_KEY, JSON.stringify({ phone: profileData.phone, pmr: profileData.pmr }));
+
+      // avatar déjà sauvegardé au change, mais on sécurise
+      if (avatarPreview) localStorage.setItem(AVATAR_KEY, avatarPreview);
+
+      setEditInfos(false);
+      alert("✅ Sauvegardé !");
+    } catch (e) {
+      console.error("Erreur save profil:", e?.response?.data || e);
+      alert("❌ Erreur de sauvegarde (username invalide ou token).");
+    }
   };
 
   return (
-    <div className="profile-page">
-      <div className="profile-top">
-        <button className="profile-back-btn" onClick={() => navigate(-1)}>
+    <div className="profile-wrap">
+      <div className="profile-page">
+        <button className="back-btn" onClick={() => navigate(-1)}>
           ← Retour
         </button>
-      </div>
 
-      {/* Compact header card */}
-      <div className="profile-compact-card">
-        <div className="profile-compact-left">
-          <div className="profile-avatar">
+        {/* Header */}
+        <div className="profile-header">
+          <div className="profile-avatar-wrapper">
             {avatarPreview ? (
-              <img src={avatarPreview} alt="Avatar" />
+              <img src={avatarPreview} className="profile-avatar-img" alt="Avatar" />
             ) : (
-              <span>{initials}</span>
+              <div className="profile-avatar-placeholder">
+                {profileData.username?.[0]?.toUpperCase() || "U"}
+              </div>
             )}
           </div>
 
-          <div className="profile-compact-main">
-            <div className="profile-name-row">
-              <div className="profile-name">{profileData.username || "Utilisateur"}</div>
+          <div className="profile-header-text">
+            <h1>{profileData.username || "Mon profil"}</h1>
+            <p>Mon Profil</p>
+          </div>
+        </div>
 
-              {!editInfos && (
-                <button className="profile-edit-btn" onClick={() => setEditInfos(true)}>
-                  ✏️ Modifier
+        {/* MODE AFFICHAGE */}
+        {!editInfos && (
+          <div className="profile-content">
+            {/* Infos */}
+            <section className="profile-card">
+              <div className="profile-card-header">
+                <h2>Informations</h2>
+                <button className="ghost-btn" onClick={() => setEditInfos(true)}>
+                  Modifier
                 </button>
-              )}
-            </div>
+              </div>
 
-            <div className="profile-subtitle">Mon profil</div>
-
-            {!editInfos ? (
-              <div className="profile-info-inline">
+              <div className="profile-info-grid">
                 <div className="profile-info-item">
-                  <span className="profile-info-label">Email</span>
-                  <span className="profile-info-value">
-                    {user?.email || profileData.email || "Email non disponible"}
+                  <span className="profile-label">Email</span>
+                  <span className="profile-value">{profileData.email || "-"}</span>
+                </div>
+
+                <div className="profile-info-item">
+                  <span className="profile-label">Nom d'utilisateur</span>
+                  <span className="profile-value">{profileData.username || "-"}</span>
+                </div>
+
+                <div className="profile-info-item">
+                  <span className="profile-label">Téléphone</span>
+                  <span className="profile-value">{profileData.phone || "Non renseigné"}</span>
+                </div>
+
+                <div className="profile-info-item">
+                  <span className="profile-label">PMR</span>
+                  <span className="profile-value">{profileData.pmr ? "Oui" : "Non"}</span>
+                </div>
+              </div>
+
+              {accountCreationDate && (
+                <p className="profile-creation-date">
+                  Compte créé le <span>{accountCreationDate}</span>
+                </p>
+              )}
+            </section>
+
+            {/* Favoris */}
+            <section className="profile-card">
+              <div className="profile-card-header">
+                <div className="profile-fav-header-left">
+                  <h2>Mes favoris</h2>
+                  <span className="profile-fav-badge">
+                    {favorites.length} logement{favorites.length > 1 ? "s" : ""}
                   </span>
                 </div>
 
-                <div className="profile-info-item">
-                  <span className="profile-info-label">Téléphone</span>
-                  <span className="profile-info-value">{profileData.phone || "Non renseigné"}</span>
-                </div>
-
-                <div className="profile-info-item">
-                  <span className="profile-info-label">PMR</span>
-                  <span className="profile-info-value">{profileData.pmr ? "Oui" : "Non"}</span>
-                </div>
+                <button className="ghost-btn" onClick={loadFavorites} title="Rafraîchir">
+                  <RefreshCw size={16} />
+                  Rafraîchir
+                </button>
               </div>
-            ) : (
-              <div className="profile-edit-inline">
-                <div className="profile-edit-col">
-                  <label className="profile-label">Email</label>
-                  <input
-                    className="profile-input"
-                    type="email"
-                    value={user?.email || profileData.email}
-                    readOnly={!!isAuthorized} // ✅ si connecté, non editable
-                    onChange={(e) => handleInputChange("email", e.target.value)}
-                    placeholder="votre@email.com"
-                    style={isAuthorized ? { opacity: 0.8, cursor: "not-allowed" } : undefined}
-                  />
+
+              {favLoading ? (
+                <p className="muted">Chargement…</p>
+              ) : favorites.length === 0 ? (
+                <p className="muted">Aucun favori pour le moment. Va sur une annonce puis “Ajouter aux favoris”.</p>
+              ) : (
+                <div className="fav-grid">
+                  {favorites.map((annonce) => (
+                    <div key={annonce.id} className="fav-card">
+                      <div className="fav-img-container">
+                        <img
+                          src={getAnnonceThumb(annonce)}
+                          alt={annonce.titre}
+                          className="fav-img"
+                          onError={(e) => {
+                            e.currentTarget.src = "https://picsum.photos/800/500?random=fallback";
+                          }}
+                        />
+                      </div>
+
+                      <div className="fav-body">
+                        <h3 className="fav-title">{annonce.titre}</h3>
+
+                        <div className="fav-location">
+                          <MapPin size={16} />
+                          <span>{annonce.ville}</span>
+                        </div>
+
+                        <div className="fav-features">
+                          <span>{annonce.surface} m²</span>
+                          <span>{annonce.pieces} pièces</span>
+                        </div>
+
+                        <div className="fav-footer">
+                          <span className="fav-price">{annonce.prix} € / mois</span>
+
+                          <button className="ghost-btn fav-remove" onClick={() => removeFavorite(annonce.id)} title="Retirer des favoris">
+                            <Trash2 size={16} />
+                            Retirer
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {!favLoading && favSource === "local" && (
+                <p className="muted tiny" style={{ marginTop: "12px" }}>
+                  {/* optionnel: petit texte debug */}
+                </p>
+              )}
+            </section>
+          </div>
+        )}
+
+        {/* MODE EDIT */}
+        {editInfos && (
+          <div className="profile-edit">
+            <h2 className="edit-title">Modifier mes informations</h2>
+
+            <div className="profile-edit-grid">
+              <div className="edit-left">
+                <div className="profile-avatar-wrapper large">
+                  {avatarPreview ? (
+                    <img src={avatarPreview} className="profile-avatar-img" alt="Avatar" />
+                  ) : (
+                    <div className="profile-avatar-placeholder large">
+                      {profileData.username?.[0]?.toUpperCase() || "U"}
+                    </div>
+                  )}
                 </div>
 
-                <div className="profile-edit-col">
-                  <label className="profile-label">Nom d'utilisateur</label>
-                  <input
-                    className="profile-input"
-                    type="text"
-                    value={profileData.username}
-                    onChange={(e) => handleInputChange("username", e.target.value)}
-                    placeholder="Votre nom"
-                  />
-                </div>
+                <label className="upload-label">
+                  <input type="file" accept="image/*" onChange={handleAvatarChange} className="upload-input" />
+                  📸 Charger une photo
+                </label>
 
-                <div className="profile-edit-col">
-                  <label className="profile-label">Téléphone</label>
-                  <input
-                    className="profile-input"
-                    type="tel"
-                    value={profileData.phone}
-                    onChange={(e) => handleInputChange("phone", e.target.value)}
-                    placeholder="+33 ..."
-                  />
-                </div>
-
-                <div className="profile-edit-col">
-                  <label className="profile-label">PMR</label>
-                  <div className="profile-pmr-row">
+                <div className="pmr-toggle">
+                  <span>PMR :</span>
+                  <div className="pmr-buttons">
                     <button
                       type="button"
-                      className={`profile-pmr-btn ${profileData.pmr ? "active" : ""}`}
+                      className={`pmr-btn ${profileData.pmr ? "active" : ""}`}
                       onClick={() => handleInputChange("pmr", true)}
                     >
                       OUI
                     </button>
                     <button
                       type="button"
-                      className={`profile-pmr-btn ${!profileData.pmr ? "active" : ""}`}
+                      className={`pmr-btn ${!profileData.pmr ? "active" : ""}`}
                       onClick={() => handleInputChange("pmr", false)}
                     >
                       NON
                     </button>
                   </div>
                 </div>
-
-                <div className="profile-edit-col">
-                  <label className="profile-label">Photo</label>
-                  <label className="profile-upload-btn">
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handleAvatarChange}
-                      style={{ display: "none" }}
-                    />
-                    📸 Changer
-                  </label>
-                </div>
-
-                <div className="profile-edit-actions">
-                  <button className="profile-ghost-btn" onClick={() => setEditInfos(false)}>
-                    Annuler
-                  </button>
-                  <button className="profile-primary-btn" onClick={saveInfos}>
-                    Enregistrer
-                  </button>
-                </div>
               </div>
-            )}
-          </div>
-        </div>
-      </div>
 
-      {/* Favorites section */}
-      <div className="profile-favs-card">
-        <div className="profile-favs-header">
-          <h2>Mes favoris</h2>
-          <span className="profile-favs-badge">{favorites.length}</span>
-        </div>
+              <div className="edit-right">
+                <label>Email</label>
+                <input type="email" value={profileData.email} disabled className="edit-input" />
+                <p className="hint">L’email vient de ton compte (non modifiable ici).</p>
 
-        {favorites.length === 0 ? (
-          <div className="profile-favs-empty">
-            <div className="profile-heart">💙</div>
-            <p>Aucun logement en favoris pour le moment.</p>
-          </div>
-        ) : (
-          <div className="profile-favs-grid">
-            {favorites.map((a) => {
-              const img =
-                a?.images && a.images.length > 0
-                  ? a.images[0]
-                  : "https://picsum.photos/400/300?random=fav&house";
+                <label>Nom d'utilisateur</label>
+                <input
+                  type="text"
+                  value={profileData.username}
+                  onChange={(e) => handleInputChange("username", e.target.value)}
+                  className="edit-input"
+                  placeholder="Votre nom d'utilisateur"
+                />
 
-              return (
-                <div key={a.id} className="profile-fav-card">
-                  <div className="profile-fav-img">
-                    <img
-                      src={img}
-                      alt={a.titre}
-                      onError={(e) => {
-                        e.target.src = "https://picsum.photos/400/300?random=fallback";
-                      }}
-                    />
-                  </div>
+                <label>Téléphone</label>
+                <input
+                  type="tel"
+                  value={profileData.phone}
+                  onChange={(e) => handleInputChange("phone", e.target.value)}
+                  placeholder="+33 6 12 34 56 78"
+                  className="edit-input"
+                />
+              </div>
+            </div>
 
-                  <div className="profile-fav-body">
-                    <div className="profile-fav-title">{a.titre}</div>
-
-                    <div className="profile-fav-loc">
-                      <MapPin size={16} />
-                      <span>{a.ville}</span>
-                    </div>
-
-                    <div className="profile-fav-meta">
-                      <span>{a.surface} m²</span>
-                      <span>{a.pieces} pièces</span>
-                    </div>
-
-                    <div className="profile-fav-footer">
-                      <div className="profile-fav-price">{a.prix} € / mois</div>
-
-                      <button
-                        className="profile-fav-remove"
-                        onClick={() => removeFavorite(a.id)}
-                        title="Retirer des favoris"
-                      >
-                        <Heart size={18} />
-                        Retirer
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+            <div className="profile-edit-actions">
+              <button className="ghost-btn" onClick={() => setEditInfos(false)}>
+                ❌ Annuler
+              </button>
+              <button className="primary-btn" onClick={saveInfos}>
+                💾 Enregistrer
+              </button>
+            </div>
           </div>
         )}
       </div>

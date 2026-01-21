@@ -1,8 +1,7 @@
 from django.db import models
-from django.contrib.auth.models import User
-from django.utils import timezone
+from django.contrib.auth import get_user_model
 
-
+User = get_user_model()
 
 
 class Annonce(models.Model):
@@ -26,3 +25,16 @@ class Annonce(models.Model):
 
     class Meta:
         ordering = ['-created_at']
+
+
+class Favorite(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="favorites")
+    annonce = models.ForeignKey(Annonce, on_delete=models.CASCADE, related_name="favorited_by")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ("user", "annonce")
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.user_id} ❤️ {self.annonce_id}"
