@@ -1,22 +1,26 @@
-import React, { useEffect, useMemo, useState, useCallback } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { MapPin, RefreshCw, Trash2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
 import api from "../api";
 import "../styles/Profile.css";
 
-const FAVORITES_KEY = "favoriteAnnonces"; // ✅ même clé que MonLogement (local)
-const EXTRAS_KEY = "userProfileExtras";
-const AVATAR_KEY = "userAvatar";
+const LOCAL_FAVORITES_KEY = "favoriteAnnonces"; // même clé que MonLogement (ancien local)
+const PLACEHOLDER_IMG = "https://picsum.photos/800/500?random=fav";
 
-// Normalise différents formats possibles
-// - API: [{ annonce: {...} }, ...]
-// - Local: [{...annonce}, ...] ou [{ annonce: {...}}, ...]
 const normalizeFavorites = (data) => {
+  // backend: [{ annonce: {...} }, ...]
+  // local:   [{...annonce}, ...]
   if (!Array.isArray(data)) return [];
   return data
     .map((item) => (item?.annonce ? item.annonce : item))
     .filter((a) => a && a.id);
+};
+
+const getAnnonceThumb = (annonce) => {
+  const imgs = annonce?.images;
+  if (Array.isArray(imgs) && imgs.length > 0 && typeof imgs[0] === "string") return imgs[0];
+  return PLACEHOLDER_IMG;
 };
 
 const Profile = () => {
@@ -33,7 +37,6 @@ const Profile = () => {
   });
 
   const [avatarPreview, setAvatarPreview] = useState(null);
-  const [avatarFile, setAvatarFile] = useState(null);
 
   // Favoris
   const [favorites, setFavorites] = useState([]);
@@ -51,7 +54,7 @@ const Profile = () => {
     return null;
   }, [user]);
 
-  // base depuis backend
+  // Base depuis backend (email + username)
   useEffect(() => {
     setProfileData((prev) => ({
       ...prev,
@@ -60,9 +63,9 @@ const Profile = () => {
     }));
   }, [user]);
 
-  // extras local (phone/pmr)
+  // Extras local (phone, pmr)
   useEffect(() => {
-    const saved = localStorage.getItem(EXTRAS_KEY);
+    const saved = localStorage.getItem("userProfileExtras");
     if (!saved) return;
     try {
       const parsed = JSON.parse(saved);
@@ -76,9 +79,9 @@ const Profile = () => {
     }
   }, []);
 
-  // avatar local
+  // Avatar local
   useEffect(() => {
-    const savedAvatar = localStorage.getItem(AVATAR_KEY);
+    const savedAvatar = localStorage.getItem("userAvatar");
     if (savedAvatar) setAvatarPreview(savedAvatar);
   }, []);
 
@@ -89,9 +92,8 @@ const Profile = () => {
     const reader = new FileReader();
     reader.onload = () => {
       const base64 = reader.result; // data:image/...;base64,...
-      setAvatarFile(file);
       setAvatarPreview(base64);
-      localStorage.setItem(AVATAR_KEY, base64);
+      localStorage.setItem("userAvatar", base64);
     };
     reader.readAsDataURL(file);
   };
@@ -100,15 +102,9 @@ const Profile = () => {
     setProfileData((prev) => ({ ...prev, [field]: value }));
   };
 
-  const getAnnonceThumb = (annonce) => {
-    const imgs = annonce?.images;
-    if (Array.isArray(imgs) && imgs.length > 0 && typeof imgs[0] === "string") return imgs[0];
-    return "https://picsum.photos/800/500?random=fav";
-  };
-
-  const loadFavoritesFromLocal = useCallback(() => {
+  const loadFavoritesFromLocal = () => {
     try {
-      const raw = localStorage.getItem(FAVORITES_KEY);
+      const raw = localStorage.getItem(LOCAL_FAVORITES_KEY);
       const parsed = raw ? JSON.parse(raw) : [];
       const normalized = normalizeFavorites(parsed);
       setFavorites(normalized);
@@ -117,12 +113,12 @@ const Profile = () => {
       setFavorites([]);
       setFavSource("local");
     }
-  }, []);
+  };
 
-  const loadFavorites = useCallback(async () => {
+  const loadFavorites = async () => {
     setFavLoading(true);
 
-    // si pas connecté: on affiche le local
+    // si pas connecté: fallback local (sinon profil inaccessible normalement, mais safe)
     if (!isAuthorized) {
       loadFavoritesFromLocal();
       setFavLoading(false);
@@ -133,56 +129,38 @@ const Profile = () => {
       const res = await api.get("/api/favorites/");
       const normalized = normalizeFavorites(res.data);
 
-      // Si API vide, fallback local (évite “je vois rien”)
       if (normalized.length === 0) {
+        // évite “ça dit ajouté mais je vois rien”
         loadFavoritesFromLocal();
       } else {
         setFavorites(normalized);
         setFavSource("api");
       }
     } catch (e) {
-      console.error("Erreur chargement favoris (API):", e);
-      // fallback local si l’API bug
+      console.error("Erreur chargement favoris:", e);
       loadFavoritesFromLocal();
     } finally {
       setFavLoading(false);
     }
-  }, [isAuthorized, loadFavoritesFromLocal]);
+  };
 
-  // Load favoris au montage + quand auth change
   useEffect(() => {
     loadFavorites();
-  }, [loadFavorites]);
-
-  // Sync favoris si MonLogement déclenche un event
-  useEffect(() => {
-    const onFavUpdate = () => loadFavoritesFromLocal();
-    const onStorage = (e) => {
-      if (e.key === FAVORITES_KEY) loadFavoritesFromLocal();
-    };
-
-    window.addEventListener("favoritesUpdated", onFavUpdate);
-    window.addEventListener("storage", onStorage);
-
-    return () => {
-      window.removeEventListener("favoritesUpdated", onFavUpdate);
-      window.removeEventListener("storage", onStorage);
-    };
-  }, [loadFavoritesFromLocal]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthorized]);
 
   const removeFavorite = async (annonceId) => {
     if (!annonceId) return;
 
-    // Si source local: enlever du local
+    // local remove
     if (favSource === "local") {
       const next = favorites.filter((a) => a.id !== annonceId);
       setFavorites(next);
-      localStorage.setItem(FAVORITES_KEY, JSON.stringify(next));
-      window.dispatchEvent(new Event("favoritesUpdated"));
+      localStorage.setItem(LOCAL_FAVORITES_KEY, JSON.stringify(next));
       return;
     }
 
-    // Sinon API
+    // api remove
     try {
       await api.delete(`/api/favorites/${annonceId}/`);
       setFavorites((prev) => prev.filter((a) => a.id !== annonceId));
@@ -200,15 +178,15 @@ const Profile = () => {
         return;
       }
 
-      // update backend username
+      // update username backend
       const res = await api.patch("/api/user/", { username: cleanUsername });
       updateUser?.(res.data);
 
       // extras local
-      localStorage.setItem(EXTRAS_KEY, JSON.stringify({ phone: profileData.phone, pmr: profileData.pmr }));
-
-      // avatar déjà sauvegardé au change, mais on sécurise
-      if (avatarPreview) localStorage.setItem(AVATAR_KEY, avatarPreview);
+      localStorage.setItem(
+        "userProfileExtras",
+        JSON.stringify({ phone: profileData.phone, pmr: profileData.pmr })
+      );
 
       setEditInfos(false);
       alert("✅ Sauvegardé !");
@@ -303,7 +281,9 @@ const Profile = () => {
               {favLoading ? (
                 <p className="muted">Chargement…</p>
               ) : favorites.length === 0 ? (
-                <p className="muted">Aucun favori pour le moment. Va sur une annonce puis “Ajouter aux favoris”.</p>
+                <p className="muted">
+                  Aucun favori pour le moment. Va sur une annonce puis “Ajouter aux favoris”.
+                </p>
               ) : (
                 <div className="fav-grid">
                   {favorites.map((annonce) => (
@@ -314,7 +294,7 @@ const Profile = () => {
                           alt={annonce.titre}
                           className="fav-img"
                           onError={(e) => {
-                            e.currentTarget.src = "https://picsum.photos/800/500?random=fallback";
+                            e.currentTarget.src = PLACEHOLDER_IMG;
                           }}
                         />
                       </div>
@@ -335,7 +315,11 @@ const Profile = () => {
                         <div className="fav-footer">
                           <span className="fav-price">{annonce.prix} € / mois</span>
 
-                          <button className="ghost-btn fav-remove" onClick={() => removeFavorite(annonce.id)} title="Retirer des favoris">
+                          <button
+                            className="ghost-btn fav-remove"
+                            onClick={() => removeFavorite(annonce.id)}
+                            title="Retirer des favoris"
+                          >
                             <Trash2 size={16} />
                             Retirer
                           </button>
@@ -348,7 +332,7 @@ const Profile = () => {
 
               {!favLoading && favSource === "local" && (
                 <p className="muted tiny" style={{ marginTop: "12px" }}>
-                  {/* optionnel: petit texte debug */}
+                  (Affichage depuis tes favoris locaux, pas depuis l’API.)
                 </p>
               )}
             </section>
@@ -373,7 +357,12 @@ const Profile = () => {
                 </div>
 
                 <label className="upload-label">
-                  <input type="file" accept="image/*" onChange={handleAvatarChange} className="upload-input" />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleAvatarChange}
+                    className="upload-input"
+                  />
                   📸 Charger une photo
                 </label>
 
