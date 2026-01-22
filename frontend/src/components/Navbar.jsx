@@ -22,7 +22,8 @@ function Navbar() {
 
         <li>
           <Link
-            to={isAuthorized ? "/profil" : "/login"}
+            // ✅ si pas connecté -> login avec redirect vers /profil
+            to={isAuthorized ? "/profil" : "/login?redirect=/profil"}
             className="navbar-link"
           >
             Mon Profil
@@ -46,12 +47,13 @@ function Navbar() {
         ) : (
           <>
             <li>
-              <Link to="/login" className="button-link-login">
+              {/* optionnel: garder redirect vers profil si tu cliques Log In depuis navbar */}
+              <Link to="/login?redirect=/profil" className="button-link-login">
                 Log In
               </Link>
             </li>
             <li>
-              <Link to="/register" className="button-link">
+              <Link to="/register?redirect=/profil" className="button-link">
                 Register
               </Link>
             </li>

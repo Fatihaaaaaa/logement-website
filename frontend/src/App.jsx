@@ -12,7 +12,13 @@ import Filters from "./pages/Filters";
 import "./App.css";
 
 function App() {
-  const { isAuthorized } = useAuth();
+  const { isAuthorized, loading } = useAuth();
+
+  // Petit wrapper: évite le flash (profil → redirect) pendant que l'auth check tourne
+  const Protected = ({ children, redirectTo }) => {
+    if (loading) return null; // ou un loader si tu veux
+    return isAuthorized ? children : <Navigate to={redirectTo} replace />;
+  };
 
   return (
     <BrowserRouter>
@@ -22,30 +28,27 @@ function App() {
           <Routes>
             <Route path="/login/callback" element={<RedirectGoogleAuth />} />
 
-            {/* PAGE D'ACCUEIL = MonLogement */}
-            <Route 
-              path="/" 
-              element={isAuthorized ? <MonLogement /> : <Navigate to="/login?redirect=/" />} 
-            />
+            {/* PAGE D'ACCUEIL */}
+            <Route path="/" element={<MonLogement />} />
 
             {/* AUTH */}
             <Route path="/login" element={<AuthPage initialMethod="login" />} />
             <Route path="/register" element={<AuthPage initialMethod="register" />} />
 
-            {/* PAGES PROTEGÉES */}
-            <Route 
-              path="/profil" 
-              element={isAuthorized ? <Profile /> : <Navigate to="/login?redirect=/profil" />} 
+            {/* PAGES PROTEGEES */}
+            <Route
+              path="/profil"
+              element={
+                <Protected redirectTo="/login?redirect=/profil">
+                  <Profile />
+                </Protected>
+              }
             />
 
-            {/* Redirection de /logement vers / pour compatibilité */}
+            {/* Compat */}
             <Route path="/logement" element={<Navigate to="/" replace />} />
 
-            <Route
-              path="/filters" 
-              element={isAuthorized ? <Filters /> : <Navigate to="/login?redirect=/filters" />} 
-            />
-
+            <Route path="/filters" element={<Filters />} />
             <Route path="/contact" element={<Contact />} />
 
             <Route path="*" element={<NotFound />} />
