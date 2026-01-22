@@ -1,5 +1,5 @@
 import { Filter, MapPin, Search, Maximize2, Minimize2 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useState, useRef, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
 import api from "../api";
@@ -19,7 +19,7 @@ function Button({ children, variant = "primary", className = "", ...props }) {
   );
 }
 
-const FAVORITES_KEY = "favoriteAnnonces"; // IMPORTANT: même clé que Profile.jsx
+const FAVORITES_KEY = "favoriteAnnonces";
 
 const MonLogement = () => {
   const location = useLocation();
@@ -28,7 +28,6 @@ const MonLogement = () => {
 
   const [annonces, setAnnonces] = useState([]);
   const [loading, setLoading] = useState(true);
-
   const [searchTerm, setSearchTerm] = useState("");
 
   // Modal "Voir plus"
@@ -42,7 +41,7 @@ const MonLogement = () => {
   // Filters popup
   const [showFilters, setShowFilters] = useState(false);
 
-  // ✅ Favorites localStorage (array d'objets annonce)
+  // Favorites localStorage
   const [favorites, setFavorites] = useState([]);
 
   // Toast
@@ -63,7 +62,7 @@ const MonLogement = () => {
     };
   }, []);
 
-  // ✅ Charger favoris au démarrage
+  // Charger favoris au démarrage
   useEffect(() => {
     try {
       const raw = localStorage.getItem(FAVORITES_KEY);
@@ -78,13 +77,10 @@ const MonLogement = () => {
   const isFavorite = (annonceId) => favoriteIds.has(annonceId);
 
   const persistFavorites = (next) => {
-  setFavorites(next);
-  localStorage.setItem(FAVORITES_KEY, JSON.stringify(next));
-
-  // notifie les autres composants (ex: Profil)
-  window.dispatchEvent(new Event("favoritesUpdated"));
-};
-
+    setFavorites(next);
+    localStorage.setItem(FAVORITES_KEY, JSON.stringify(next));
+    window.dispatchEvent(new Event("favoritesUpdated"));
+  };
 
   const toggleFavorite = (annonce) => {
     if (!annonce?.id) return;
@@ -175,7 +171,7 @@ const MonLogement = () => {
     }
   }, [mapExpanded]);
 
-  // ✅ Load annonces (filtres backend via query params)
+  // Load annonces (filtres backend via query params)
   useEffect(() => {
     const query = location.state?.filtersQuery || "";
     setLoading(true);
@@ -241,7 +237,14 @@ const MonLogement = () => {
                     className={`ml-annonce-card ${mapExpanded ? "ml-annonce-minimized" : ""}`}
                   >
                     <div className="ml-annonce-img-container">
-                      <img src={images[0]} alt={annonce.titre} className="ml-annonce-img" />
+                      <img
+                        src={images[0]}
+                        alt={annonce.titre}
+                        className="ml-annonce-img"
+                        onError={(e) => {
+                          e.target.src = "https://picsum.photos/400/300?random=default";
+                        }}
+                      />
                     </div>
 
                     <div style={{ flex: 1 }}>
@@ -451,7 +454,10 @@ const MonLogement = () => {
 
       {showFilters && (
         <div className="ml-modal-backdrop filters-backdrop" onClick={() => setShowFilters(false)}>
-          <div className="filters-modal" onClick={(e) => e.stopPropagation()}>
+          <div className="ml-modal filters-modal" onClick={(e) => e.stopPropagation()}>
+            <button className="ml-modal-close" onClick={() => setShowFilters(false)}>
+              ×
+            </button>
             <Filters onClose={() => setShowFilters(false)} />
           </div>
         </div>

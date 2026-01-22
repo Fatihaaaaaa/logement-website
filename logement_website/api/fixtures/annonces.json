@@ -170,5 +170,31 @@
       "created_at": "2024-01-01T12:00:00Z",
       "updated_at": "2024-01-01T12:00:00Z"
     }
+  },
+  {
+  "model": "api.annonce",
+  "pk": 8,
+  "fields": {
+    "titre": "Appartement de standing Avenue Montaigne",
+    "description": "Appartement rénové avec vue sur cour intérieure calme, à deux pas des Champs-Élysées. Proximité immédiate avec métro Franklin Roosevelt.",
+    "prix": 1350,
+    "surface": 65,
+    "pieces": 2,
+    "ville": "Paris",
+    "adresse": "18 Avenue Montaigne, 75008 Paris",
+    "latitude": 48.8685,
+    "longitude": 2.3012,
+    "url_source": "https://example.com/annonce8",
+    "images": [
+      "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800&h=600&fit=crop",
+      "https://images.unsplash.com/photo-1484154218962-a197022b5858?w=800&h=600&fit=crop",
+      "https://images.unsplash.com/photo-1560185127-6ed189bf02f4?w=800&h=600&fit=crop"
+    ],
+    "time": 12,
+    "adverse": 4.6,
+    "created_at": "2024-01-02T10:30:00Z",
+    "updated_at": "2024-01-02T10:30:00Z"
   }
+}
 ]
+
