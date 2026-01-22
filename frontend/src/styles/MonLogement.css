@@ -1009,4 +1009,3 @@
 [class*="search"]:not(.ml-search-container):not(.ml-search-bar):not(.ml-search-input):not(.ml-search-icon) {
   display: none !important;
 }
-

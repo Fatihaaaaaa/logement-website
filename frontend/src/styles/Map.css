@@ -422,3 +422,75 @@
     border-top-color: #444;
   }
 }
+/* styles/Map.css - ajouts */
+.leaflet-popup {
+  transition: opacity 0.3s ease;
+}
+
+.custom-popup .leaflet-popup-content-wrapper {
+  border-radius: 8px;
+  padding: 0;
+}
+
+.custom-popup .leaflet-popup-content {
+  margin: 0;
+  padding: 0;
+}
+
+.marker-icon {
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.marker-icon:hover {
+  transform: scale(1.1);
+}
+
+.cluster-icon {
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.cluster-icon:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+}
+/* Ajoutez ce CSS à votre fichier Map.css */
+.external-popup {
+  position: absolute;
+  background: white;
+  border-radius: 8px;
+  padding: 15px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+  z-index: 1000;
+  max-width: 300px;
+  pointer-events: auto;
+}
+
+.external-popup-close {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  color: #666;
+}
+/* styles/Map.css - ajouts */
+.leaflet-popup {
+  transition: none !important;
+}
+
+.custom-popup .leaflet-popup-content-wrapper {
+  transition: none !important;
+}
+
+.leaflet-marker-icon {
+  cursor: pointer;
+}
+
+/* Désactiver les animations de pan */
+.leaflet-pan-anim {
+  animation: none !important;
+}
