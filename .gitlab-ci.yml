@@ -1,29 +1,26 @@
-# You can override the included template(s) by including variable overrides
-# SAST customization: https://docs.gitlab.com/ee/user/application_security/sast/#customizing-the-sast-settings
-# Secret Detection customization: https://docs.gitlab.com/user/application_security/secret_detection/pipeline/configure
-# Dependency Scanning customization: https://docs.gitlab.com/ee/user/application_security/dependency_scanning/#customizing-the-dependency-scanning-settings
-# Container Scanning customization: https://docs.gitlab.com/ee/user/application_security/container_scanning/#customizing-the-container-scanning-settings
-# Note that environment variables can be set in several places
-# See https://docs.gitlab.com/ee/ci/variables/#cicd-variable-precedence
 stages:
-- build
-- test
-- deploy
-- review
-- dast
-- staging
-- canary
-- production
-- incremental rollout 10%
-- incremental rollout 25%
-- incremental rollout 50%
-- incremental rollout 100%
-- performance
-- cleanup
-- secret-detection
+  - test
+
+image: python:3.11
+
+services:
+  - postgres:15
+
 variables:
-  SECRET_DETECTION_ENABLED: 'true'
-secret_detection:
-  stage: secret-detection
-include:
-- template: Auto-DevOps.gitlab-ci.yml
+  POSTGRES_DB: test_db
+  POSTGRES_USER: test_user
+  POSTGRES_PASSWORD: test_password
+  DB_HOST: postgres
+  DATABASE_URL: postgres://test_user:test_password@postgres:5432/test_db
+  DJANGO_SETTINGS_MODULE: logement_website.settings
+
+before_script:
+  - python --version
+  - pip install --upgrade pip
+  - pip install -r logement_website/requirements.txt
+
+test:
+  stage: test
+  script:
+    - cd logement_website
+    - python manage.py test

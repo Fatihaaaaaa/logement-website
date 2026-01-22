@@ -1,5 +1,5 @@
 import { Filter, MapPin, Search, Maximize2, Minimize2 } from "lucide-react";
-import { useEffect, useState, useRef, useMemo } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
 import api from "../api";
@@ -280,6 +280,7 @@ const MonLogement = () => {
           <Card className="ml-map-card">
             <div className="ml-map-header">
               <h3 className="ml-map-title">Carte des logements</h3>
+              
               <button
                 className="ml-expand-button"
                 onClick={toggleMapSize}
