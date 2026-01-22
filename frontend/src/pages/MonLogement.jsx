@@ -1,90 +1,141 @@
 import { Filter, MapPin, Search, Maximize2, Minimize2 } from "lucide-react";
-import { useEffect, useState, useRef } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
+import api from "../api";
 import Map from "../components/Map";
-import Filters from "./Filters"; 
+import Filters from "./Filters";
 import "../styles/MonLogement.css";
 
 function Card({ children, className = "" }) {
   return <div className={`ml-card ${className}`}>{children}</div>;
 }
 
-function Button({ children, variant = "primary", ...props }) {
+function Button({ children, variant = "primary", className = "", ...props }) {
   return (
-    <button className={`ml-btn ml-btn-${variant}`} {...props}>
+    <button className={`ml-btn ml-btn-${variant} ${className}`} {...props}>
       {children}
     </button>
   );
 }
 
+const FAVORITES_KEY = "favoriteAnnonces"; // IMPORTANT: même clé que Profile.jsx
+
 const MonLogement = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { isAuthorized } = useAuth();
+
   const [annonces, setAnnonces] = useState([]);
   const [loading, setLoading] = useState(true);
+
   const [searchTerm, setSearchTerm] = useState("");
-  const { isAuthorized } = useAuth();
 
   // Modal "Voir plus"
   const [selectedAnnonce, setSelectedAnnonce] = useState(null);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  
-  // État pour l'agrandissement de la carte
+
+  // Map expand
   const [mapExpanded, setMapExpanded] = useState(false);
   const mapContainerRef = useRef(null);
 
-  // NEW: Filters popup state
+  // Filters popup
   const [showFilters, setShowFilters] = useState(false);
 
-  const filteredAnnonces = annonces.filter(
-    (annonce) =>
-      annonce.titre?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      annonce.ville?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      annonce.description?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // ✅ Favorites localStorage (array d'objets annonce)
+  const [favorites, setFavorites] = useState([]);
+
+  // Toast
+  const [toast, setToast] = useState({ show: false, message: "", type: "info" });
+  const toastTimerRef = useRef(null);
+
+  const showToast = (message, type = "info") => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setToast({ show: true, message, type });
+    toastTimerRef.current = setTimeout(() => {
+      setToast((t) => ({ ...t, show: false }));
+    }, 2200);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  // ✅ Charger favoris au démarrage
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(FAVORITES_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      setFavorites(Array.isArray(parsed) ? parsed : []);
+    } catch {
+      setFavorites([]);
+    }
+  }, []);
+
+  const favoriteIds = useMemo(() => new Set(favorites.map((a) => a?.id)), [favorites]);
+  const isFavorite = (annonceId) => favoriteIds.has(annonceId);
+
+  const persistFavorites = (next) => {
+  setFavorites(next);
+  localStorage.setItem(FAVORITES_KEY, JSON.stringify(next));
+
+  // notifie les autres composants (ex: Profil)
+  window.dispatchEvent(new Event("favoritesUpdated"));
+};
+
+
+  const toggleFavorite = (annonce) => {
+    if (!annonce?.id) return;
+
+    if (!isAuthorized) {
+      showToast("Connecte-toi pour ajouter aux favoris.", "warning");
+      navigate(`/login?redirect=/`);
+      return;
+    }
+
+    const already = isFavorite(annonce.id);
+
+    if (already) {
+      const next = favorites.filter((a) => a?.id !== annonce.id);
+      persistFavorites(next);
+      showToast("Logement retiré des favoris.", "info");
+    } else {
+      const next = [{ ...annonce }, ...favorites];
+      persistFavorites(next);
+      showToast("Logement ajouté aux favoris ✅", "success");
+    }
+  };
+
+  const filteredAnnonces = annonces.filter((annonce) => {
+    const s = searchTerm.toLowerCase();
+    return (
+      annonce.titre?.toLowerCase().includes(s) ||
+      annonce.ville?.toLowerCase().includes(s) ||
+      annonce.description?.toLowerCase().includes(s)
+    );
+  });
 
   const getAnnonceImages = (annonce) => {
     if (!annonce) return [];
-    if (annonce.images && annonce.images.length > 0) {
-      return annonce.images;
-    }
+    if (annonce.images && annonce.images.length > 0) return annonce.images;
     return ["https://picsum.photos/400/300?random=default&house"];
   };
 
   const getUniqueCities = () => {
-    const cities = filteredAnnonces.map((annonce) => annonce.ville).filter(Boolean);
-    return [...new Set(cities)].length;
+    const cities = filteredAnnonces.map((a) => a.ville).filter(Boolean);
+    return new Set(cities).size;
   };
 
   const getMapPosition = () => {
-    if (filteredAnnonces.length === 0) {
-      return [48.8566, 2.3522]; // Paris par défaut
-    }
-
-    const annoncesWithCoords = filteredAnnonces.filter(
-      (annonce) => annonce.latitude && annonce.longitude
-    );
-
-    if (annoncesWithCoords.length === 0) {
-      return [48.8566, 2.3522]; // Paris si pas de coordonnées
-    }
-
-    // Si une seule annonce, centrer dessus
+    if (filteredAnnonces.length === 0) return [48.8566, 2.3522];
+    const annoncesWithCoords = filteredAnnonces.filter((a) => a.latitude && a.longitude);
+    if (annoncesWithCoords.length === 0) return [48.8566, 2.3522];
     if (annoncesWithCoords.length === 1) {
       return [annoncesWithCoords[0].latitude, annoncesWithCoords[0].longitude];
     }
-
-    // Calculer le centre moyen des annonces
-    const avgLat =
-      annoncesWithCoords.reduce((sum, annonce) => sum + annonce.latitude, 0) /
-      annoncesWithCoords.length;
-
-    const avgLng =
-      annoncesWithCoords.reduce((sum, annonce) => sum + annonce.longitude, 0) /
-      annoncesWithCoords.length;
-
-    return [avgLat, avgLng];
+    return [48.8566, 2.3522];
   };
 
   const openAnnonce = (annonce, event) => {
@@ -96,9 +147,7 @@ const MonLogement = () => {
     setCurrentImageIndex(0);
   };
 
-  const closeAnnonce = () => {
-    setSelectedAnnonce(null);
-  };
+  const closeAnnonce = () => setSelectedAnnonce(null);
 
   const nextImage = () => {
     if (!selectedAnnonce) return;
@@ -114,87 +163,71 @@ const MonLogement = () => {
     setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length);
   };
 
-  // OLD: navigate("/filters")
-  // const handleFilters = () => navigate("/filters");
-
-  // NEW: open popup
   const handleFilters = () => setShowFilters(true);
+  const toggleMapSize = () => setMapExpanded((v) => !v);
+  const handleMarkerClick = (annonce) => openAnnonce(annonce, null);
 
-  const toggleMapSize = () => {
-    setMapExpanded(!mapExpanded);
-  };
-
-  // Fonction pour gérer le clic sur un marqueur de la carte
-  const handleMarkerClick = (annonce) => {
-    console.log("📍 Marqueur cliqué sur la carte:", annonce.titre);
-    openAnnonce(annonce, null); // Ouvrir directement le modal
-  };
-
-  // Redimensionner la carte quand elle est agrandie/réduite
   useEffect(() => {
     if (mapContainerRef.current) {
-      // Forcer le redimensionnement de la carte après un délai
       setTimeout(() => {
-        window.dispatchEvent(new Event('resize'));
+        window.dispatchEvent(new Event("resize"));
       }, 300);
     }
   }, [mapExpanded]);
 
+  // ✅ Load annonces (filtres backend via query params)
   useEffect(() => {
-    if (location.state?.annonces) {
-      setAnnonces(location.state.annonces);
-      setLoading(false);
-    } else {
-      setLoading(true);
-      fetch(`http://localhost:8000/api/annonces/`)
-        .then((res) => res.json())
-        .then((data) => {
-          setAnnonces(data);
-          setLoading(false);
-        })
-        .catch((err) => {
-          console.error("Erreur:", err);
-          setLoading(false);
-        });
-    }
-  }, [location.state]);
+    const query = location.state?.filtersQuery || "";
+    setLoading(true);
 
-  if (!isAuthorized) return <Navigate to="/login" replace />;
+    const url = query ? `/api/annonces/?${query}` : "/api/annonces/";
+
+    api
+      .get(url)
+      .then((res) => {
+        setAnnonces(res.data || []);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error("Erreur annonces:", err);
+        setLoading(false);
+      });
+  }, [location.state]);
 
   return (
     <div className="ml-container">
+      {toast.show && (
+        <div className={`ml-toast ml-toast-${toast.type}`} role="status">
+          {toast.message}
+        </div>
+      )}
+
       <div className={`ml-layout ${mapExpanded ? "ml-layout-expanded" : ""}`}>
-        {/* PANEL GAUCHE - LISTE */}
         <div className={`ml-list-panel ${mapExpanded ? "ml-list-minimized" : ""}`}>
           <div className="ml-header">
             <h2 className="ml-title">Liste des logements</h2>
-            <div className="ml-counter">
-              {filteredAnnonces.length} logements disponibles
-            </div>
+            <div className="ml-counter">{filteredAnnonces.length} logements disponibles</div>
           </div>
 
-{/* BARRE DE RECHERCHE */}
-<div className="ml-search-container">
-  <div className="ml-search-bar">
-    <Search className="ml-search-icon" size={18} />
-    <input
-      type="text"
-      placeholder="Rechercher un logement..."
-      className="ml-search-input"
-      value={searchTerm}
-      onChange={(e) => setSearchTerm(e.target.value)}
-    />
-  </div>
+          <div className="ml-search-container">
+            <div className="ml-search-bar">
+              <Search className="ml-search-icon" size={18} />
+              <input
+                type="text"
+                placeholder="Rechercher un logement..."
+                className="ml-search-input"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
 
-  <button className="ml-filter-button" onClick={handleFilters}>
-    <Filter size={18} />
-    <span>Filtres</span>
-  </button>
-</div>
+            <button className="ml-filter-button" onClick={handleFilters}>
+              <Filter size={18} />
+              <span>Filtres</span>
+            </button>
+          </div>
 
-
-{/* GRID DES LOGEMENTS */}
-<div className={`ml-grid ${mapExpanded ? "ml-grid-minimized" : ""}`}>
+          <div className={`ml-grid ${mapExpanded ? "ml-grid-minimized" : ""}`}>
             {loading ? (
               <div className="ml-loading">
                 <div className="ml-spinner"></div> Chargement...
@@ -203,16 +236,12 @@ const MonLogement = () => {
               filteredAnnonces.map((annonce) => {
                 const images = getAnnonceImages(annonce);
                 return (
-                  <Card 
-                    key={annonce.id} 
+                  <Card
+                    key={annonce.id}
                     className={`ml-annonce-card ${mapExpanded ? "ml-annonce-minimized" : ""}`}
                   >
                     <div className="ml-annonce-img-container">
-                      <img
-                        src={images[0]}
-                        alt={annonce.titre}
-                        className="ml-annonce-img"
-                      />
+                      <img src={images[0]} alt={annonce.titre} className="ml-annonce-img" />
                     </div>
 
                     <div style={{ flex: 1 }}>
@@ -230,15 +259,7 @@ const MonLogement = () => {
 
                       <div className="ml-footer">
                         <span className="ml-price">{annonce.prix} € / mois</span>
-                        <Button 
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            e.preventDefault();
-                            openAnnonce(annonce, e);
-                          }}
-                        >
-                          Voir plus
-                        </Button>
+                        <Button onClick={(e) => openAnnonce(annonce, e)}>Voir plus</Button>
                       </div>
                     </div>
                   </Card>
@@ -246,20 +267,17 @@ const MonLogement = () => {
               })
             ) : (
               <div className="ml-no-results">
-                <p>
-                  Aucune annonce trouvée {searchTerm && `pour "${searchTerm}"`}
-                </p>
+                <p>Aucune annonce trouvée {searchTerm && `pour "${searchTerm}"`}</p>
               </div>
             )}
           </div>
         </div>
 
-{/* PANEL DROIT - CARTE */}
-<div className={`ml-map-panel ${mapExpanded ? "ml-map-expanded" : ""}`}>
+        <div className={`ml-map-panel ${mapExpanded ? "ml-map-expanded" : ""}`}>
           <Card className="ml-map-card">
             <div className="ml-map-header">
               <h3 className="ml-map-title">Carte des logements</h3>
-              <button 
+              <button
                 className="ml-expand-button"
                 onClick={toggleMapSize}
                 title={mapExpanded ? "Réduire la carte" : "Agrandir la carte"}
@@ -277,20 +295,15 @@ const MonLogement = () => {
                 )}
               </button>
             </div>
-            
-            {/* CONTENEUR DE LA CARTE */}
-            <div 
-              className="ml-map-container"
-              ref={mapContainerRef}
-              key={`map-container-${mapExpanded}`}
-            >
-              <Map 
-                position={getMapPosition()} 
+
+            <div className="ml-map-container" ref={mapContainerRef} key={`map-${mapExpanded}`}>
+              <Map
+                position={getMapPosition()}
                 annonces={filteredAnnonces}
                 onMarkerClick={handleMarkerClick}
               />
             </div>
-            
+
             <div className="ml-stats">
               <span>{filteredAnnonces.length} logements</span>
               <span>{getUniqueCities()} villes</span>
@@ -299,7 +312,6 @@ const MonLogement = () => {
         </div>
       </div>
 
-      {/* MODAL VOIR PLUS - AVEC PETITE CARTE */}
       {selectedAnnonce && (
         <div className="ml-modal-backdrop" onClick={closeAnnonce}>
           <div className="ml-modal-with-map" onClick={(e) => e.stopPropagation()}>
@@ -307,7 +319,7 @@ const MonLogement = () => {
               ×
             </button>
 
-                        <div className="ml-modal-left">
+            <div className="ml-modal-left">
               <h2 className="ml-modal-title">{selectedAnnonce.titre}</h2>
 
               <div className="ml-slider">
@@ -330,13 +342,10 @@ const MonLogement = () => {
               </div>
 
               <div className="ml-slider-dots">
-                {getAnnonceImages(selectedAnnonce).map((img, idx) => (
+                {getAnnonceImages(selectedAnnonce).map((_, idx) => (
                   <span
                     key={idx}
-                    className={
-                      "ml-slider-dot" +
-                      (idx === currentImageIndex ? " active" : "")
-                    }
+                    className={"ml-slider-dot" + (idx === currentImageIndex ? " active" : "")}
                   />
                 ))}
               </div>
@@ -344,35 +353,35 @@ const MonLogement = () => {
               <div className="ml-modal-infos-full">
                 <h3>Description</h3>
                 <p className="ml-modal-description">{selectedAnnonce.description}</p>
-                
+
                 <div className="ml-modal-details-grid">
                   <div className="ml-detail-item">
                     <span className="ml-detail-label">📍 Ville</span>
                     <span className="ml-detail-value">{selectedAnnonce.ville}</span>
                   </div>
-                  
+
                   <div className="ml-detail-item">
                     <span className="ml-detail-label">🏠 Surface</span>
                     <span className="ml-detail-value">{selectedAnnonce.surface} m²</span>
                   </div>
-                  
+
                   <div className="ml-detail-item">
                     <span className="ml-detail-label">🚪 Pièces</span>
                     <span className="ml-detail-value">{selectedAnnonce.pieces}</span>
                   </div>
-                  
+
                   <div className="ml-detail-item">
                     <span className="ml-detail-label">💰 Prix</span>
                     <span className="ml-detail-value">{selectedAnnonce.prix} € / mois</span>
                   </div>
-                  
+
                   {selectedAnnonce.adresse && (
                     <div className="ml-detail-item">
                       <span className="ml-detail-label">📍 Adresse</span>
                       <span className="ml-detail-value">{selectedAnnonce.adresse}</span>
                     </div>
                   )}
-                  
+
                   {selectedAnnonce.time && (
                     <div className="ml-detail-item">
                       <span className="ml-detail-label">⏱️ Transport</span>
@@ -384,21 +393,16 @@ const MonLogement = () => {
             </div>
 
             <div className="ml-modal-right">
-              {/* PETITE CARTE DANS LE MODAL */}
               <div className="ml-modal-map-section">
                 <h3>Localisation</h3>
                 <div className="ml-modal-map-container">
-                  {/* Carte centrée sur le logement */}
                   {selectedAnnonce.latitude && selectedAnnonce.longitude ? (
-                    <Map 
-                      position={[
-                        selectedAnnonce.latitude,
-                        selectedAnnonce.longitude
-                      ]} 
+                    <Map
+                      position={[selectedAnnonce.latitude, selectedAnnonce.longitude]}
                       annonces={[selectedAnnonce]}
                       zoom={15}
                       isSmallMap={true}
-                      onMarkerClick={() => {}} // Vide pour éviter les doubles ouverts
+                      onMarkerClick={() => {}}
                     />
                   ) : (
                     <div className="ml-no-coords">
@@ -406,8 +410,7 @@ const MonLogement = () => {
                     </div>
                   )}
                 </div>
-                
-                {/* Informations de localisation */}
+
                 <div className="ml-location-details">
                   <div className="ml-location-item">
                     <MapPin size={16} />
@@ -420,25 +423,35 @@ const MonLogement = () => {
                   )}
                 </div>
               </div>
-              
-              {/* Boutons d'action */}
+
               <div className="ml-modal-actions">
                 <Button variant="primary" style={{ flex: 1 }}>
                   Contacter le propriétaire
                 </Button>
-                <Button variant="outline" style={{ flex: 1 }}>
-                  Ajouter aux favoris
+
+                <Button
+                  variant="outline"
+                  style={{ flex: 1 }}
+                  className={isFavorite(selectedAnnonce.id) ? "ml-fav-active" : ""}
+                  onClick={() => toggleFavorite(selectedAnnonce)}
+                >
+                  {isFavorite(selectedAnnonce.id) ? "Retirer des favoris" : "Ajouter aux favoris"}
                 </Button>
               </div>
+
+              {!isAuthorized && (
+                <p style={{ marginTop: "10px", fontSize: "0.9rem", opacity: 0.8 }}>
+                  Connecte-toi pour ajouter aux favoris.
+                </p>
+              )}
             </div>
           </div>
         </div>
       )}
 
-      {/* NEW: FILTERS POPUP MODAL */}
       {showFilters && (
         <div className="ml-modal-backdrop filters-backdrop" onClick={() => setShowFilters(false)}>
-          <div className="ml-modal filters-modal" onClick={(e) => e.stopPropagation()}>
+          <div className="filters-modal" onClick={(e) => e.stopPropagation()}>
             <Filters onClose={() => setShowFilters(false)} />
           </div>
         </div>

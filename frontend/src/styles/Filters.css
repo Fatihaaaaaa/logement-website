@@ -1,22 +1,12 @@
-/* FOND DE PAGE */
-body {
-  background-color: #061649;
-  margin: 0;
-  font-family: 'Segoe UI', sans-serif;
-}
+/* Filters.css - FINAL (popup + page, sans casser le style global) */
 
-/* CONTENEUR PRINCIPAL 
-.filters-page-container {
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  padding: 60px 20px;
-  min-height: 100vh;
-  width: 100%;
-  background-color: #061649;
-}*/
+/* ⚠️ Important :
+   On évite de styler "body" ici pour ne pas impacter tout le site.
+   Le fond bleu est géré par MonLogement popup/backdrop ou par la page dédiée si besoin. */
 
-/* BOÎTE DU FORMULAIRE */
+/* -----------------------------
+   BOÎTE DU FORMULAIRE (base)
+------------------------------ */
 .filters-form {
   background: #ffffff;
   padding: 35px;
@@ -44,7 +34,7 @@ body {
   transform: translateX(-50%);
   width: 60px;
   height: 3px;
-  background: #3D56FF;
+  background: #3d56ff;
   border-radius: 2px;
 }
 
@@ -72,7 +62,7 @@ body {
 }
 
 .filters-form input:focus {
-  border-color: #3D56FF;
+  border-color: #3d56ff;
   box-shadow: 0 0 6px rgba(61, 86, 255, 0.5);
   background-color: white;
   transform: translateY(-1px);
@@ -99,7 +89,7 @@ body {
 
 /* BOUTON VALIDER */
 .filters-submit-button {
-  background: #3D56FF;
+  background: #3d56ff;
   border: none;
   padding: 14px 20px;
   width: 100%;
@@ -138,8 +128,8 @@ body {
 }
 
 .filters-clear-button:hover {
-  border-color: #3D56FF;
-  color: #3D56FF;
+  border-color: #3d56ff;
+  color: #3d56ff;
   background: rgba(61, 86, 255, 0.05);
   transform: translateY(-1px);
 }
@@ -150,6 +140,7 @@ body {
     opacity: 0;
     transform: translateY(20px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -162,36 +153,9 @@ body {
   background: linear-gradient(90deg, #ffffff, #f0fff4);
 }
 
-/* ------------------------------------------------------ */
-/* 🔥 NEW: STYLES FOR POPUP VERSION (INSIDE HOMEPAGE MODAL) */
-/* ------------------------------------------------------ */
-
-.filters-form-container {
-  width: 100%;
-  max-width: 500px;
-  padding: 20px;
-  position: relative;
-}
-
-.filters-close-button {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  background: none;
-  border: none;
-  font-size: 1.6rem;
-  cursor: pointer;
-  color: #6c757d;
-  transition: 0.2s ease;
-}
-
-.filters-close-button:hover {
-  color: #000;
-  transform: scale(1.1);
-}
-
-
-/* Match the Voir Plus modal container */
+/* ------------------------------------------------------
+   ✅ VERSION POPUP (INSIDE MonLogement MODAL)
+------------------------------------------------------ */
 .filters-form-container {
   background: white;
   border-radius: 12px;
@@ -200,20 +164,20 @@ body {
   max-width: 600px;
   max-height: 85vh;
   overflow-y: auto;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   position: relative;
 }
 
-/* Make the form adapt to the modal instead of fixed width */
-.filters-form {
+/* En popup: le conteneur gère le design, donc le form devient "flat" */
+.filters-form-container .filters-form {
   width: 100%;
-  padding: 0; /* remove big standalone padding */
-  box-shadow: none; /* modal already has shadow */
-  border-radius: 0; /* modal handles rounding */
-  animation: none; /* optional: remove page animation */
+  padding: 0;
+  box-shadow: none;
+  border-radius: 0;
+  animation: none;
 }
 
-/* Close button identical to Voir Plus modal */
+/* Close button */
 .filters-close-button {
   position: absolute;
   top: 1rem;
@@ -223,8 +187,25 @@ body {
   font-size: 1.5rem;
   cursor: pointer;
   color: #6c757d;
+  transition: 0.2s ease;
 }
 
 .filters-close-button:hover {
   color: #000;
+  transform: scale(1.05);
+}
+
+/* Responsive */
+@media (max-width: 520px) {
+  .filters-form {
+    width: 100%;
+  }
+
+  .filters-form-container {
+    padding: 1.25rem;
+  }
+
+  .filters-range-inputs {
+    flex-direction: column;
+  }
 }

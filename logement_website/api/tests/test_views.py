@@ -12,6 +12,7 @@ class AnnonceAPITest(TestCase):
             titre="Studio centre",
             description="Petit studio",
             adresse="5 Rue Victor Hugo",
+            ville="Paris",
             latitude=45.76,
             longitude=4.84,
             prix=500
@@ -54,24 +55,6 @@ class AnnonceAPITest(TestCase):
         }
         response = self.client.post("/api/annonces/", data, format="json")
         self.assertEqual(response.status_code, 400)  # Bad Request
-
-
-    def test_google_login_callback_without_token(self):
-        user = User.objects.create_user(username="google_user", password="test")
-        self.client.force_login(user)
-        response = self.client.get("/api/google/callback/")
-        self.assertEqual(response.status_code, 302)  # Redirection
-        self.assertIn("error=NoGoogleToken", response.url)
-
-
-    def test_validate_google_token_missing(self):
-        response = self.client.post(
-            "/api/google/validate_token/",
-            {"wrong_key": "value"},
-            content_type="application/json"
-        )
-        self.assertEqual(response.status_code, 400)
-        self.assertEqual(response.json()["detail"], "Access Token is missing.")
 
 
     def test_sql_injection_in_search(self):

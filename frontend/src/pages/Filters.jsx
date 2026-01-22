@@ -15,22 +15,20 @@ const Filters = ({ onClose }) => {
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    const query = new URLSearchParams({
-      ville,
-      prix_min: priceMin,
-      prix_max: priceMax,
-      surface_min: surfaceMin,
-      surface_max: surfaceMax,
-      pieces,
-    }).toString();
+    const params = new URLSearchParams();
 
-    fetch(`http://localhost:8000/api/annonces/?${query}`)
-      .then((res) => res.json())
-      .then((data) => {
-        navigate("/logement", { state: { annonces: data } });
-        onClose(); // close popup after applying filters
-      })
-      .catch((err) => console.error("Erreur:", err));
+    if (ville) params.set("ville", ville);
+    if (priceMin) params.set("prix_min", priceMin);
+    if (priceMax) params.set("prix_max", priceMax);
+    if (surfaceMin) params.set("surface_min", surfaceMin);
+    if (surfaceMax) params.set("surface_max", surfaceMax);
+    if (pieces) params.set("pieces", pieces);
+
+    const query = params.toString();
+
+    // ✅ On navigue vers la home, MonLogement va appeler /api/annonces/?query
+    navigate("/", { state: { filtersQuery: query } });
+    onClose?.();
   };
 
   const handleClearFilters = () => {
@@ -40,6 +38,10 @@ const Filters = ({ onClose }) => {
     setSurfaceMin("");
     setSurfaceMax("");
     setPieces("");
+
+    // Option: recharger tout de suite la liste complète
+    navigate("/", { state: { filtersQuery: "" } });
+    onClose?.();
   };
 
   return (
@@ -117,11 +119,7 @@ const Filters = ({ onClose }) => {
           🔍 Appliquer les filtres
         </button>
 
-        <button
-          type="button"
-          className="filters-clear-button"
-          onClick={handleClearFilters}
-        >
+        <button type="button" className="filters-clear-button" onClick={handleClearFilters}>
           🗑️ Effacer les filtres
         </button>
       </form>

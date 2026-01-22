@@ -8,9 +8,10 @@ from .views import (
     validate_google_token,
 )
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+from .views import AnnonceViewSet, FavoritesListView, FavoriteToggleView
 
 router = DefaultRouter()
-router.register(r'annonces', AnnonceViewSet)
+router.register(r'annonces', AnnonceViewSet, basename="annonce")
 
 urlpatterns = [
     # URLs liées aux annonces
@@ -25,4 +26,7 @@ urlpatterns = [
     # Authentification Google
     path('google/callback/', google_login_callback, name='google-callback'),
     path('google/validate_token/', validate_google_token, name='validate-google-token'),
+    # ✅ Favoris
+    path('favorites/', FavoritesListView.as_view(), name='favorites-list'),
+    path('favorites/<int:annonce_id>/', FavoriteToggleView.as_view(), name='favorite-toggle'),
 ]
