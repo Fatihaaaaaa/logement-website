@@ -1,4 +1,4 @@
-// components/Map.jsx - Version finale sans variables inutilisées
+// components/Map.jsx - Version simplifiée et stable
 import "leaflet/dist/leaflet.css";
 import "leaflet.markercluster/dist/MarkerCluster.css";
 import "leaflet.markercluster/dist/MarkerCluster.Default.css";
@@ -21,31 +21,29 @@ L.Icon.Default.mergeOptions({
 });
 
 // Composant qui gère manuellement le clustering
-const ClusterLayer = ({ annonces = [], onMarkerClick, isSmallMap = false, isModalOpen = false }) => {
+const ClusterLayer = ({ 
+  annonces = [], 
+  onMarkerClick, 
+  isSmallMap = false, 
+  isModalOpen = false,
+  initialPosition = [48.814, 2.387],
+  initialZoom = 13
+}) => {
   const map = useMap();
   const clusterGroupRef = useRef(null);
   const markersRef = useRef({});
-  const lastStableStateRef = useRef({ center: null, zoom: null });
+  const lastStableStateRef = useRef({ 
+    center: L.latLng(initialPosition[0], initialPosition[1]), 
+    zoom: initialZoom 
+  });
+  const hasInitializedRef = useRef(false);
 
   useEffect(() => {
     if (!map) return;
 
-    // Sauvegarder l'état stable initial
-    if (!lastStableStateRef.current.center) {
-      lastStableStateRef.current = {
-        center: map.getCenter(),
-        zoom: map.getZoom()
-      };
-    }
-
-    // Si le modal est ouvert, on gèle complètement la carte
+    // Si le modal est ouvert, on gèle temporairement
     if (isModalOpen) {
-      // Sauvegarder l'état actuel AVANT de geler
-      const originalCenter = map.getCenter();
-      const originalZoom = map.getZoom();
-      lastStableStateRef.current = { center: originalCenter, zoom: originalZoom };
-      
-      // Geler temporairement sans supprimer les contrôles
+      // Désactiver temporairement sans supprimer les contrôles
       map.dragging.disable();
       map.scrollWheelZoom.disable();
       map.doubleClickZoom.disable();
@@ -53,40 +51,14 @@ const ClusterLayer = ({ annonces = [], onMarkerClick, isSmallMap = false, isModa
       map.keyboard.disable();
       map.tap?.disable();
       
-      // Empêcher tout redimensionnement
-      const originalInvalidateSize = map.invalidateSize;
-      map.invalidateSize = function(options = {}) {
-        // Ne pas recalculer la taille quand le modal est ouvert
-        if (isModalOpen) {
-          // Garder la position stable
-          if (lastStableStateRef.current.center && lastStableStateRef.current.zoom) {
-            this.setView(lastStableStateRef.current.center, lastStableStateRef.current.zoom, {
-              animate: false,
-              duration: 0
-            });
-          }
-          return this;
-        }
-        return originalInvalidateSize.call(this, options);
-      };
-      
       // Restaurer à la fermeture du modal
       return () => {
-        // Restaurer la fonction invalidateSize
-        map.invalidateSize = originalInvalidateSize;
-        
-        // RESTAURER LES INTERACTIONS (mais garder les contrôles)
         map.dragging.enable();
         map.scrollWheelZoom.enable();
         map.doubleClickZoom.enable();
         map.boxZoom.enable();
         map.keyboard.enable();
         map.tap?.enable();
-        
-        // Forcer un redimensionnement propre
-        setTimeout(() => {
-          map.invalidateSize({ pan: false });
-        }, 50);
       };
     }
 
@@ -178,7 +150,7 @@ const ClusterLayer = ({ annonces = [], onMarkerClick, isSmallMap = false, isModa
       // Stocker le marqueur
       markersRef.current[annonce.id] = marker;
 
-      // Gérer le clic SUR le marqueur - SIMPLIFIÉ
+      // Gérer le clic SUR le marqueur
       marker.on('click', function(e) {
         // Empêcher TOUT comportement par défaut
         L.DomEvent.stop(e);
@@ -189,12 +161,12 @@ const ClusterLayer = ({ annonces = [], onMarkerClick, isSmallMap = false, isModa
         const currentZoom = map.getZoom();
         lastStableStateRef.current = { center: currentCenter, zoom: currentZoom };
         
-        // Appeler le callback qui ouvre le modal
+        // Appeler le callback
         if (onMarkerClick) {
           onMarkerClick(annonce);
         }
         
-        // Immédiatement restaurer la position (au cas où)
+        // Immédiatement restaurer la position
         setTimeout(() => {
           map.setView(currentCenter, currentZoom, {
             animate: false,
@@ -214,6 +186,11 @@ const ClusterLayer = ({ annonces = [], onMarkerClick, isSmallMap = false, isModa
       const cluster = a.layer;
       const markerCount = cluster.getChildCount();
       
+      // Sauvegarder la position avant
+      const currentCenter = map.getCenter();
+      const currentZoom = map.getZoom();
+      lastStableStateRef.current = { center: currentCenter, zoom: currentZoom };
+      
       if (markerCount > 1) {
         // Pour les clusters: zoomer
         cluster.zoomToBounds({
@@ -224,9 +201,8 @@ const ClusterLayer = ({ annonces = [], onMarkerClick, isSmallMap = false, isModa
         // Si c'est un cluster avec un seul marqueur
         const marker = cluster.getAllChildMarkers()[0];
         if (marker && onMarkerClick && marker.options.originalAnnonce) {
-          // Sauvegarder la position avant
-          const currentCenter = map.getCenter();
-          const currentZoom = map.getZoom();
+          // Sauvegarder la position
+          lastStableStateRef.current = { center: currentCenter, zoom: currentZoom };
           
           // Ouvrir le modal
           onMarkerClick(marker.options.originalAnnonce);
@@ -239,66 +215,31 @@ const ClusterLayer = ({ annonces = [], onMarkerClick, isSmallMap = false, isModa
       }
     });
 
-    // Gérer les marqueurs spiderfiés
-    markerCluster.on('spiderfied', (event) => {
-      event.markers.forEach(marker => {
-        marker.off('click');
-        
-        marker.on('click', function(e) {
-          L.DomEvent.stop(e);
-          L.DomEvent.stopPropagation(e);
-          
-          const currentCenter = map.getCenter();
-          const currentZoom = map.getZoom();
-          
-          if (onMarkerClick && marker.options.originalAnnonce) {
-            onMarkerClick(marker.options.originalAnnonce);
-          }
-          
-          setTimeout(() => {
-            map.setView(currentCenter, currentZoom, { animate: false });
-          }, 10);
-          
-          return false;
-        });
-      });
-    });
-
     // Ajouter le cluster à la carte
     map.addLayer(markerCluster);
     clusterGroupRef.current = markerCluster;
 
-    // Ajuster la vue initiale UNIQUEMENT au premier chargement et si pas de modal
-    if (formattedAnnonces.length > 0 && !isModalOpen && !lastStableStateRef.current.center) {
-      try {
-        const bounds = markerCluster.getBounds();
-        if (bounds && bounds.isValid()) {
-          if (isSmallMap) {
-            map.fitBounds(bounds, { 
-              padding: [20, 20], 
-              maxZoom: 14
-            });
-          } else {
-            map.fitBounds(bounds, { 
-              padding: [50, 50], 
-              maxZoom: 14
-            });
-          }
-          // Sauvegarder cet état comme stable
-          lastStableStateRef.current = {
-            center: map.getCenter(),
-            zoom: map.getZoom()
-          };
-        }
-      } catch (error) {
-        console.log("Erreur fitBounds:", error);
+    // IMPORTANT: NE PAS appeler fitBounds automatiquement
+    // La carte garde sa position actuelle
+    if (!hasInitializedRef.current) {
+      hasInitializedRef.current = true;
+      // Seulement au premier rendu, utiliser la position initiale
+      if (initialPosition && initialZoom) {
+        map.setView(
+          L.latLng(initialPosition[0], initialPosition[1]), 
+          initialZoom, 
+          { animate: false }
+        );
       }
-    } else if (lastStableStateRef.current.center && lastStableStateRef.current.zoom) {
-      // Toujours restaurer l'état stable
-      map.setView(lastStableStateRef.current.center, lastStableStateRef.current.zoom, {
-        animate: false,
-        duration: 0
-      });
+    } else {
+      // Après le premier rendu, toujours restaurer la dernière position stable
+      if (lastStableStateRef.current.center && lastStableStateRef.current.zoom) {
+        map.setView(
+          lastStableStateRef.current.center, 
+          lastStableStateRef.current.zoom, 
+          { animate: false }
+        );
+      }
     }
 
     // Nettoyage
@@ -308,7 +249,7 @@ const ClusterLayer = ({ annonces = [], onMarkerClick, isSmallMap = false, isModa
       }
       markersRef.current = {};
     };
-  }, [map, annonces, onMarkerClick, isSmallMap, isModalOpen]);
+  }, [map, annonces, onMarkerClick, isSmallMap, isModalOpen, initialPosition, initialZoom]);
 
   return null;
 };
@@ -345,6 +286,8 @@ const Map = ({
           onMarkerClick={onMarkerClick} 
           isSmallMap={isSmallMap}
           isModalOpen={isModalOpen}
+          initialPosition={position}
+          initialZoom={zoom}
         />
       </MapContainer>
     </div>
