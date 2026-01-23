@@ -1,5 +1,5 @@
-import { Filter, MapPin, Search, Maximize2, Minimize2 } from "lucide-react";
-import { useEffect, useRef, useState, useMemo } from "react";
+import { Filter, MapPin, Search, Maximize2, Minimize2, ArrowUpDown } from "lucide-react";
+import { useEffect, useRef, useState, useMemo, useCallback } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
 import api from "../api";
@@ -29,6 +29,7 @@ const MonLogement = () => {
   const [annonces, setAnnonces] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
+  const [sortOrder, setSortOrder] = useState('newest'); // 'newest' ou 'oldest'
 
   // Modal "Voir plus"
   const [selectedAnnonce, setSelectedAnnonce] = useState(null);
@@ -104,14 +105,37 @@ const MonLogement = () => {
     }
   };
 
-  const filteredAnnonces = annonces.filter((annonce) => {
-    const s = searchTerm.toLowerCase();
-    return (
-      annonce.titre?.toLowerCase().includes(s) ||
-      annonce.ville?.toLowerCase().includes(s) ||
-      annonce.description?.toLowerCase().includes(s)
-    );
-  });
+  // Fonction de tri - utilise useCallback pour stabiliser la référence
+  const sortAnnonces = useCallback((annonces) => {
+    if (!annonces.length) return annonces;
+    
+    const sorted = [...annonces].sort((a, b) => {
+      const dateA = new Date(a.created_at || a.updated_at || '1970-01-01');
+      const dateB = new Date(b.created_at || b.updated_at || '1970-01-01');
+      
+      if (sortOrder === 'newest') {
+        return dateB - dateA; // Plus récent d'abord
+      } else {
+        return dateA - dateB; // Plus ancien d'abord
+      }
+    });
+    
+    return sorted;
+  }, [sortOrder]); // Dépend de sortOrder
+
+  // Utilisez useMemo pour optimiser le tri et le filtrage
+  const filteredAndSortedAnnonces = useMemo(() => {
+    const filtered = annonces.filter((annonce) => {
+      const s = searchTerm.toLowerCase();
+      return (
+        annonce.titre?.toLowerCase().includes(s) ||
+        annonce.ville?.toLowerCase().includes(s) ||
+        annonce.description?.toLowerCase().includes(s)
+      );
+    });
+    
+    return sortAnnonces(filtered);
+  }, [annonces, searchTerm, sortAnnonces]); // Ajout de sortAnnonces dans les dépendances
 
   const getAnnonceImages = (annonce) => {
     if (!annonce) return [];
@@ -120,7 +144,7 @@ const MonLogement = () => {
   };
 
   const getUniqueCities = () => {
-    const cities = filteredAnnonces.map((a) => a.ville).filter(Boolean);
+    const cities = filteredAndSortedAnnonces.map((a) => a.ville).filter(Boolean);
     return new Set(cities).size;
   };
 
@@ -196,7 +220,7 @@ const MonLogement = () => {
         <div className={`ml-list-panel ${mapExpanded ? "ml-list-minimized" : ""}`}>
           <div className="ml-header">
             <h2 className="ml-title">Liste des logements</h2>
-            <div className="ml-counter">{filteredAnnonces.length} logements disponibles</div>
+            <div className="ml-counter">{filteredAndSortedAnnonces.length} logements disponibles</div>
           </div>
 
           <div className="ml-search-container">
@@ -211,6 +235,16 @@ const MonLogement = () => {
               />
             </div>
 
+            {/* Bouton de tri */}
+            <button 
+              className="ml-sort-button"
+              onClick={() => setSortOrder(sortOrder === 'newest' ? 'oldest' : 'newest')}
+              title={sortOrder === 'newest' ? "Trier du plus ancien au plus récent" : "Trier du plus récent au plus ancien"}
+            >
+              <ArrowUpDown size={18} />
+              <span>{sortOrder === 'newest' ? "Plus récent" : "Plus ancien"}</span>
+            </button>
+
             <button className="ml-filter-button" onClick={handleFilters}>
               <Filter size={18} />
               <span>Filtres</span>
@@ -222,8 +256,8 @@ const MonLogement = () => {
               <div className="ml-loading">
                 <div className="ml-spinner"></div> Chargement...
               </div>
-            ) : filteredAnnonces.length > 0 ? (
-              filteredAnnonces.map((annonce) => {
+            ) : filteredAndSortedAnnonces.length > 0 ? (
+              filteredAndSortedAnnonces.map((annonce) => {
                 const images = getAnnonceImages(annonce);
                 return (
                   <Card
@@ -297,7 +331,7 @@ const MonLogement = () => {
             <div className="ml-map-container" ref={mapContainerRef} key={`map-${mapExpanded}`}>
               <Map
                 position={getMapPosition()}
-                annonces={filteredAnnonces}
+                annonces={filteredAndSortedAnnonces}
                 onMarkerClick={handleMarkerClick}
                 zoom={13}
                 isModalOpen={!!selectedAnnonce}
@@ -305,7 +339,7 @@ const MonLogement = () => {
             </div>
 
             <div className="ml-stats">
-              <span>{filteredAnnonces.length} logements</span>
+              <span>{filteredAndSortedAnnonces.length} logements</span>
               <span>{getUniqueCities()} villes</span>
             </div>
           </Card>
@@ -386,6 +420,15 @@ const MonLogement = () => {
                     <div className="ml-detail-item">
                       <span className="ml-detail-label">⏱️ Transport</span>
                       <span className="ml-detail-value">{selectedAnnonce.time} min</span>
+                    </div>
+                  )}
+
+                  {(selectedAnnonce.created_at || selectedAnnonce.updated_at) && (
+                    <div className="ml-detail-item">
+                      <span className="ml-detail-label">📅 Date d'ajout</span>
+                      <span className="ml-detail-value">
+                        {new Date(selectedAnnonce.created_at || selectedAnnonce.updated_at).toLocaleDateString('fr-FR')}
+                      </span>
                     </div>
                   )}
                 </div>
