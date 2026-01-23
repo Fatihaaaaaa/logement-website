@@ -494,3 +494,24 @@
 .leaflet-pan-anim {
   animation: none !important;
 }
+
+/* Ajoutez à Map.css */
+.leaflet-map:has(+ .ml-modal-backdrop) {
+  pointer-events: none !important;
+}
+
+.leaflet-container:has(+ .ml-modal-backdrop) .leaflet-marker-icon {
+  pointer-events: none !important;
+}
+
+/* Désactiver toutes les transitions pendant l'ouverture du modal */
+.ml-modal-backdrop ~ .leaflet-container * {
+  transition: none !important;
+  animation: none !important;
+}
+
+/* Forcer la carte à garder sa position */
+.leaflet-map.position-locked {
+  transform: none !important;
+  transition: none !important;
+}
