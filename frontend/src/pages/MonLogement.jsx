@@ -29,7 +29,7 @@ const MonLogement = () => {
   const [annonces, setAnnonces] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
-  const [sortOrder, setSortOrder] = useState('newest'); // 'newest' ou 'oldest'
+  const [sortOrder, setSortOrder] = useState('newest');
 
   // Modal "Voir plus"
   const [selectedAnnonce, setSelectedAnnonce] = useState(null);
@@ -105,7 +105,7 @@ const MonLogement = () => {
     }
   };
 
-  // Fonction de tri - utilise useCallback pour stabiliser la référence
+  // Fonction de tri
   const sortAnnonces = useCallback((annonces) => {
     if (!annonces.length) return annonces;
     
@@ -114,14 +114,14 @@ const MonLogement = () => {
       const dateB = new Date(b.created_at || b.updated_at || '1970-01-01');
       
       if (sortOrder === 'newest') {
-        return dateB - dateA; // Plus récent d'abord
+        return dateB - dateA;
       } else {
-        return dateA - dateB; // Plus ancien d'abord
+        return dateA - dateB;
       }
     });
     
     return sorted;
-  }, [sortOrder]); // Dépend de sortOrder
+  }, [sortOrder]);
 
   // Utilisez useMemo pour optimiser le tri et le filtrage
   const filteredAndSortedAnnonces = useMemo(() => {
@@ -135,7 +135,7 @@ const MonLogement = () => {
     });
     
     return sortAnnonces(filtered);
-  }, [annonces, searchTerm, sortAnnonces]); // Ajout de sortAnnonces dans les dépendances
+  }, [annonces, searchTerm, sortAnnonces]);
 
   const getAnnonceImages = (annonce) => {
     if (!annonce) return [];
@@ -146,10 +146,6 @@ const MonLogement = () => {
   const getUniqueCities = () => {
     const cities = filteredAndSortedAnnonces.map((a) => a.ville).filter(Boolean);
     return new Set(cities).size;
-  };
-
-  const getMapPosition = () => {
-    return [48.814, 2.387];
   };
 
   const openAnnonce = (annonce, event) => {
@@ -328,9 +324,10 @@ const MonLogement = () => {
               </button>
             </div>
 
-            <div className="ml-map-container" ref={mapContainerRef} key={`map-${mapExpanded}`}>
+            <div className="ml-map-container" ref={mapContainerRef}>
               <Map
-                position={getMapPosition()}
+                key="main-map"
+                position={[48.814, 2.387]}
                 annonces={filteredAndSortedAnnonces}
                 onMarkerClick={handleMarkerClick}
                 zoom={13}

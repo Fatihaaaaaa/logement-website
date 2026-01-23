@@ -1085,3 +1085,55 @@
   padding-bottom: 1rem;
   margin-top: auto;
 }
+
+/* Styles pour le bouton de tri */
+.ml-sort-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: white;
+  border: 1px solid #e1e5e9;
+  border-radius: 8px;
+  color: #1a1a1a;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  height: 100%;
+  font-family: inherit;
+}
+
+.ml-sort-button:hover {
+  background: #f8f9fa;
+  border-color: #007bff;
+  color: #007bff;
+}
+
+.ml-sort-button:active {
+  transform: translateY(1px);
+}
+
+.ml-sort-button svg {
+  transition: transform 0.3s ease;
+}
+
+.ml-sort-button:hover svg {
+  transform: rotate(180deg);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .ml-search-container {
+    flex-direction: column;
+    height: auto;
+    gap: 0.75rem;
+  }
+  
+  .ml-sort-button,
+  .ml-filter-button {
+    width: 100%;
+    justify-content: center;
+  }
+}
