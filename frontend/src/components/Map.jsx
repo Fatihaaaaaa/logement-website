@@ -1,4 +1,4 @@
-// components/Map.jsx - Solution radicale
+// components/Map.jsx - Version finale sans variables inutilisées
 import "leaflet/dist/leaflet.css";
 import "leaflet.markercluster/dist/MarkerCluster.css";
 import "leaflet.markercluster/dist/MarkerCluster.Default.css";
@@ -21,19 +21,74 @@ L.Icon.Default.mergeOptions({
 });
 
 // Composant qui gère manuellement le clustering
-const ClusterLayer = ({ annonces = [], onMarkerClick }) => {
+const ClusterLayer = ({ annonces = [], onMarkerClick, isSmallMap = false, isModalOpen = false }) => {
   const map = useMap();
   const clusterGroupRef = useRef(null);
   const markersRef = useRef({});
-  const lastCenterRef = useRef(null);
-  const lastZoomRef = useRef(null);
+  const lastStableStateRef = useRef({ center: null, zoom: null });
 
   useEffect(() => {
     if (!map) return;
 
-    // Sauvegarder la position et le zoom actuels
-    lastCenterRef.current = map.getCenter();
-    lastZoomRef.current = map.getZoom();
+    // Sauvegarder l'état stable initial
+    if (!lastStableStateRef.current.center) {
+      lastStableStateRef.current = {
+        center: map.getCenter(),
+        zoom: map.getZoom()
+      };
+    }
+
+    // Si le modal est ouvert, on gèle complètement la carte
+    if (isModalOpen) {
+      // Sauvegarder l'état actuel AVANT de geler
+      const originalCenter = map.getCenter();
+      const originalZoom = map.getZoom();
+      lastStableStateRef.current = { center: originalCenter, zoom: originalZoom };
+      
+      // Geler temporairement sans supprimer les contrôles
+      map.dragging.disable();
+      map.scrollWheelZoom.disable();
+      map.doubleClickZoom.disable();
+      map.boxZoom.disable();
+      map.keyboard.disable();
+      map.tap?.disable();
+      
+      // Empêcher tout redimensionnement
+      const originalInvalidateSize = map.invalidateSize;
+      map.invalidateSize = function(options = {}) {
+        // Ne pas recalculer la taille quand le modal est ouvert
+        if (isModalOpen) {
+          // Garder la position stable
+          if (lastStableStateRef.current.center && lastStableStateRef.current.zoom) {
+            this.setView(lastStableStateRef.current.center, lastStableStateRef.current.zoom, {
+              animate: false,
+              duration: 0
+            });
+          }
+          return this;
+        }
+        return originalInvalidateSize.call(this, options);
+      };
+      
+      // Restaurer à la fermeture du modal
+      return () => {
+        // Restaurer la fonction invalidateSize
+        map.invalidateSize = originalInvalidateSize;
+        
+        // RESTAURER LES INTERACTIONS (mais garder les contrôles)
+        map.dragging.enable();
+        map.scrollWheelZoom.enable();
+        map.doubleClickZoom.enable();
+        map.boxZoom.enable();
+        map.keyboard.enable();
+        map.tap?.enable();
+        
+        // Forcer un redimensionnement propre
+        setTimeout(() => {
+          map.invalidateSize({ pan: false });
+        }, 50);
+      };
+    }
 
     // Nettoyer l'ancien cluster
     if (clusterGroupRef.current) {
@@ -45,7 +100,7 @@ const ClusterLayer = ({ annonces = [], onMarkerClick }) => {
       maxClusterRadius: 60,
       spiderfyOnMaxZoom: true,
       showCoverageOnHover: false,
-      zoomToBoundsOnClick: false, // IMPORTANT: Désactivé pour tous
+      zoomToBoundsOnClick: false,
       disableClusteringAtZoom: 17,
       
       iconCreateFunction: function (cluster) {
@@ -92,66 +147,6 @@ const ClusterLayer = ({ annonces = [], onMarkerClick }) => {
       return 'text-very-small';
     };
 
-    // Créer un gestionnaire de popup personnalisé
-    const createPopup = (annonce) => {
-      const popupContent = `
-        <div class="popup-content">
-          <h3 class="popup-title">${annonce.titre || 'Annonce'}</h3>
-          
-          <div class="popup-price-section">
-            <span class="popup-price">${annonce.prix || 'N/A'}€</span>
-            <span class="price-badge ${getColorByPrice(annonce.prix)}">
-              ${annonce.prix ? getPriceCategory(annonce.prix) : 'Prix'}
-            </span>
-          </div>
-          
-          <div class="popup-info">
-            <span class="popup-icon">📍</span>
-            <span>${annonce.ville || ''}${annonce.adresse ? `, ${annonce.adresse.split(',')[0]}` : ''}</span>
-          </div>
-          
-          <div class="popup-info">
-            <span class="popup-icon">🏠</span>
-            <span>${annonce.surface || '?'}m² • ${annonce.pieces || '?'} pièce(s)</span>
-          </div>
-          
-          ${annonce.time ? `
-            <div class="popup-info">
-              <span class="popup-icon">⏱️</span>
-              <span>${annonce.time} min de transport</span>
-            </div>
-          ` : ''}
-          
-          ${annonce.adverse ? `
-            <div class="popup-info">
-              <span class="popup-icon">⭐</span>
-              <span>${annonce.adverse}/5</span>
-            </div>
-          ` : ''}
-          
-          ${annonce.url_source ? `
-            <div class="popup-actions">
-              <a href="${annonce.url_source}" target="_blank" class="popup-link">
-                👁️ Voir l'annonce complète
-              </a>
-            </div>
-          ` : ''}
-        </div>
-      `;
-
-      return L.popup({
-        maxWidth: 350,
-        minWidth: 300,
-        className: 'custom-popup',
-        autoClose: false,
-        closeOnClick: false,
-        closeButton: true,
-        autoPan: false,
-        autoPanPadding: [0, 0],
-        keepInView: false
-      }).setContent(popupContent);
-    };
-
     // Ajouter chaque marqueur au cluster
     formattedAnnonces.forEach(annonce => {
       const lat = parseFloat(annonce.latitude);
@@ -180,49 +175,32 @@ const ClusterLayer = ({ annonces = [], onMarkerClick }) => {
         riseOnHover: false
       });
 
-      // Créer et attacher la popup
-      const popup = createPopup(annonce);
-      marker.bindPopup(popup);
-
       // Stocker le marqueur
       markersRef.current[annonce.id] = marker;
 
-      // Gérer le clic SUR le marqueur
+      // Gérer le clic SUR le marqueur - SIMPLIFIÉ
       marker.on('click', function(e) {
-        // 1. Sauvegarder la position actuelle AVANT toute action
-        const currentCenter = map.getCenter();
-        const currentZoom = map.getZoom();
-        
-        // 2. Arrêter tous les événements
+        // Empêcher TOUT comportement par défaut
         L.DomEvent.stop(e);
         L.DomEvent.stopPropagation(e);
         
-        // 3. Fermer toutes les autres popups
-        markerCluster.eachLayer(function(otherLayer) {
-          if (otherLayer instanceof L.Marker && otherLayer !== marker && otherLayer.isPopupOpen()) {
-            otherLayer.closePopup();
-          }
-        });
+        // Sauvegarder la position actuelle
+        const currentCenter = map.getCenter();
+        const currentZoom = map.getZoom();
+        lastStableStateRef.current = { center: currentCenter, zoom: currentZoom };
         
-        // 4. Ouvrir la popup
-        this.openPopup();
-        
-        // 5. IMMÉDIATEMENT restaurer la position si elle a changé
-        setTimeout(() => {
-          const newCenter = map.getCenter();
-          const newZoom = map.getZoom();
-          
-          if (currentCenter.toString() !== newCenter.toString() || currentZoom !== newZoom) {
-            map.setView(currentCenter, currentZoom, {
-              animate: false
-            });
-          }
-        }, 10);
-        
-        // 6. Appeler le callback
+        // Appeler le callback qui ouvre le modal
         if (onMarkerClick) {
           onMarkerClick(annonce);
         }
+        
+        // Immédiatement restaurer la position (au cas où)
+        setTimeout(() => {
+          map.setView(currentCenter, currentZoom, {
+            animate: false,
+            duration: 0
+          });
+        }, 10);
         
         return false;
       });
@@ -236,28 +214,28 @@ const ClusterLayer = ({ annonces = [], onMarkerClick }) => {
       const cluster = a.layer;
       const markerCount = cluster.getChildCount();
       
-      // Sauvegarder la position AVANT
-      const beforeCenter = map.getCenter();
-      const beforeZoom = map.getZoom();
-      
       if (markerCount > 1) {
         // Pour les clusters: zoomer
         cluster.zoomToBounds({
           padding: [50, 50],
           maxZoom: 16
         });
-        
-        // Restaurer immédiatement si c'était un marqueur unique
-        setTimeout(() => {
-          const afterCenter = map.getCenter();
-          const afterZoom = map.getZoom();
+      } else if (markerCount === 1) {
+        // Si c'est un cluster avec un seul marqueur
+        const marker = cluster.getAllChildMarkers()[0];
+        if (marker && onMarkerClick && marker.options.originalAnnonce) {
+          // Sauvegarder la position avant
+          const currentCenter = map.getCenter();
+          const currentZoom = map.getZoom();
           
-          // Vérifier si le zoom a vraiment changé (sinon c'était un marqueur unique)
-          if (beforeZoom === afterZoom && beforeCenter.toString() === afterCenter.toString()) {
-            // C'était probablement un marqueur unique dans un cluster
-            // On ne fait rien, le gestionnaire de marqueur s'en occupe
-          }
-        }, 50);
+          // Ouvrir le modal
+          onMarkerClick(marker.options.originalAnnonce);
+          
+          // Restaurer la position
+          setTimeout(() => {
+            map.setView(currentCenter, currentZoom, { animate: false });
+          }, 10);
+        }
       }
     });
 
@@ -267,36 +245,19 @@ const ClusterLayer = ({ annonces = [], onMarkerClick }) => {
         marker.off('click');
         
         marker.on('click', function(e) {
-          const currentCenter = map.getCenter();
-          const currentZoom = map.getZoom();
-          
           L.DomEvent.stop(e);
           L.DomEvent.stopPropagation(e);
           
-          // Fermer toutes les autres popups
-          markerCluster.eachLayer(function(otherLayer) {
-            if (otherLayer instanceof L.Marker && otherLayer !== marker && otherLayer.isPopupOpen()) {
-              otherLayer.closePopup();
-            }
-          });
-          
-          this.openPopup();
-          
-          // Restaurer la position si nécessaire
-          setTimeout(() => {
-            const newCenter = map.getCenter();
-            const newZoom = map.getZoom();
-            
-            if (currentCenter.toString() !== newCenter.toString() || currentZoom !== newZoom) {
-              map.setView(currentCenter, currentZoom, {
-                animate: false
-              });
-            }
-          }, 10);
+          const currentCenter = map.getCenter();
+          const currentZoom = map.getZoom();
           
           if (onMarkerClick && marker.options.originalAnnonce) {
             onMarkerClick(marker.options.originalAnnonce);
           }
+          
+          setTimeout(() => {
+            map.setView(currentCenter, currentZoom, { animate: false });
+          }, 10);
           
           return false;
         });
@@ -307,28 +268,38 @@ const ClusterLayer = ({ annonces = [], onMarkerClick }) => {
     map.addLayer(markerCluster);
     clusterGroupRef.current = markerCluster;
 
-    // Ajuster la vue initiale
-    if (formattedAnnonces.length > 0) {
+    // Ajuster la vue initiale UNIQUEMENT au premier chargement et si pas de modal
+    if (formattedAnnonces.length > 0 && !isModalOpen && !lastStableStateRef.current.center) {
       try {
         const bounds = markerCluster.getBounds();
         if (bounds && bounds.isValid()) {
-          map.fitBounds(bounds, { 
-            padding: [50, 50], 
-            maxZoom: 14
-          });
+          if (isSmallMap) {
+            map.fitBounds(bounds, { 
+              padding: [20, 20], 
+              maxZoom: 14
+            });
+          } else {
+            map.fitBounds(bounds, { 
+              padding: [50, 50], 
+              maxZoom: 14
+            });
+          }
+          // Sauvegarder cet état comme stable
+          lastStableStateRef.current = {
+            center: map.getCenter(),
+            zoom: map.getZoom()
+          };
         }
       } catch (error) {
         console.log("Erreur fitBounds:", error);
       }
+    } else if (lastStableStateRef.current.center && lastStableStateRef.current.zoom) {
+      // Toujours restaurer l'état stable
+      map.setView(lastStableStateRef.current.center, lastStableStateRef.current.zoom, {
+        animate: false,
+        duration: 0
+      });
     }
-
-    // Surveiller les changements de vue pour détecter les recentrages non désirés
-    const onMoveEnd = () => {
-      lastCenterRef.current = map.getCenter();
-      lastZoomRef.current = map.getZoom();
-    };
-
-    map.on('moveend', onMoveEnd);
 
     // Nettoyage
     return () => {
@@ -336,20 +307,10 @@ const ClusterLayer = ({ annonces = [], onMarkerClick }) => {
         map.removeLayer(clusterGroupRef.current);
       }
       markersRef.current = {};
-      map.off('moveend', onMoveEnd);
     };
-  }, [map, annonces, onMarkerClick]);
+  }, [map, annonces, onMarkerClick, isSmallMap, isModalOpen]);
 
   return null;
-};
-
-// Helper function pour catégoriser les prix
-const getPriceCategory = (prix) => {
-  if (!prix) return 'Non spécifié';
-  if (prix < 800) return 'Économique';
-  if (prix < 1200) return 'Standard';
-  if (prix < 1600) return 'Confort';
-  return 'Premium';
 };
 
 // Composant principal
@@ -357,13 +318,17 @@ const Map = ({
   annonces = [], 
   onMarkerClick, 
   className = "",
-  style = {}
+  style = {},
+  position = [48.814, 2.387],
+  zoom = 13,
+  isSmallMap = false,
+  isModalOpen = false
 }) => {
   return (
     <div className={`map-container ${className}`} style={style}>
       <MapContainer
-        center={[48.8566, 2.3522]}
-        zoom={12}
+        center={position}
+        zoom={zoom}
         className="leaflet-map"
         scrollWheelZoom={true}
         zoomControl={true}
@@ -375,7 +340,12 @@ const Map = ({
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
-        <ClusterLayer annonces={annonces} onMarkerClick={onMarkerClick} />
+        <ClusterLayer 
+          annonces={annonces} 
+          onMarkerClick={onMarkerClick} 
+          isSmallMap={isSmallMap}
+          isModalOpen={isModalOpen}
+        />
       </MapContainer>
     </div>
   );

@@ -125,13 +125,7 @@ const MonLogement = () => {
   };
 
   const getMapPosition = () => {
-    if (filteredAnnonces.length === 0) return [48.8566, 2.3522];
-    const annoncesWithCoords = filteredAnnonces.filter((a) => a.latitude && a.longitude);
-    if (annoncesWithCoords.length === 0) return [48.8566, 2.3522];
-    if (annoncesWithCoords.length === 1) {
-      return [annoncesWithCoords[0].latitude, annoncesWithCoords[0].longitude];
-    }
-    return [48.8566, 2.3522];
+    return [48.814, 2.387];
   };
 
   const openAnnonce = (annonce, event) => {
@@ -305,6 +299,8 @@ const MonLogement = () => {
                 position={getMapPosition()}
                 annonces={filteredAnnonces}
                 onMarkerClick={handleMarkerClick}
+                zoom={13}
+                isModalOpen={!!selectedAnnonce}
               />
             </div>
 

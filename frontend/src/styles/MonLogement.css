@@ -982,7 +982,65 @@
     width: 100%;
   }
 }
+/* Styles pour le bouton de tri */
+.ml-search-container {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  align-items: stretch;
+  height: 48px;
+}
 
+.ml-sort-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: white;
+  border: 1px solid #e1e5e9;
+  border-radius: 8px;
+  color: #1a1a1a;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  height: 100%;
+  font-family: inherit;
+}
+
+.ml-sort-button:hover {
+  background: #f8f9fa;
+  border-color: #007bff;
+  color: #007bff;
+}
+
+.ml-sort-button:active {
+  transform: translateY(1px);
+}
+
+.ml-sort-button svg {
+  transition: transform 0.3s ease;
+}
+
+.ml-sort-button:hover svg {
+  transform: rotate(180deg);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .ml-search-container {
+    flex-direction: column;
+    height: auto;
+    gap: 0.75rem;
+  }
+  
+  .ml-sort-button,
+  .ml-filter-button {
+    width: 100%;
+    justify-content: center;
+  }
+}
 /* ===== UTILITAIRES ===== */
 
 /* Empêcher les conflits de clics */
@@ -1008,4 +1066,22 @@
 .search-bar,
 [class*="search"]:not(.ml-search-container):not(.ml-search-bar):not(.ml-search-input):not(.ml-search-icon) {
   display: none !important;
+}
+
+/* Ajoutez à MonLogement.css */
+.ml-modal-with-map {
+  max-height: 90vh !important; /* Réduit la hauteur pour éviter le scroll */
+  margin-top: 40px; /* Laisse de la place pour les boutons */
+}
+
+.ml-modal-right {
+  overflow-y: visible !important; /* Permet de voir tous les boutons */
+}
+
+.ml-modal-actions {
+  position: sticky;
+  bottom: 0;
+  background: white;
+  padding-bottom: 1rem;
+  margin-top: auto;
 }
