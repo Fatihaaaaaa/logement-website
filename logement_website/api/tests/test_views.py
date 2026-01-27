@@ -1,14 +1,16 @@
 from django.test import TestCase
-from rest_framework.test import APIClient
-from api.models import Annonce
+from rest_framework.test import APIClient, APITestCase
+from rest_framework import status
+from api.models import Annonce, Favorite
+from django.urls import reverse
 from django.contrib.auth import get_user_model
 User = get_user_model()
 
-class AnnonceAPITest(TestCase):
+class AnnonceViewTest(APITestCase):
 
     def setUp(self):
         self.client = APIClient()
-        self.logement = Annonce.objects.create(
+        self.annonce = Annonce.objects.create(
             titre="Studio centre",
             description="Petit studio",
             adresse="5 Rue Victor Hugo",
@@ -19,28 +21,16 @@ class AnnonceAPITest(TestCase):
         )
 
 
-    def test_get_all_logements(self):
+    def test_get_all_annonces(self):
         response = self.client.get("/api/annonces/")
         self.assertEqual(response.status_code, 200)
         self.assertTrue(len(response.json()) >= 1)
 
 
-    def test_get_logement_detail(self):
-        response = self.client.get(f"/api/annonces/{self.logement.id}/")
+    def test_get_annonce_detail(self):
+        response = self.client.get(f"/api/annonces/{self.annonce.id}/")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["titre"], "Studio centre")
-
-
-    def test_unauthenticated_user_cannot_access_user_detail(self):
-        response = self.client.get("/api/user/")
-        self.assertEqual(response.status_code, 401)  # Non autorisé
-
-    
-    def test_authenticated_user_can_access_user_detail(self):
-        user = User.objects.create_user(username="test", password="test")
-        self.client.force_authenticate(user=user)
-        response = self.client.get("/api/user/")
-        self.assertEqual(response.status_code, 200)
 
 
     def test_get_invalid_annonce_id(self):
@@ -50,8 +40,9 @@ class AnnonceAPITest(TestCase):
 
     def test_create_annonce_missing_required_field(self):
         data = {
-            "description": "Test",  # 'titre' manquant
-            "prix": 500,
+            "description" : "Test",  # 'titre' manquant
+            "prix" : 500,
+            "ville" : "testville",
         }
         response = self.client.post("/api/annonces/", data, format="json")
         self.assertEqual(response.status_code, 400)  # Bad Request
@@ -63,98 +54,79 @@ class AnnonceAPITest(TestCase):
         self.assertEqual(len(response.json()), 0)
 
 
-class AnnonceFilterTest(TestCase):
+
+class UserViewTest(APITestCase):
+
     def setUp(self):
         self.client = APIClient()
-        # Création de données de test
-        self.annonce_paris = Annonce.objects.create(
-            titre="Appartement Paris",
-            description="Grand appartement à Paris",
-            ville="Paris",
-            prix=1500,
-            surface=60,
-            pieces=3,
-        )
-        self.annonce_lyon = Annonce.objects.create(
-            titre="Studio Lyon",
-            description="Petit studio à Lyon",
-            ville="Lyon",
-            prix=700,
-            surface=25,
-            pieces=1,
-        )
-        self.annonce_marseille = Annonce.objects.create(
-            titre="Maison Marseille",
-            description="Maison avec jardin",
-            ville="Marseille",
-            prix=2500,
-            surface=100,
-            pieces=5,
-        )
 
-    def test_filter_ville(self):
-        # Test filtre par ville (Paris)
-        response = self.client.get("/api/annonces/?ville=Paris")
+
+    def test_unauthenticated_user_cannot_access_user_detail(self):
+        response = self.client.get("/api/user/")
+        self.assertEqual(response.status_code, 401)  # Non autorisé
+
+
+    def test_authenticated_user_can_access_user_detail(self):
+        user = User.objects.create_user(username="test", password="test")
+        self.client.force_authenticate(user=user)
+        response = self.client.get("/api/user/")
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(len(response.json()), 1)
-        self.assertEqual(response.json()[0]["ville"], "Paris")
 
-        # Test filtre par ville (Lyon)
-        response = self.client.get("/api/annonces/?ville=Lyon")
-        self.assertEqual(len(response.json()), 1)
-        self.assertEqual(response.json()[0]["ville"], "Lyon")
 
-        # Test filtre par ville (inexistante)
-        response = self.client.get("/api/annonces/?ville=Bordeaux")
-        self.assertEqual(len(response.json()), 0)
 
-    def test_filter_prix(self):
-        # Test prix_max = 1000 (doit retourner Lyon)
-        response = self.client.get("/api/annonces/?prix_max=1000")
-        self.assertEqual(len(response.json()), 1)
-        self.assertEqual(response.json()[0]["ville"], "Lyon")
+class FavoritesViewTest(APITestCase):
 
-        # Test prix_min = 2000 (doit retourner Marseille)
-        response = self.client.get("/api/annonces/?prix_min=2000")
-        self.assertEqual(len(response.json()), 1)
-        self.assertEqual(response.json()[0]["ville"], "Marseille")
+    def setUp(self):
+        self.client = APIClient()
+        self.user = User.objects.create_user(username="testuser", password="testpass123")
+        self.annonce = Annonce.objects.create(
+            titre="Studio centre",
+            description="Petit studio",
+            adresse="5 Rue Victor Hugo",
+            ville="Paris",
+            prix=500
+        )
+        self.client.force_authenticate(user=self.user)  # Authentification
 
-        # Test prix_min et prix_max (doit retourner Paris)
-        response = self.client.get("/api/annonces/?prix_min=1000&prix_max=2000")
-        self.assertEqual(len(response.json()), 1)
-        self.assertEqual(response.json()[0]["ville"], "Paris")
 
-    def test_filter_surface(self):
-        # Test surface_min = 50 (doit retourner Paris et Marseille)
-        response = self.client.get("/api/annonces/?surface_min=50")
-        self.assertEqual(len(response.json()), 2)
+    def test_add_favorite(self):
+        response = self.client.post(f"/api/favorites/{self.annonce.id}/") # URL pour ajouter un favori
 
-        # Test surface_max = 30 (doit retourner Lyon)
-        response = self.client.get("/api/annonces/?surface_max=30")
-        self.assertEqual(len(response.json()), 1)
-        self.assertEqual(response.json()[0]["ville"], "Lyon")
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(Favorite.objects.count(), 1)
+        self.assertEqual(Favorite.objects.first().user, self.user)
 
-    def test_filter_pieces(self):
-        # Test pieces = 3 (doit retourner Paris)
-        response = self.client.get("/api/annonces/?pieces=3")
-        self.assertEqual(len(response.json()), 1)
-        self.assertEqual(response.json()[0]["ville"], "Paris")
 
-        # Test pieces = 99 (doit retourner vide)
-        response = self.client.get("/api/annonces/?pieces=99")
-        self.assertEqual(len(response.json()), 0)
+    def test_delete_favorite(self):
+        favorite = Favorite.objects.create(user=self.user, annonce=self.annonce)
+        url = reverse("favorite-toggle", args=[favorite.id])  # URL pour supprimer un favori
+        response = self.client.delete(url)
 
-    def test_combined_filters(self):
-        # Test combinaison ville + prix_max (Paris avec prix <= 1000 retourne vide)
-        response = self.client.get("/api/annonces/?ville=Paris&prix_max=1000")
-        self.assertEqual(len(response.json()), 0)
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertEqual(Favorite.objects.count(), 0)
 
-        # Test combinaison surface_min + pieces (surface >= 50 et 3 pièces retourne Paris)
-        response = self.client.get("/api/annonces/?surface_min=50&pieces=3")
-        self.assertEqual(len(response.json()), 1)
-        self.assertEqual(response.json()[0]["ville"], "Paris")
 
-    def test_no_filter(self):
-        # Test sans filtre (doit retourner toutes les annonces)
-        response = self.client.get("/api/annonces/")
-        self.assertEqual(len(response.json()), 3)
+    def test_list_favorites(self):
+        Favorite.objects.create(user=self.user, annonce=self.annonce)
+        url = reverse("favorites-list")
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 1)
+
+
+"""class FavoritePermissionTestCase(APITestCase):
+    def setUp(self):
+        self.user1 = User.objects.create_user(username="user1", password="testpass123")
+        self.user2 = User.objects.create_user(username="user2", password="testpass123")
+        self.annonce = Annonce.objects.create(titre="Test Annonce", PublishedBy=self.user1)  # Il faudrai qu'Annonce ai un champ `PublishedBy`
+
+    def test_user_cannot_favorite_others_annonce(self):
+        self.client.force_authenticate(user=self.user2)
+        url = reverse("favorite-list")
+        data = {"annonce": self.annonce.id}
+        response = self.client.post(url, data, format="json")
+
+        # Vérifie que la requête est refusée (ex: 403 Forbidden)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+"""

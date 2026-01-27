@@ -118,7 +118,7 @@ class FavoriteToggleView(APIView):
         if not fav:
             return Response({"detail": "not_found"}, status=status.HTTP_404_NOT_FOUND)
         fav.delete()
-        return Response({"detail": "removed"}, status=status.HTTP_200_OK)
+        return Response({"detail": "removed"}, status=status.HTTP_204_NO_CONTENT)
 
 
 @login_required
