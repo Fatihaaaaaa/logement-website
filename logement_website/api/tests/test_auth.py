@@ -1,5 +1,5 @@
 from django.test import TestCase, override_settings
-from rest_framework.test import APIClient
+from rest_framework.test import APIClient, APITestCase
 from django.contrib.auth import get_user_model
 from rest_framework_simplejwt.tokens import RefreshToken
 from allauth.socialaccount.models import SocialAccount, SocialToken
@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 User = get_user_model()
 
-class AuthTest(TestCase):
+class AuthTest(APITestCase):
     def setUp(self):
         self.client = APIClient()
         self.user = User.objects.create_user(
