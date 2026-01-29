@@ -114,19 +114,3 @@ class FavoritesViewTest(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(len(response.data), 1)
 
-
-"""class FavoritePermissionTestCase(APITestCase):
-    def setUp(self):
-        self.user1 = User.objects.create_user(username="user1", password="testpass123")
-        self.user2 = User.objects.create_user(username="user2", password="testpass123")
-        self.annonce = Annonce.objects.create(titre="Test Annonce", PublishedBy=self.user1)  # Il faudrai qu'Annonce ai un champ `PublishedBy`
-
-    def test_user_cannot_favorite_others_annonce(self):
-        self.client.force_authenticate(user=self.user2)
-        url = reverse("favorite-list")
-        data = {"annonce": self.annonce.id}
-        response = self.client.post(url, data, format="json")
-
-        # Vérifie que la requête est refusée (ex: 403 Forbidden)
-        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
-"""
