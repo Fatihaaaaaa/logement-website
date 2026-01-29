@@ -17,7 +17,7 @@ variables:
 before_script:
   - python --version
   - pip install --upgrade pip
-  - pip install -r logement_website/requirements.txt
+  - pip install -r requirements.txt
 
 test:
   stage: test

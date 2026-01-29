@@ -28,6 +28,7 @@ const MonLogement = () => {
 
   const [annonces, setAnnonces] = useState([]);
   const [loading, setLoading] = useState(true);
+
   const [searchTerm, setSearchTerm] = useState("");
   const [sortOrder, setSortOrder] = useState('newest');
 
@@ -146,6 +147,16 @@ const MonLogement = () => {
   const getUniqueCities = () => {
     const cities = filteredAndSortedAnnonces.map((a) => a.ville).filter(Boolean);
     return new Set(cities).size;
+  };
+
+  const getMapPosition = () => {
+    if (filteredAnnonces.length === 0) return [48.8566, 2.3522];
+    const annoncesWithCoords = filteredAnnonces.filter((a) => a.latitude && a.longitude);
+    if (annoncesWithCoords.length === 0) return [48.8566, 2.3522];
+    if (annoncesWithCoords.length === 1) {
+      return [annoncesWithCoords[0].latitude, annoncesWithCoords[0].longitude];
+    }
+    return [48.8566, 2.3522];
   };
 
   const openAnnonce = (annonce, event) => {

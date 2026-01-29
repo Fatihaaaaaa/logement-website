@@ -1,5 +1,7 @@
 from django.db import models
 from django.contrib.auth import get_user_model
+from django.core.validators import MinValueValidator
+from django.core.exceptions import ValidationError
 
 User = get_user_model()
 
@@ -7,7 +9,7 @@ User = get_user_model()
 class Annonce(models.Model):
     titre = models.CharField(max_length=255)
     description = models.TextField()
-    prix = models.IntegerField()
+    prix = models.IntegerField(validators=[MinValueValidator(0)])
     surface = models.IntegerField(default=30)
     pieces = models.IntegerField(default=1)
     ville = models.CharField(max_length=255)
@@ -25,6 +27,15 @@ class Annonce(models.Model):
 
     class Meta:
         ordering = ['-created_at']
+
+    def clean(self):
+        if self.prix < 0:
+            raise ValidationError({"prix": "Le prix ne peut pas être négatif."})
+
+    def save(self, *args, **kwargs):
+        self.full_clean()  # Appelle clean() avant de sauvegarder
+        super().save(*args, **kwargs)
+
 
 
 class Favorite(models.Model):

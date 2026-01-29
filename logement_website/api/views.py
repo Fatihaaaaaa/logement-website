@@ -1,20 +1,26 @@
+from .models import Annonce, Favorite
+from .serializers import UserSerializer, AnnonceSerializer, FavoriteSerializer
+
 from django.shortcuts import redirect, get_object_or_404
+from django.contrib.auth.models import User
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth import get_user_model
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import get_user_model
 
 from rest_framework import generics, viewsets, permissions, status
-from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework.permissions import IsAuthenticated, AllowAny, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.views import APIView
-
-from allauth.socialaccount.models import SocialToken, SocialAccount
 from rest_framework_simplejwt.tokens import RefreshToken
 
 import json
-from .models import Annonce, Favorite
-from .serializers import UserSerializer, AnnonceSerializer, FavoriteSerializer
+
+from allauth.socialaccount.models import SocialToken, SocialAccount
+
+
 
 User = get_user_model()
 
@@ -65,7 +71,29 @@ class UserDetailView(generics.RetrieveUpdateAPIView):
     permission_classes = [IsAuthenticated]
 
     def get_object(self):
-        return self.request.user
+        user = self.request.user
+        print(f"[DEBUG] UserDetailView - User connecté: {user.username} (ID: {user.id})")
+        print(f"[DEBUG] Headers Auth: {self.request.headers.get('Authorization')}")
+        print(f"[DEBUG] Session: {self.request.session}")
+        return user
+
+    def retrieve(self, request, *args, **kwargs):
+        instance = self.get_object()
+        print(f"[DEBUG] Retrieving user: {instance.username} (ID: {instance.id})")
+        serializer = self.get_serializer(instance)
+        return Response(serializer.data)
+
+    def update(self, request, *args, **kwargs):
+        instance = self.get_object()
+        print(f"[DEBUG] Updating user: {instance.username} (ID: {instance.id})")
+        print(f"[DEBUG] Data received: {request.data}")
+        
+        serializer = self.get_serializer(instance, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        self.perform_update(serializer)
+        
+        print(f"[DEBUG] User after update: {instance.username} (ID: {instance.id})")
+        return Response(serializer.data)
 
 
 class FavoritesListView(APIView):
@@ -92,7 +120,7 @@ class FavoriteToggleView(APIView):
         if not fav:
             return Response({"detail": "not_found"}, status=status.HTTP_404_NOT_FOUND)
         fav.delete()
-        return Response({"detail": "removed"}, status=status.HTTP_200_OK)
+        return Response({"detail": "removed"}, status=status.HTTP_204_NO_CONTENT)
 
 
 @login_required
