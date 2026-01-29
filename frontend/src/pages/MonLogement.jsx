@@ -1,5 +1,5 @@
-import { Filter, MapPin, Search, Maximize2, Minimize2 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Filter, MapPin, Search, Maximize2, Minimize2, ArrowUpDown } from "lucide-react";
+import { useEffect, useRef, useState, useMemo, useCallback } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
 import api from "../api";
@@ -19,7 +19,7 @@ function Button({ children, variant = "primary", className = "", ...props }) {
   );
 }
 
-const FAVORITES_KEY = "favoriteAnnonces"; // IMPORTANT: même clé que Profile.jsx
+const FAVORITES_KEY = "favoriteAnnonces";
 
 const MonLogement = () => {
   const location = useLocation();
@@ -30,6 +30,7 @@ const MonLogement = () => {
   const [loading, setLoading] = useState(true);
 
   const [searchTerm, setSearchTerm] = useState("");
+  const [sortOrder, setSortOrder] = useState('newest');
 
   // Modal "Voir plus"
   const [selectedAnnonce, setSelectedAnnonce] = useState(null);
@@ -42,7 +43,7 @@ const MonLogement = () => {
   // Filters popup
   const [showFilters, setShowFilters] = useState(false);
 
-  // ✅ Favorites localStorage (array d'objets annonce)
+  // Favorites localStorage
   const [favorites, setFavorites] = useState([]);
 
   // Toast
@@ -63,7 +64,7 @@ const MonLogement = () => {
     };
   }, []);
 
-  // ✅ Charger favoris au démarrage
+  // Charger favoris au démarrage
   useEffect(() => {
     try {
       const raw = localStorage.getItem(FAVORITES_KEY);
@@ -78,13 +79,10 @@ const MonLogement = () => {
   const isFavorite = (annonceId) => favoriteIds.has(annonceId);
 
   const persistFavorites = (next) => {
-  setFavorites(next);
-  localStorage.setItem(FAVORITES_KEY, JSON.stringify(next));
-
-  // notifie les autres composants (ex: Profil)
-  window.dispatchEvent(new Event("favoritesUpdated"));
-};
-
+    setFavorites(next);
+    localStorage.setItem(FAVORITES_KEY, JSON.stringify(next));
+    window.dispatchEvent(new Event("favoritesUpdated"));
+  };
 
   const toggleFavorite = (annonce) => {
     if (!annonce?.id) return;
@@ -108,14 +106,37 @@ const MonLogement = () => {
     }
   };
 
-  const filteredAnnonces = annonces.filter((annonce) => {
-    const s = searchTerm.toLowerCase();
-    return (
-      annonce.titre?.toLowerCase().includes(s) ||
-      annonce.ville?.toLowerCase().includes(s) ||
-      annonce.description?.toLowerCase().includes(s)
-    );
-  });
+  // Fonction de tri
+  const sortAnnonces = useCallback((annonces) => {
+    if (!annonces.length) return annonces;
+    
+    const sorted = [...annonces].sort((a, b) => {
+      const dateA = new Date(a.created_at || a.updated_at || '1970-01-01');
+      const dateB = new Date(b.created_at || b.updated_at || '1970-01-01');
+      
+      if (sortOrder === 'newest') {
+        return dateB - dateA;
+      } else {
+        return dateA - dateB;
+      }
+    });
+    
+    return sorted;
+  }, [sortOrder]);
+
+  // Utilisez useMemo pour optimiser le tri et le filtrage
+  const filteredAndSortedAnnonces = useMemo(() => {
+    const filtered = annonces.filter((annonce) => {
+      const s = searchTerm.toLowerCase();
+      return (
+        annonce.titre?.toLowerCase().includes(s) ||
+        annonce.ville?.toLowerCase().includes(s) ||
+        annonce.description?.toLowerCase().includes(s)
+      );
+    });
+    
+    return sortAnnonces(filtered);
+  }, [annonces, searchTerm, sortAnnonces]);
 
   const getAnnonceImages = (annonce) => {
     if (!annonce) return [];
@@ -124,7 +145,7 @@ const MonLogement = () => {
   };
 
   const getUniqueCities = () => {
-    const cities = filteredAnnonces.map((a) => a.ville).filter(Boolean);
+    const cities = filteredAndSortedAnnonces.map((a) => a.ville).filter(Boolean);
     return new Set(cities).size;
   };
 
@@ -175,7 +196,7 @@ const MonLogement = () => {
     }
   }, [mapExpanded]);
 
-  // ✅ Load annonces (filtres backend via query params)
+  // Load annonces (filtres backend via query params)
   useEffect(() => {
     const query = location.state?.filtersQuery || "";
     setLoading(true);
@@ -206,7 +227,7 @@ const MonLogement = () => {
         <div className={`ml-list-panel ${mapExpanded ? "ml-list-minimized" : ""}`}>
           <div className="ml-header">
             <h2 className="ml-title">Liste des logements</h2>
-            <div className="ml-counter">{filteredAnnonces.length} logements disponibles</div>
+            <div className="ml-counter">{filteredAndSortedAnnonces.length} logements disponibles</div>
           </div>
 
           <div className="ml-search-container">
@@ -221,6 +242,16 @@ const MonLogement = () => {
               />
             </div>
 
+            {/* Bouton de tri */}
+            <button 
+              className="ml-sort-button"
+              onClick={() => setSortOrder(sortOrder === 'newest' ? 'oldest' : 'newest')}
+              title={sortOrder === 'newest' ? "Trier du plus ancien au plus récent" : "Trier du plus récent au plus ancien"}
+            >
+              <ArrowUpDown size={18} />
+              <span>{sortOrder === 'newest' ? "Plus récent" : "Plus ancien"}</span>
+            </button>
+
             <button className="ml-filter-button" onClick={handleFilters}>
               <Filter size={18} />
               <span>Filtres</span>
@@ -232,8 +263,8 @@ const MonLogement = () => {
               <div className="ml-loading">
                 <div className="ml-spinner"></div> Chargement...
               </div>
-            ) : filteredAnnonces.length > 0 ? (
-              filteredAnnonces.map((annonce) => {
+            ) : filteredAndSortedAnnonces.length > 0 ? (
+              filteredAndSortedAnnonces.map((annonce) => {
                 const images = getAnnonceImages(annonce);
                 return (
                   <Card
@@ -241,7 +272,14 @@ const MonLogement = () => {
                     className={`ml-annonce-card ${mapExpanded ? "ml-annonce-minimized" : ""}`}
                   >
                     <div className="ml-annonce-img-container">
-                      <img src={images[0]} alt={annonce.titre} className="ml-annonce-img" />
+                      <img
+                        src={images[0]}
+                        alt={annonce.titre}
+                        className="ml-annonce-img"
+                        onError={(e) => {
+                          e.target.src = "https://picsum.photos/400/300?random=default";
+                        }}
+                      />
                     </div>
 
                     <div style={{ flex: 1 }}>
@@ -277,6 +315,7 @@ const MonLogement = () => {
           <Card className="ml-map-card">
             <div className="ml-map-header">
               <h3 className="ml-map-title">Carte des logements</h3>
+              
               <button
                 className="ml-expand-button"
                 onClick={toggleMapSize}
@@ -296,16 +335,19 @@ const MonLogement = () => {
               </button>
             </div>
 
-            <div className="ml-map-container" ref={mapContainerRef} key={`map-${mapExpanded}`}>
+            <div className="ml-map-container" ref={mapContainerRef}>
               <Map
-                position={getMapPosition()}
-                annonces={filteredAnnonces}
+                key="main-map"
+                position={[48.814, 2.387]}
+                annonces={filteredAndSortedAnnonces}
                 onMarkerClick={handleMarkerClick}
+                zoom={13}
+                isModalOpen={!!selectedAnnonce}
               />
             </div>
 
             <div className="ml-stats">
-              <span>{filteredAnnonces.length} logements</span>
+              <span>{filteredAndSortedAnnonces.length} logements</span>
               <span>{getUniqueCities()} villes</span>
             </div>
           </Card>
@@ -388,6 +430,15 @@ const MonLogement = () => {
                       <span className="ml-detail-value">{selectedAnnonce.time} min</span>
                     </div>
                   )}
+
+                  {(selectedAnnonce.created_at || selectedAnnonce.updated_at) && (
+                    <div className="ml-detail-item">
+                      <span className="ml-detail-label">📅 Date d'ajout</span>
+                      <span className="ml-detail-value">
+                        {new Date(selectedAnnonce.created_at || selectedAnnonce.updated_at).toLocaleDateString('fr-FR')}
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -451,7 +502,10 @@ const MonLogement = () => {
 
       {showFilters && (
         <div className="ml-modal-backdrop filters-backdrop" onClick={() => setShowFilters(false)}>
-          <div className="filters-modal" onClick={(e) => e.stopPropagation()}>
+          <div className="ml-modal filters-modal" onClick={(e) => e.stopPropagation()}>
+            <button className="ml-modal-close" onClick={() => setShowFilters(false)}>
+              ×
+            </button>
             <Filters onClose={() => setShowFilters(false)} />
           </div>
         </div>

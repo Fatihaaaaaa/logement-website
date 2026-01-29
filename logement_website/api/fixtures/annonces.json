@@ -3,172 +3,360 @@
     "model": "api.annonce",
     "pk": 1,
     "fields": {
-      "titre": "Appartement lumineux Champs-Élysées",
-      "description": "Bel appartement avec vue dégagée en plein cœur de Paris, proche des commerces et transports.",
-      "prix": 1200,
-      "surface": 70,
-      "pieces": 3,
-      "ville": "Paris",
-      "adresse": "123 Avenue des Champs-Élysées, 75008 Paris",
-      "latitude": 48.8718,
-      "longitude": 2.3041,
+      "titre": "Appartement lumineux centre-ville Ivry",
+      "description": "Bel appartement lumineux en plein centre d'Ivry-sur-Seine, proche de tous les commerces et transports.",
+      "prix": 850,
+      "surface": 45,
+      "pieces": 2,
+      "ville": "Ivry-sur-Seine",
+      "adresse": "15 Rue Gabriel Péri, 94200 Ivry-sur-Seine",
+      "latitude": 48.8145,
+      "longitude": 2.3872,
       "url_source": "https://example.com/annonce1",
       "images": [
         "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800&h=600&fit=crop",
-        "https://images.unsplash.com/photo-1484154218962-a197022b5858?w=800&h=600&fit=crop",
-        "https://images.unsplash.com/photo-1560185127-6ed189bf02f4?w=800&h=600&fit=crop"
+        "https://images.unsplash.com/photo-1484154218962-a197022b5858?w=800&h=600&fit=crop"
       ],
-      "time": 15,
+      "time": 5,
       "adverse": 4.5,
-      "created_at": "2024-01-01T12:00:00Z",
-      "updated_at": "2024-01-01T12:00:00Z"
+      "created_at": "2026-01-15T10:30:00Z",
+      "updated_at": "2026-01-15T10:30:00Z"
     }
   },
   {
     "model": "api.annonce",
     "pk": 2,
     "fields": {
-      "titre": "Studio moderne Le Marais",
-      "description": "Studio récemment rénové dans le quartier historique du Marais, calme et bien desservi.",
-      "prix": 950,
+      "titre": "Studio moderne près du métro",
+      "description": "Studio récemment rénové à 5 minutes à pied du métro Pierre et Marie Curie, proche du centre commercial.",
+      "prix": 650,
       "surface": 28,
       "pieces": 1,
-      "ville": "Paris",
-      "adresse": "15 Rue des Archives, 75004 Paris",
-      "latitude": 48.8584,
-      "longitude": 2.3549,
+      "ville": "Ivry-sur-Seine",
+      "adresse": "8 Rue Raspail, 94200 Ivry-sur-Seine",
+      "latitude": 48.8128,
+      "longitude": 2.3915,
       "url_source": "https://example.com/annonce2",
       "images": [
         "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800&h=600&fit=crop",
         "https://images.unsplash.com/photo-1555854871-d4b0f09bdba7?w=800&h=600&fit=crop"
       ],
       "time": 8,
-      "adverse": 4.7,
-      "created_at": "2024-01-01T12:00:00Z",
-      "updated_at": "2024-01-01T12:00:00Z"
+      "adverse": 4.2,
+      "created_at": "2026-01-18T14:45:00Z",
+      "updated_at": "2026-01-18T14:45:00Z"
     }
   },
   {
     "model": "api.annonce",
     "pk": 3,
     "fields": {
-      "titre": "Duplex Montmartre",
-      "description": "Charmant duplex avec vue sur le Sacré-Cœur, dans un immeuble typique parisien.",
-      "prix": 1400,
+      "titre": "F2 avec balcon quartier gare",
+      "description": "Appartement F2 avec grand balcon, proche de la gare RER d'Ivry-sur-Seine et des commerces.",
+      "prix": 950,
       "surface": 55,
       "pieces": 2,
-      "ville": "Paris",
-      "adresse": "22 Rue Lepic, 75018 Paris",
-      "latitude": 48.8867,
-      "longitude": 2.3377,
+      "ville": "Ivry-sur-Seine",
+      "adresse": "22 Avenue Georges Gosnat, 94200 Ivry-sur-Seine",
+      "latitude": 48.8162,
+      "longitude": 2.3827,
       "url_source": "https://example.com/annonce3",
       "images": [
         "https://images.unsplash.com/photo-1513584684374-8bab748fbf90?w=800&h=600&fit=crop",
-        "https://images.unsplash.com/photo-1567767292278-a4f21aa2d36e?w=800&h=600&fit=crop",
-        "https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=800&h=600&fit=crop"
+        "https://images.unsplash.com/photo-1567767292278-a4f21aa2d36e?w=800&h=600&fit=crop"
       ],
-      "time": 12,
-      "adverse": 4.8,
-      "created_at": "2024-01-01T12:00:00Z",
-      "updated_at": "2024-01-01T12:00:00Z"
+      "time": 3,
+      "adverse": 4.7,
+      "created_at": "2026-01-22T09:15:00Z",
+      "updated_at": "2026-01-22T09:15:00Z"
     }
   },
   {
     "model": "api.annonce",
     "pk": 4,
     "fields": {
-      "titre": "Appartement standing La Défense",
-      "description": "Appartement moderne dans le quartier d'affaires de La Défense, proche du RER et métro.",
-      "prix": 1300,
+      "titre": "Appartement neuf éco-quartier",
+      "description": "Appartement neuf dans l'éco-quartier d'Ivry Confluences, proche de la Seine et des transports.",
+      "prix": 1100,
       "surface": 65,
-      "pieces": 2,
-      "ville": "Nanterre",
-      "adresse": "45 Avenue de la République, 92000 Nanterre",
-      "latitude": 48.8924,
-      "longitude": 2.2153,
+      "pieces": 3,
+      "ville": "Ivry-sur-Seine",
+      "adresse": "45 Quai des Ardennes, 94200 Ivry-sur-Seine",
+      "latitude": 48.8198,
+      "longitude": 2.3941,
       "url_source": "https://example.com/annonce4",
       "images": [
         "https://images.unsplash.com/photo-1540518614846-7eded102d0bf?w=800&h=600&fit=crop",
         "https://images.unsplash.com/photo-1586105251261-72a756497a11?w=800&h=600&fit=crop"
       ],
-      "time": 18,
-      "adverse": 4.3,
-      "created_at": "2024-01-01T12:00:00Z",
-      "updated_at": "2024-01-01T12:00:00Z"
+      "time": 12,
+      "adverse": 4.8,
+      "created_at": "2026-01-25T16:20:00Z",
+      "updated_at": "2026-01-25T16:20:00Z"
     }
   },
   {
     "model": "api.annonce",
     "pk": 5,
     "fields": {
-      "titre": "Pavillon avec jardin Vincennes",
-      "description": "Pavillon individuel avec jardin clos, proche du bois de Vincennes et métro ligne 1.",
-      "prix": 1800,
-      "surface": 85,
-      "pieces": 3,
-      "ville": "Vincennes",
-      "adresse": "12 Rue de Fontenay, 94300 Vincennes",
-      "latitude": 48.8476,
-      "longitude": 2.4376,
+      "titre": "Studio étudiant près université",
+      "description": "Studio fonctionnel idéal pour étudiant, proche de l'université et du centre-ville d'Ivry.",
+      "prix": 580,
+      "surface": 22,
+      "pieces": 1,
+      "ville": "Ivry-sur-Seine",
+      "adresse": "12 Rue Jean Jaurès, 94200 Ivry-sur-Seine",
+      "latitude": 48.8115,
+      "longitude": 2.3859,
       "url_source": "https://example.com/annonce5",
       "images": [
-        "https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=800&h=600&fit=crop",
-        "https://images.unsplash.com/photo-1571624436279-b272aff752b5?w=800&h=600&fit=crop",
-        "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=800&h=600&fit=crop"
+        "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=800&h=600&fit=crop",
+        "https://images.unsplash.com/photo-1555854871-d4b0f09bdba7?w=800&h=600&fit=crop"
       ],
-      "time": 22,
-      "adverse": 4.6,
-      "created_at": "2024-01-01T12:00:00Z",
-      "updated_at": "2024-01-01T12:00:00Z"
+      "time": 7,
+      "adverse": 4.0,
+      "created_at":  "2026-01-28T11:30:00Z",
+      "updated_at": "2026-01-28T11:30:00Z"
     }
   },
   {
     "model": "api.annonce",
     "pk": 6,
     "fields": {
-      "titre": "Studio étudiant Quartier Latin",
-      "description": "Studio fonctionnel idéal pour étudiant, dans le quartier animé du Quartier Latin.",
-      "prix": 750,
-      "surface": 22,
-      "pieces": 1,
-      "ville": "Paris",
-      "adresse": "8 Rue de la Sorbonne, 75005 Paris",
-      "latitude": 48.8489,
-      "longitude": 2.3443,
+      "titre": "F3 rénové quartier historique",
+      "description": "Appartement F3 entièrement rénové dans le quartier historique d'Ivry, charme ancien.",
+      "prix": 1050,
+      "surface": 70,
+      "pieces": 3,
+      "ville": "Ivry-sur-Seine",
+      "adresse": "8 Rue Molière, 94200 Ivry-sur-Seine",
+      "latitude": 48.8132,
+      "longitude": 2.3894,
       "url_source": "https://example.com/annonce6",
       "images": [
-        "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=800&h=600&fit=crop",
-        "https://images.unsplash.com/photo-1555854871-d4b0f09bdba7?w=800&h=600&fit=crop"
+        "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&h=600&fit=crop",
+        "https://images.unsplash.com/photo-1536376072261-38c75010e6c9?w=800&h=600&fit=crop"
       ],
-      "time": 5,
-      "adverse": 4.2,
-      "created_at": "2024-01-01T12:00:00Z",
-      "updated_at": "2024-01-01T12:00:00Z"
+      "time": 10,
+      "adverse": 4.6,
+      "created_at": "2026-02-02T13:10:00Z",
+      "updated_at": "2026-02-02T13:10:00Z"
     }
   },
   {
     "model": "api.annonce",
     "pk": 7,
     "fields": {
-      "titre": "Loft d'artiste Bastille",
-      "description": "Grand loft avec hauteur sous plafond, proche de la place de la Bastille.",
-      "prix": 1600,
+      "titre": "Duplex moderne Ivry Port",
+      "description": "Duplex moderne avec terrasse dans le quartier d'Ivry Port, vue sur la Seine.",
+      "prix": 1350,
       "surface": 75,
-      "pieces": 1,
-      "ville": "Paris",
-      "adresse": "36 Rue de la Roquette, 75011 Paris",
-      "latitude": 48.8547,
-      "longitude": 2.3742,
+      "pieces": 3,
+      "ville": "Ivry-sur-Seine",
+      "adresse": "36 Quai du Port, 94200 Ivry-sur-Seine",
+      "latitude": 48.8211,
+      "longitude": 2.3928,
       "url_source": "https://example.com/annonce7",
       "images": [
+        "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&h=600&fit=crop",
+        "https://images.unsplash.com/photo-1560185127-6ed189bf02f4?w=800&h=600&fit=crop"
+      ],
+      "time": 15,
+      "adverse": 4.9,
+      "created_at": "2026-02-05T15:45:00Z",
+      "updated_at": "2026-02-05T15:45:00Z"
+    }
+  },
+  {
+    "model": "api.annonce",
+    "pk": 8,
+    "fields": {
+      "titre": "Studio meublé centre-ville",
+      "description": "Studio entièrement meublé au cœur d'Ivry, proche de tous les services et transports.",
+      "prix": 620,
+      "surface": 25,
+      "pieces": 1,
+      "ville": "Ivry-sur-Seine",
+      "adresse": "25 Rue Victor Hugo, 94200 Ivry-sur-Seine",
+      "latitude": 48.8149,
+      "longitude": 2.3901,
+      "url_source": "https://example.com/annonce8",
+      "images": [
+        "https://images.unsplash.com/photo-1484154218962-a197022b5858?w=800&h=600&fit=crop",
+        "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=800&h=600&fit=crop"
+      ],
+      "time": 5,
+      "adverse": 4.3,
+      "created_at": "2026-02-08T10:00:00Z",
+      "updated_at": "2026-02-08T10:00:00Z"
+    }
+  },
+  {
+    "model": "api.annonce",
+    "pk": 9,
+    "fields": {
+      "titre": "F4 familial quartier calme",
+      "description": "Grand F4 familial dans un quartier résidentiel calme d'Ivry, proche des écoles et parcs.",
+      "prix": 1250,
+      "surface": 85,
+      "pieces": 4,
+      "ville": "Ivry-sur-Seine",
+      "adresse": "14 Rue des écoles, 94200 Ivry-sur-Seine",
+      "latitude": 48.8098,
+      "longitude": 2.3883,
+      "url_source": "https://example.com/annonce9",
+      "images": [
+        "https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=800&h=600&fit=crop",
+        "https://images.unsplash.com/photo-1571624436279-b272aff752b5?w=800&h=600&fit=crop"
+      ],
+      "time": 8,
+      "adverse": 4.7,
+      "created_at": "2026-02-12T14:20:00Z",
+      "updated_at": "2026-02-12T14:20:00Z"
+    }
+  },
+  {
+    "model": "api.annonce",
+    "pk": 10,
+    "fields": {
+      "titre": "Appartement standing Ivry Confluences",
+      "description": "Appartement haut de gamme dans la ZAC Ivry Confluences, avec piscine et conciergerie.",
+      "prix": 1550,
+      "surface": 65,
+      "pieces": 3,
+      "ville": "Ivry-sur-Seine",
+      "adresse": "5 Allée des Confluences, 94200 Ivry-sur-Seine",
+      "latitude": 48.8185,
+      "longitude": 2.3962,
+      "url_source": "https://example.com/annonce10",
+      "images": [
+        "https://images.unsplash.com/photo-1540518614846-7eded102d0bf?w=800&h=600&fit=crop",
+        "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=800&h=600&fit=crop"
+      ],
+      "time": 18,
+      "adverse": 4.8,
+      "created_at": "2026-02-15T09:30:00Z",
+      "updated_at": "2026-02-15T09:30:00Z"
+    }
+  },
+  {
+    "model": "api.annonce",
+    "pk": 11,
+    "fields": {
+      "titre": "Studio économique Ivry Nord",
+      "description": "Studio économique dans le nord d'Ivry, parfait pour premier logement ou étudiant.",
+      "prix": 550,
+      "surface": 20,
+      "pieces": 1,
+      "ville": "Ivry-sur-Seine",
+      "adresse": "30 Rue du Nord, 94200 Ivry-sur-Seine",
+      "latitude": 48.8172,
+      "longitude": 2.3815,
+      "url_source": "https://example.com/annonce11",
+      "images": [
+        "https://images.unsplash.com/photo-1555854871-d4b0f09bdba7?w=800&h=600&fit=crop",
+        "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800&h=600&fit=crop"
+      ],
+      "time": 12,
+      "adverse": 3.9,
+      "created_at": "2026-02-18T16:00:00Z",
+      "updated_at": "2026-02-18T16:00:00Z"
+    }
+  },
+  {
+    "model": "api.annonce",
+    "pk": 12,
+    "fields": {
+      "titre": "F2 avec cave et parking",
+      "description": "F2 avec cave individuelle et place de parking, proche du centre commercial Ivry 2.",
+      "prix": 980,
+      "surface": 50,
+      "pieces": 2,
+      "ville": "Ivry-sur-Seine",
+      "adresse": "42 Avenue du Général Leclerc, 94200 Ivry-sur-Seine",
+      "latitude": 48.8156,
+      "longitude": 2.3839,
+      "url_source": "https://example.com/annonce12",
+      "images": [
+        "https://images.unsplash.com/photo-1560185127-6ed189bf02f4?w=800&h=600&fit=crop",
+        "https://images.unsplash.com/photo-1513584684374-8bab748fbf90?w=800&h=600&fit=crop"
+      ],
+      "time": 6,
+      "adverse": 4.4,
+      "created_at": "2026-02-22T11:15:00Z",
+      "updated_at": "2026-02-22T11:15:00Z"
+    }
+  },
+  {
+    "model": "api.annonce",
+    "pk": 13,
+    "fields": {
+      "titre": "Loft atelier d'artiste",
+      "description": "Grand loft aménagé en atelier d'artiste, hauteur sous plafond, lumière naturelle abondante.",
+      "prix": 1200,
+      "surface": 80,
+      "pieces": 1,
+      "ville": "Ivry-sur-Seine",
+      "adresse": "17 Rue des Artistes, 94200 Ivry-sur-Seine",
+      "latitude": 48.8121,
+      "longitude": 2.3936,
+      "url_source": "https://example.com/annonce13",
+      "images": [
         "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&h=600&fit=crop",
-        "https://images.unsplash.com/photo-1536376072261-38c75010e6c9?w=800&h=600&fit=crop",
         "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&h=600&fit=crop"
       ],
       "time": 10,
+      "adverse": 4.6,
+      "created_at": "2026-02-02T13:10:00Z",
+      "updated_at": "2026-02-02T13:10:00Z"
+    }
+  },
+  {
+    "model": "api.annonce",
+    "pk": 14,
+    "fields": {
+      "titre": "Appartement vue Seine",
+      "description": "Appartement avec vue imprenable sur la Seine, calme et lumineux, proche des berges.",
+      "prix": 1400,
+      "surface": 60,
+      "pieces": 2,
+      "ville": "Ivry-sur-Seine",
+      "adresse": "3 Quai de Seine, 94200 Ivry-sur-Seine",
+      "latitude": 48.8205,
+      "longitude": 2.3908,
+      "url_source": "https://example.com/annonce14",
+      "images": [
+        "https://images.unsplash.com/photo-1484154218962-a197022b5858?w=800&h=600&fit=crop",
+        "https://images.unsplash.com/photo-1540518614846-7eded102d0bf?w=800&h=600&fit=crop"
+      ],
+      "time": 20,
       "adverse": 4.9,
-      "created_at": "2024-01-01T12:00:00Z",
-      "updated_at": "2024-01-01T12:00:00Z"
+      "created_at": "2026-02-28T10:30:00Z",
+      "updated_at": "2026-02-28T10:30:00Z"
+    }
+  },
+  {
+    "model": "api.annonce",
+    "pk": 15,
+    "fields": {
+      "titre": "F3 rénové dernier étage",
+      "description": "F3 rénové au dernier étage avec terrasse, vue dégagée, proche du marché d'Ivry.",
+      "prix": 1100,
+      "surface": 65,
+      "pieces": 3,
+      "ville": "Ivry-sur-Seine",
+      "adresse": "28 Rue du marché, 94200 Ivry-sur-Seine",
+      "latitude": 48.8138,
+      "longitude": 2.3876,
+      "url_source": "https://example.com/annonce15",
+      "images": [
+        "https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=800&h=600&fit=crop",
+        "https://images.unsplash.com/photo-1567767292278-a4f21aa2d36e?w=800&h=600&fit=crop"
+      ],
+      "time": 8,
+      "adverse": 4.5,
+      "created_at": "2026-03-03T15:20:00Z",
+      "updated_at": "2026-03-03T15:20:00Z"
     }
   }
 ]

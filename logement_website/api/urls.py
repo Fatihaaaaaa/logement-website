@@ -1,14 +1,15 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from .views import (
     AnnonceViewSet,
     UserCreate,
     UserDetailView,
     google_login_callback,
     validate_google_token,
+    FavoritesListView,
+    FavoriteToggleView,
 )
-from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
-from .views import AnnonceViewSet, FavoritesListView, FavoriteToggleView
 
 router = DefaultRouter()
 router.register(r'annonces', AnnonceViewSet, basename="annonce")

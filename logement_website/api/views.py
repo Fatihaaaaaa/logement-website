@@ -3,7 +3,6 @@ from .serializers import UserSerializer, AnnonceSerializer, FavoriteSerializer
 
 from django.shortcuts import redirect, get_object_or_404
 from django.contrib.auth.models import User
-from allauth.socialaccount.models import SocialToken, SocialAccount
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import get_user_model
 from django.http import JsonResponse
@@ -14,10 +13,13 @@ from django.contrib.auth import get_user_model
 from rest_framework import generics, viewsets, permissions, status
 from rest_framework.permissions import IsAuthenticated, AllowAny, IsAdminUser
 from rest_framework.response import Response
-from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.views import APIView
+from rest_framework_simplejwt.tokens import RefreshToken
 
 import json
+
+from allauth.socialaccount.models import SocialToken, SocialAccount
+
 
 
 User = get_user_model()
