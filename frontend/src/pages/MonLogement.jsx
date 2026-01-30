@@ -28,13 +28,22 @@ const MonLogement = () => {
 
   const [annonces, setAnnonces] = useState([]);
   const [loading, setLoading] = useState(true);
-
   const [searchTerm, setSearchTerm] = useState("");
-  const [sortOrder, setSortOrder] = useState('newest');
+  const [sortOrder, setSortOrder] = useState("newest"); // newest | oldest
 
   // Modal "Voir plus"
   const [selectedAnnonce, setSelectedAnnonce] = useState(null);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+
+  // POIs autour (backend Django)
+  const [poiData, setPoiData] = useState({
+    markets: [],
+    health: [],
+    transport: { metro: [], rer: [], bus: [] },
+    best: {},
+  });
+  const [poiLoading, setPoiLoading] = useState(false);
+  const [poiError, setPoiError] = useState("");
 
   // Map expand
   const [mapExpanded, setMapExpanded] = useState(false);
@@ -53,9 +62,7 @@ const MonLogement = () => {
   const showToast = (message, type = "info") => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setToast({ show: true, message, type });
-    toastTimerRef.current = setTimeout(() => {
-      setToast((t) => ({ ...t, show: false }));
-    }, 2200);
+    toastTimerRef.current = setTimeout(() => setToast((t) => ({ ...t, show: false })), 2200);
   };
 
   useEffect(() => {
@@ -74,6 +81,98 @@ const MonLogement = () => {
       setFavorites([]);
     }
   }, []);
+
+  // ===== Fetch POIs autour du logement sélectionné =====
+  useEffect(() => {
+    const fetchAround = async () => {
+      if (!selectedAnnonce?.latitude || !selectedAnnonce?.longitude) {
+        setPoiData({
+          markets: [],
+          health: [],
+          transport: { metro: [], rer: [], bus: [] },
+          best: {},
+        });
+        setPoiError("");
+        return;
+      }
+
+      setPoiLoading(true);
+      setPoiError("");
+
+      try {
+        const lat = parseFloat(selectedAnnonce.latitude);
+        const lng = parseFloat(selectedAnnonce.longitude);
+        const radius = 1200;
+
+        const res = await api.get(`/api/pois/around/?lat=${lat}&lng=${lng}&radius=${radius}`);
+        const data = res.data || {};
+
+        // ✅ normalize côté front (robuste)
+        const markets = Array.isArray(data.markets) ? data.markets : [];
+
+        // health attendu = liste. Si jamais backend renvoie un objet, on combine
+        let health = [];
+        if (Array.isArray(data.health)) {
+          health = data.health;
+        } else if (data.health && typeof data.health === "object") {
+          const a = Array.isArray(data.health.pharmacy) ? data.health.pharmacy : [];
+          const b = Array.isArray(data.health.hospital) ? data.health.hospital : [];
+          health = [...a, ...b].filter(Boolean);
+        }
+
+        const transport = data.transport || {};
+        const metro = Array.isArray(transport.metro) ? transport.metro : [];
+        const rer = Array.isArray(transport.rer) ? transport.rer : [];
+        const bus = Array.isArray(transport.bus) ? transport.bus : [];
+
+        setPoiData({
+          markets,
+          health,
+          transport: { metro, rer, bus },
+          best: data.best || {},
+        });
+      } catch (e) {
+        console.error("Erreur POI around:", e);
+        setPoiData({
+          markets: [],
+          health: [],
+          transport: { metro: [], rer: [], bus: [] },
+          best: {},
+        });
+        setPoiError("Impossible de charger les informations autour (OSM).");
+      } finally {
+        setPoiLoading(false);
+      }
+    };
+
+    fetchAround();
+  }, [selectedAnnonce]);
+
+  // ===== Données "best" pour les cercles colorés sur la map =====
+  const bestPOIsForMap = useMemo(() => {
+  const b = poiData?.best || {};
+  const arr = [];
+
+  if (b.health) arr.push({ ...b.health, category: "health", id: `health-${b.health.osm_id}` });
+  if (b.markets) arr.push({ ...b.markets, category: "markets", id: `markets-${b.markets.osm_id}` });
+
+  const t = b.transport;
+
+  // cas 1: backend renvoie directement un POI
+  if (t && !Array.isArray(t) && typeof t === "object" && t.lat && t.lng) {
+    arr.push({ ...t, category: "transport", id: `transport-${t.osm_id}` });
+    return arr;
+  }
+
+  // cas 2: backend renvoie {metro:[..], rer:[..], bus:[..]}
+  if (t && typeof t === "object") {
+    const one = (t.metro?.[0] || t.rer?.[0] || t.bus?.[0]);
+    if (one) arr.push({ ...one, category: "transport", id: `transport-${one.osm_id}` });
+  }
+
+  return arr;
+}, [poiData]);
+
 
   const favoriteIds = useMemo(() => new Set(favorites.map((a) => a?.id)), [favorites]);
   const isFavorite = (annonceId) => favoriteIds.has(annonceId);
@@ -106,35 +205,30 @@ const MonLogement = () => {
     }
   };
 
-  // Fonction de tri
-  const sortAnnonces = useCallback((annonces) => {
-    if (!annonces.length) return annonces;
-    
-    const sorted = [...annonces].sort((a, b) => {
-      const dateA = new Date(a.created_at || a.updated_at || '1970-01-01');
-      const dateB = new Date(b.created_at || b.updated_at || '1970-01-01');
-      
-      if (sortOrder === 'newest') {
-        return dateB - dateA;
-      } else {
-        return dateA - dateB;
-      }
-    });
-    
-    return sorted;
-  }, [sortOrder]);
+  const sortAnnonces = useCallback(
+    (items) => {
+      if (!items.length) return items;
 
-  // Utilisez useMemo pour optimiser le tri et le filtrage
+      const sorted = [...items].sort((a, b) => {
+        const dateA = new Date(a.created_at || a.updated_at || "1970-01-01");
+        const dateB = new Date(b.created_at || b.updated_at || "1970-01-01");
+        return sortOrder === "newest" ? dateB - dateA : dateA - dateB;
+      });
+
+      return sorted;
+    },
+    [sortOrder]
+  );
+
   const filteredAndSortedAnnonces = useMemo(() => {
+    const s = searchTerm.toLowerCase();
     const filtered = annonces.filter((annonce) => {
-      const s = searchTerm.toLowerCase();
       return (
         annonce.titre?.toLowerCase().includes(s) ||
         annonce.ville?.toLowerCase().includes(s) ||
         annonce.description?.toLowerCase().includes(s)
       );
     });
-    
     return sortAnnonces(filtered);
   }, [annonces, searchTerm, sortAnnonces]);
 
@@ -149,15 +243,7 @@ const MonLogement = () => {
     return new Set(cities).size;
   };
 
-  const getMapPosition = () => {
-    if (filteredAnnonces.length === 0) return [48.8566, 2.3522];
-    const annoncesWithCoords = filteredAnnonces.filter((a) => a.latitude && a.longitude);
-    if (annoncesWithCoords.length === 0) return [48.8566, 2.3522];
-    if (annoncesWithCoords.length === 1) {
-      return [annoncesWithCoords[0].latitude, annoncesWithCoords[0].longitude];
-    }
-    return [48.8566, 2.3522];
-  };
+  const getMapPosition = () => [48.814, 2.387];
 
   const openAnnonce = (annonce, event) => {
     if (event) {
@@ -190,9 +276,7 @@ const MonLogement = () => {
 
   useEffect(() => {
     if (mapContainerRef.current) {
-      setTimeout(() => {
-        window.dispatchEvent(new Event("resize"));
-      }, 300);
+      setTimeout(() => window.dispatchEvent(new Event("resize")), 300);
     }
   }, [mapExpanded]);
 
@@ -214,6 +298,70 @@ const MonLogement = () => {
         setLoading(false);
       });
   }, [location.state]);
+
+  // ===== UI helpers POI =====
+  const pmrLabel = (wheelchair) => {
+    if (wheelchair === "yes") return { text: "Accessible PMR", icon: "✅" };
+    if (wheelchair === "limited") return { text: "PMR limité", icon: "⚠️" };
+    if (wheelchair === "no") return { text: "Non accessible PMR", icon: "❌" };
+    return { text: "PMR non renseigné", icon: "ℹ️" };
+  };
+
+  const PoiCard = ({ p }) => {
+    const pmr = pmrLabel(p.wheelchair);
+    return (
+      <div
+        style={{
+          border: "1px solid rgba(0,0,0,0.08)",
+          borderRadius: "12px",
+          padding: "12px",
+          background: "#fff",
+        }}
+      >
+        <div style={{ fontWeight: 800 }}>{p.name || "Sans nom"}</div>
+        <div style={{ opacity: 0.85, fontSize: "0.92rem", marginTop: 2 }}>
+        Type : {p.type || "-"}
+        {p.mode ? ` · ${String(p.mode).toUpperCase()}` : ""}
+        {p.line ? ` · Ligne ${p.line}` : ""}
+        {" · "}
+        {p.distance_m ?? "?"} m
+      </div>
+        {p.address && (
+          <div style={{ opacity: 0.8, fontSize: "0.9rem", marginTop: 4 }}>{p.address}</div>
+        )}
+        <div style={{ marginTop: 6, fontSize: "0.92rem" }}>
+          ♿ {pmr.icon} {pmr.text}
+        </div>
+      </div>
+    );
+  };
+
+  const SectionPOI = ({ title, emoji, list, maxItems = 1 }) => {
+    const safeList = Array.isArray(list) ? list : [];
+    const label = `Top ${maxItems}`;
+
+    return (
+      <div style={{ marginTop: 14 }}>
+        <div style={{ fontWeight: 900, marginBottom: 10 }}>
+          {emoji} {title} ({label})
+        </div>
+
+        {poiLoading ? (
+          <p style={{ opacity: 0.8 }}>Chargement…</p>
+        ) : poiError ? (
+          <p style={{ color: "#c0392b" }}>{poiError}</p>
+        ) : safeList.length === 0 ? (
+          <p style={{ opacity: 0.75 }}>Aucun résultat trouvé autour.</p>
+        ) : (
+          <div style={{ display: "grid", gap: "10px" }}>
+            {safeList.slice(0, maxItems).map((p) => (
+              <PoiCard key={`${p.category}-${p.osm_id}`} p={p} />
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div className="ml-container">
@@ -242,14 +390,13 @@ const MonLogement = () => {
               />
             </div>
 
-            {/* Bouton de tri */}
-            <button 
+            <button
               className="ml-sort-button"
-              onClick={() => setSortOrder(sortOrder === 'newest' ? 'oldest' : 'newest')}
-              title={sortOrder === 'newest' ? "Trier du plus ancien au plus récent" : "Trier du plus récent au plus ancien"}
+              onClick={() => setSortOrder(sortOrder === "newest" ? "oldest" : "newest")}
+              title={sortOrder === "newest" ? "Trier du plus ancien au plus récent" : "Trier du plus récent au plus ancien"}
             >
               <ArrowUpDown size={18} />
-              <span>{sortOrder === 'newest' ? "Plus récent" : "Plus ancien"}</span>
+              <span>{sortOrder === "newest" ? "Plus récent" : "Plus ancien"}</span>
             </button>
 
             <button className="ml-filter-button" onClick={handleFilters}>
@@ -315,7 +462,7 @@ const MonLogement = () => {
           <Card className="ml-map-card">
             <div className="ml-map-header">
               <h3 className="ml-map-title">Carte des logements</h3>
-              
+
               <button
                 className="ml-expand-button"
                 onClick={toggleMapSize}
@@ -335,10 +482,9 @@ const MonLogement = () => {
               </button>
             </div>
 
-            <div className="ml-map-container" ref={mapContainerRef}>
+            <div className="ml-map-container" ref={mapContainerRef} key={`map-${mapExpanded}`}>
               <Map
-                key="main-map"
-                position={[48.814, 2.387]}
+                position={getMapPosition()}
                 annonces={filteredAndSortedAnnonces}
                 onMarkerClick={handleMarkerClick}
                 zoom={13}
@@ -385,10 +531,7 @@ const MonLogement = () => {
 
               <div className="ml-slider-dots">
                 {getAnnonceImages(selectedAnnonce).map((_, idx) => (
-                  <span
-                    key={idx}
-                    className={"ml-slider-dot" + (idx === currentImageIndex ? " active" : "")}
-                  />
+                  <span key={idx} className={"ml-slider-dot" + (idx === currentImageIndex ? " active" : "")} />
                 ))}
               </div>
 
@@ -424,21 +567,33 @@ const MonLogement = () => {
                     </div>
                   )}
 
-                  {selectedAnnonce.time && (
-                    <div className="ml-detail-item">
-                      <span className="ml-detail-label">⏱️ Transport</span>
-                      <span className="ml-detail-value">{selectedAnnonce.time} min</span>
-                    </div>
-                  )}
-
                   {(selectedAnnonce.created_at || selectedAnnonce.updated_at) && (
                     <div className="ml-detail-item">
                       <span className="ml-detail-label">📅 Date d'ajout</span>
                       <span className="ml-detail-value">
-                        {new Date(selectedAnnonce.created_at || selectedAnnonce.updated_at).toLocaleDateString('fr-FR')}
+                        {new Date(selectedAnnonce.created_at || selectedAnnonce.updated_at).toLocaleDateString("fr-FR")}
                       </span>
                     </div>
                   )}
+                </div>
+
+                {/* ✅ AUTOUR DU LOGEMENT */}
+                <div style={{ marginTop: 18 }}>
+                  <h3 style={{ marginBottom: 10 }}>Autour du logement (PMR)</h3>
+
+                  {/* ✅ 2 marchés */}
+                  <SectionPOI title="Marchés / commerces" emoji="🛒" list={poiData?.markets} maxItems={2} />
+
+                  {/* ✅ santé = 2 : pharmacie + hopital/cabinet */}
+                  <SectionPOI title="Santé (pharmacie + hôpital/cabinet)" emoji="🏥" list={poiData?.health} maxItems={2} />
+
+                  {/* ✅ transport = 1 seul par catégorie */}
+                  <div style={{ marginTop: 14 }}>
+                    <div style={{ fontWeight: 900, marginBottom: 10 }}>🚍 Transport (le plus proche et accessible)</div>
+                    <SectionPOI title="Métro" emoji="🚇" list={poiData?.transport?.metro} maxItems={1} />
+                    <SectionPOI title="RER / Train" emoji="🚆" list={poiData?.transport?.rer} maxItems={1} />
+                    <SectionPOI title="Bus" emoji="🚌" list={poiData?.transport?.bus} maxItems={1} />
+                  </div>
                 </div>
               </div>
             </div>
@@ -446,14 +601,17 @@ const MonLogement = () => {
             <div className="ml-modal-right">
               <div className="ml-modal-map-section">
                 <h3>Localisation</h3>
+
                 <div className="ml-modal-map-container">
                   {selectedAnnonce.latitude && selectedAnnonce.longitude ? (
                     <Map
                       position={[selectedAnnonce.latitude, selectedAnnonce.longitude]}
                       annonces={[selectedAnnonce]}
+                      pois={bestPOIsForMap}   // ✅ 3 points: bleu/rouge/jaune
                       zoom={15}
                       isSmallMap={true}
                       onMarkerClick={() => {}}
+                      isModalOpen={true}
                     />
                   ) : (
                     <div className="ml-no-coords">
@@ -467,6 +625,7 @@ const MonLogement = () => {
                     <MapPin size={16} />
                     <span>{selectedAnnonce.ville}</span>
                   </div>
+
                   {selectedAnnonce.adresse && (
                     <div className="ml-location-item">
                       <span className="ml-address">{selectedAnnonce.adresse}</span>

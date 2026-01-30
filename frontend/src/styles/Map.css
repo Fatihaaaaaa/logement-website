@@ -515,3 +515,160 @@
   transform: none !important;
   transition: none !important;
 }
+
+
+
+/* =========================
+   POI Tooltips + POI circles
+   ========================= */
+
+.poi-tooltip-wrapper {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.poi-tooltip {
+  background: white;
+  border-radius: 12px;
+  padding: 10px 10px 9px 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  min-width: 220px;
+}
+
+.poi-tooltip-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.poi-badge {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  letter-spacing: 0.2px;
+}
+
+.poi-badge-health {
+  background: rgba(30, 136, 229, 0.12);
+  color: #1e88e5;
+}
+
+.poi-badge-markets {
+  background: rgba(229, 57, 53, 0.12);
+  color: #e53935;
+}
+
+.poi-badge-transport {
+  background: rgba(241, 196, 15, 0.18);
+  color: #8a6d00;
+}
+
+.poi-dist {
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.75;
+}
+
+.poi-name {
+  font-size: 14px;
+  font-weight: 900;
+  margin-bottom: 3px;
+  color: #1f2a37;
+}
+
+.poi-sub {
+  font-size: 12.5px;
+  opacity: 0.78;
+  margin-bottom: 4px;
+}
+
+.poi-wc {
+  font-size: 12.5px;
+  font-weight: 700;
+  opacity: 0.9;
+}
+
+.poi-circle {
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.25));
+}
+
+.poi-circle.poi-health {
+  animation: poiPulseBlue 1.8s ease-in-out infinite;
+}
+
+.poi-circle.poi-markets {
+  animation: poiPulseRed 1.8s ease-in-out infinite;
+}
+
+.poi-circle.poi-transport {
+  animation: poiPulseYellow 1.8s ease-in-out infinite;
+}
+
+@keyframes poiPulseBlue {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes poiPulseRed {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes poiPulseYellow {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.82;
+  }
+}
+
+/* Tooltip toujours au-dessus */
+.leaflet-tooltip.poi-tooltip-wrapper {
+  z-index: 9999 !important;
+}
+
+/* Le conteneur Leaflet coupe parfois les tooltips */
+.leaflet-container {
+  overflow: visible !important;
+}
+
+/* Tooltip plus contrasté */
+.poi-tooltip {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 12px 12px 10px 12px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(0, 0, 0, 0.10);
+}
+
+/* Texte plus lisible */
+.poi-name {
+  font-size: 14.5px;
+}
+
+.poi-sub,
+.poi-wc {
+  font-size: 13px;
+}
