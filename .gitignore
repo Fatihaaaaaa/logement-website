@@ -142,3 +142,6 @@ token.js
 src/token.js
 src/utils/token.js
 frontend/src/token.js
+
+
+node_modules/
