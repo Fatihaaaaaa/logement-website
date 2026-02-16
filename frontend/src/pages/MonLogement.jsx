@@ -416,9 +416,10 @@ const MonLogement = () => {
                 return (
                   <Card
                     key={annonce.id}
+                    data-testid="annonce-card"
                     className={`ml-annonce-card ${mapExpanded ? "ml-annonce-minimized" : ""}`}
                   >
-                    <div className="ml-annonce-img-container">
+                    <div className="ml-annonce-img-container" data-testid="ml-detail">
                       <img
                         src={images[0]}
                         alt={annonce.titre}
@@ -459,7 +460,7 @@ const MonLogement = () => {
         </div>
 
         <div className={`ml-map-panel ${mapExpanded ? "ml-map-expanded" : ""}`}>
-          <Card className="ml-map-card">
+          <Card className="ml-map-card" data-testid="unique-card">
             <div className="ml-map-header">
               <h3 className="ml-map-title">Carte des logements</h3>
 
@@ -503,7 +504,7 @@ const MonLogement = () => {
       {selectedAnnonce && (
         <div className="ml-modal-backdrop" onClick={closeAnnonce}>
           <div className="ml-modal-with-map" onClick={(e) => e.stopPropagation()}>
-            <button className="ml-modal-close" onClick={closeAnnonce}>
+            <button className="ml-modal-close" data-testid="detail-close" onClick={closeAnnonce}>
               ×
             </button>
 

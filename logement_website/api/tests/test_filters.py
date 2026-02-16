@@ -48,6 +48,33 @@ class AnnonceFilterTest(APITestCase):
         response = self.client.get("/api/annonces/?ville=Bordeaux")
         self.assertEqual(len(response.json()), 0)
 
+    def test_filter_ville_case_insensitive(self):
+        # Minuscules
+        response = self.client.get("/api/annonces/?ville=paris")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.json()), 1)
+        self.assertEqual(response.json()[0]["ville"], "Paris")
+
+        # Majuscules
+        response = self.client.get("/api/annonces/?ville=PARIS")
+        self.assertEqual(len(response.json()), 1)
+
+        # Mixte
+        response = self.client.get("/api/annonces/?ville=lYoN")
+        self.assertEqual(len(response.json()), 1)
+        self.assertEqual(response.json()[0]["ville"], "Lyon")
+
+    def test_filter_ville_incomplete(self) :
+        response = self.client.get("/api/annonces/?ville=Ivry-sur")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.json()), 1)
+        self.assertEqual(response.json()[0]["ville"], "Ivry-Sur-Seine")
+
+        """response = self.client.get("/api/annonces/?ville=yrvi")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.json()), 1)
+        self.assertEqual(response.json()[0]["ville"], "Ivry-Sur-Seine")"""
+
     def test_filter_prix(self):
         # prix_max = 1000 (doit retourner Lyon)
         response = self.client.get("/api/annonces/?prix_max=1000")
@@ -64,6 +91,18 @@ class AnnonceFilterTest(APITestCase):
         self.assertEqual(len(response.json()), 1)
         self.assertEqual(response.json()[0]["ville"], "Paris")
 
+    def test_filter_prix_non_numerique(self):
+        # prix_max = 1000 (doit retourner Lyon)
+        response = self.client.get("/api/annonces/?prix_max=doe")
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(len(response.json()), 0)
+
+    def test_filter_prix_min_superieur_max(self):
+        # prix_min > prix_max — doit retourner une liste vide, pas une erreur
+        response = self.client.get("/api/annonces/?prix_min=2000&prix_max=500")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.json()), 0)
+    
     def test_filter_surface(self):
         # surface_min = 50 (doit retourner Paris et Marseille)
         response = self.client.get("/api/annonces/?surface_min=50")
