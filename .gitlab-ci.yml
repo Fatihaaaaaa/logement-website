@@ -24,3 +24,6 @@ test:
   script:
     - cd logement_website
     - python manage.py test
+    - cd ../frontend
+    - npm run test:e2e:headless
+  
