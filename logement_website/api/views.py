@@ -27,7 +27,7 @@ User = get_user_model()
 # =========================
 # Annonces
 # =========================
-class AnnonceViewSet(viewsets.ModelViewSet):
+"""class AnnonceViewSet(viewsets.ModelViewSet):
     queryset = Annonce.objects.all()
     serializer_class = AnnonceSerializer
     permission_classes = [permissions.AllowAny]
@@ -56,7 +56,79 @@ class AnnonceViewSet(viewsets.ModelViewSet):
             queryset = queryset.filter(pieces=int(pieces))
 
         return queryset
+"""
 
+class AnnonceViewSet(viewsets.ModelViewSet):
+    queryset = Annonce.objects.all()
+    serializer_class = AnnonceSerializer
+    permission_classes = [permissions.AllowAny]
+
+    def get_queryset(self):
+        return Annonce.objects.all()
+
+    def list(self, request, *args, **kwargs):
+        queryset = Annonce.objects.all()
+        params = request.query_params
+        warnings = []
+
+        # --- Ville (icontains, toujours appliqué) ---
+        ville = params.get("ville")
+        if ville:
+            queryset = queryset.filter(ville__icontains=ville)
+
+        # --- Prix ---
+        prix_min_int = None
+        prix_max_int = None
+
+        prix_min = params.get("prix_min")
+        if prix_min:
+            try:
+                prix_min_int = int(prix_min)
+                queryset = queryset.filter(prix__gte=prix_min_int)
+            except ValueError:
+                warnings.append("Le filtre 'prix minimum' est invalide et n'a pas été appliqué.")
+
+        prix_max = params.get("prix_max")
+        if prix_max:
+            try:
+                prix_max_int = int(prix_max)
+                queryset = queryset.filter(prix__lte=prix_max_int)
+            except ValueError:
+                warnings.append("Le filtre 'prix maximum' est invalide et n'a pas été appliqué.")
+
+        if prix_min_int is not None and prix_max_int is not None:
+            if prix_min_int > prix_max_int:
+                #queryset = Annonce.objects.none()
+                warnings.append("Le prix minimum est supérieur au prix maximum : aucun résultat.")
+
+        # --- Surface ---
+        surface_min = params.get("surface_min")
+        if surface_min:
+            try:
+                queryset = queryset.filter(surface__gte=int(surface_min))
+            except ValueError:
+                warnings.append("Le filtre 'surface minimum' est invalide et n'a pas été appliqué.")
+
+        surface_max = params.get("surface_max")
+        if surface_max:
+            try:
+                queryset = queryset.filter(surface__lte=int(surface_max))
+            except ValueError:
+                warnings.append("Le filtre 'surface maximum' est invalide et n'a pas été appliqué.")
+
+        # --- Pièces ---
+        pieces = params.get("pieces")
+        if pieces:
+            try:
+                queryset = queryset.filter(pieces=int(pieces))
+            except ValueError:
+                warnings.append("Le filtre 'pièces' est invalide et n'a pas été appliqué.")
+
+        serializer = self.get_serializer(queryset, many=True)
+        return Response({
+            "results": serializer.data,
+            "warnings": warnings,
+        })
 
 # =========================
 # Users

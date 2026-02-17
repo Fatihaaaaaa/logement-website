@@ -51,7 +51,7 @@ class AnnonceViewTest(APITestCase):
     def test_sql_injection_in_search(self):
         response = self.client.get("/api/annonces/?ville=test'; DROP TABLE api_annonce;--")
         self.assertEqual(response.status_code, 200)  # Doit retourner une liste vide, pas une erreur 500
-        self.assertEqual(len(response.json()), 0)
+        self.assertEqual(len(response.json()["results"]), 0)
 
 
 

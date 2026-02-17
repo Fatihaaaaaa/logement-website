@@ -30,6 +30,7 @@ const MonLogement = () => {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [sortOrder, setSortOrder] = useState("newest"); // newest | oldest
+  const [filterWarnings, setFilterWarnings] = useState([]);
 
   // Modal "Voir plus"
   const [selectedAnnonce, setSelectedAnnonce] = useState(null);
@@ -287,7 +288,7 @@ const MonLogement = () => {
 
     const url = query ? `/api/annonces/?${query}` : "/api/annonces/";
 
-    api
+    /*api
       .get(url)
       .then((res) => {
         setAnnonces(res.data || []);
@@ -297,7 +298,21 @@ const MonLogement = () => {
         console.error("Erreur annonces:", err);
         setLoading(false);
       });
-  }, [location.state]);
+  }, [location.state]);*/
+
+    api.get(url)
+      .then((res) => {
+        // ✅ Avant : res.data était un tableau
+        // ✅ Maintenant : res.data = { results: [...], warnings: [...] }
+        setAnnonces(res.data.results || []);
+        setFilterWarnings(res.data.warnings || []);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error("Erreur annonces:", err);
+        setLoading(false);
+      });
+    }, [location.state]);
 
   // ===== UI helpers POI =====
   const pmrLabel = (wheelchair) => {
@@ -379,6 +394,16 @@ const MonLogement = () => {
           </div>
 
           <div className="ml-search-container">
+            {filterWarnings.length > 0 && (
+              <div className="ml-filter-warnings">
+                ⚠️ Certains filtres n'ont pas été appliqués :
+                <ul>
+                  {filterWarnings.map((w, i) => (
+                    <li key={i}>{w}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <div className="ml-search-bar">
               <Search className="ml-search-icon" size={18} />
               <input
