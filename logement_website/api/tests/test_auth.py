@@ -51,6 +51,9 @@ class AuthTest(APITestCase):
         response = self.client.post("/api/user/register/", data, format="json")
         self.assertEqual(response.status_code, 400)
 
+    #def test_register_invalid_email(self):
+    #def test_register_invalid_password(self):
+
     def test_login_success(self):
         response = self.client.post(
             "/api/token/",
