@@ -42,16 +42,16 @@ cypress-tests:
     - apt-get install -y python3 python3-pip python3-venv netcat-openbsd
     - apt-get install -y libgtk2.0-0 libgtk-3-0 libgbm-dev libnotify-dev libnss3 libxss1 libasound2 libxtst6 xauth xvfb
 
-  # Créer token.js COMPLET pour la CI
-  - |
-    cat > frontend/src/token.js << 'EOF'
-    export const ACCESS_TOKEN = "access_token";
-    export const REFRESH_TOKEN = "refresh_token";
-    export const GOOGLE_ACCESS_TOKEN = "google_access_token";
-    export const GOOGLE_CLIENT_ID = "fake-client-id-for-ci";
-    export const STRIPE_PUBLIC_KEY = "pk_test_fake_key_for_ci";
-    EOF
-      
+    # Créer token.js pour la CI
+    - |
+      cat > frontend/src/token.js << 'EOF'
+      export const ACCESS_TOKEN = "access_token";
+      export const REFRESH_TOKEN = "refresh_token";
+      export const GOOGLE_ACCESS_TOKEN = "google_access_token";
+      export const GOOGLE_CLIENT_ID = "fake-client-id-for-ci";
+      export const STRIPE_PUBLIC_KEY = "pk_test_fake_key_for_ci";
+      EOF
+    
     # Python / Django (Python 3.11 dans bookworm)
     - python3 --version  # devrait afficher 3.11
     - python3 -m venv /venv
