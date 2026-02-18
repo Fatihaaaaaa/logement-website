@@ -84,9 +84,9 @@ cypress-tests:
     - kill $DJANGO_PID $VITE_PID 2>/dev/null || true
 
   artifacts:
-    when: always   # récupérer les screenshots/vidéos même en cas d'échec
+    when: on_failure   # screenshots/vidéos en cas d'échec
     paths:
       - frontend/cypress/screenshots/
       - frontend/cypress/videos/
-    expire_in: 7 days
+    expire_in: 2 days
 
