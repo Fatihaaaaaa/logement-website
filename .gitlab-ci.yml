@@ -25,11 +25,7 @@ django-tests:
   script:
     - cd logement_website
     - python manage.py test
-  only:
-    - merge_requests
-    - main
-    - develop
-
+  
 # ═══════════════════════════════════════════════════════════════════
 # STAGE 2 — Specs Cypress (Django + Vite démarrés en arrière-plan)
 # ═══════════════════════════════════════════════════════════════════
@@ -94,7 +90,3 @@ cypress-tests:
       - frontend/cypress/videos/
     expire_in: 7 days
 
-  only:
-    - merge_requests
-    - main
-    - develop
