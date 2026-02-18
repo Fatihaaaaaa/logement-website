@@ -25,68 +25,61 @@ django-tests:
   script:
     - cd logement_website
     - python manage.py test
-  
+
 # ═══════════════════════════════════════════════════════════════════
 # STAGE 2 — Specs Cypress (Django + Vite démarrés en arrière-plan)
 # ═══════════════════════════════════════════════════════════════════
+
 cypress-tests:
   stage: test-frontend
-  image: cypress/included:15.10.0   # image officielle Cypress avec Chrome inclus
+  image: cypress/included:15.10.0
   services:
     - postgres:15
   variables:
-    # URL que Cypress utilisera pour joindre le front
     CYPRESS_BASE_URL: "http://localhost:5173"
+  
   before_script:
-    # ── Python / Django ──
-    - apt-get update -qq && apt-get install -y python3 python3-pip python3-venv
+    # Python / Django
+    - apt-get update -qq && apt-get install -y python3 python3-pip python3-venv netcat-openbsd
     - python3 -m venv /venv
     - /venv/bin/pip install --upgrade pip
     - /venv/bin/pip install -r requirements.txt
-
-    # ── Node / frontend ──
-    - cd frontend
-    - npm ci
-    - cd ..
-
+    # Node / frontend
+    - cd frontend && npm ci && cd ..
+  
   script:
-    # 1. Démarrer Django en arrière-plan
-    - |
-      cd logement_website
-      /venv/bin/python manage.py migrate --run-syncdb
-      /venv/bin/python manage.py runserver 0.0.0.0:8000 &
-      DJANGO_PID=$!
-      cd ..
-
-    # 2. Démarrer Vite preview en arrière-plan
-    - |
-      cd frontend
-      npm run build
-      npm run preview -- --port 5173 --host &
-      VITE_PID=$!
-      cd ..
-
-    # 3. Attendre que les deux serveurs soient prêts
-    - |
-      echo "Attente Django (port 8000)..."
-      timeout 30 sh -c 'until nc -z localhost 8000; do sleep 1; done'
-      echo "Django prêt ✓"
-
-      echo "Attente Vite (port 5173)..."
-      timeout 30 sh -c 'until nc -z localhost 5173; do sleep 1; done'
-      echo "Vite prêt ✓"
-
+    # 1. Démarrer Django
+    - cd logement_website
+    - /venv/bin/python manage.py migrate --run-syncdb
+    - /venv/bin/python manage.py runserver 0.0.0.0:8000 > /dev/null 2>&1 &
+    - DJANGO_PID=$!
+    - cd ..
+    
+    # 2. Démarrer Vite
+    - cd frontend
+    - npm run build
+    - npm run preview -- --port 5173 --host > /dev/null 2>&1 &
+    - VITE_PID=$!
+    - cd ..
+    
+    # 3. Attendre que les serveurs soient prêts
+    - echo "Attente Django (port 8000)..."
+    - timeout 60 sh -c 'until nc -z localhost 8000; do sleep 1; done' || (echo "Django timeout" && exit 1)
+    - echo "Django prêt ✓"
+    - echo "Attente Vite (port 5173)..."
+    - timeout 60 sh -c 'until nc -z localhost 5173; do sleep 1; done' || (echo "Vite timeout" && exit 1)
+    - echo "Vite prêt ✓"
+    
     # 4. Lancer Cypress
-    - cd frontend && npx cypress run --config baseUrl=$CYPRESS_BASE_URL
-
+    - cd frontend
+    - npx cypress run --browser chrome
+  
   after_script:
-    # Nettoyage (optionnel, GitLab le fait de toute façon)
     - kill $DJANGO_PID $VITE_PID 2>/dev/null || true
-
+  
   artifacts:
-    when: on_failure   # screenshots/vidéos en cas d'échec
+    when: on_failure  # seulement en cas d'échec
     paths:
       - frontend/cypress/screenshots/
       - frontend/cypress/videos/
-    expire_in: 2 days
-
+    expire_in: 7 days
