@@ -32,20 +32,59 @@ django-tests:
 
 cypress-tests:
   stage: test-frontend
-  image: cypress/included:15.10.0
+  image: node:20-bullseye   # ✅ Image Node au lieu de cypress/included
   services:
     - postgres:15
   
   before_script:
-    - apt-get update -qq && apt-get install -y python3 python3-pip python3-venv netcat-openbsd
+    # Installation des dépendances système
+    - apt-get update -qq
+    - apt-get install -y python3 python3-pip python3-venv netcat-openbsd
+    - apt-get install -y libgtk2.0-0 libgtk-3-0 libgbm-dev libnotify-dev libnss3 libxss1 libasound2 libxtst6 xauth xvfb
+    
+    # Python / Django
     - python3 -m venv /venv
     - /venv/bin/pip install --upgrade pip
     - /venv/bin/pip install -r requirements.txt
-    - cd frontend && npm ci && cd ..
-    - chmod +x ci/run-e2e-tests.sh
+    
+    # Node / Cypress
+    - cd frontend
+    - npm ci
+    - npx cypress install  # ✅ Installation explicite de Cypress
+    - npx cypress verify
+    - cd ..
   
   script:
-    - ./ci/e2etest.sh
+    # Migration Django
+    - cd logement_website
+    - /venv/bin/python manage.py migrate --run-syncdb
+    - cd ..
+    
+    # Démarrage Django en arrière-plan
+    - /venv/bin/python logement_website/manage.py runserver 0.0.0.0:8000 > /tmp/django.log 2>&1 &
+    - DJANGO_PID=$!
+    
+    # Build + démarrage Vite
+    - cd frontend
+    - npm run build
+    - npm run preview -- --port 5173 --host > /tmp/vite.log 2>&1 &
+    - VITE_PID=$!
+    
+    # Attente Django
+    - echo "Attente Django..."
+    - timeout 60 sh -c 'until nc -z localhost 8000; do sleep 1; done' || (echo "Django timeout" && cat /tmp/django.log && exit 1)
+    - echo "✓ Django prêt"
+    
+    # Attente Vite
+    - echo "Attente Vite..."
+    - timeout 60 sh -c 'until nc -z localhost 5173; do sleep 1; done' || (echo "Vite timeout" && cat /tmp/vite.log && exit 1)
+    - echo "✓ Vite prêt"
+    
+    # Lancement Cypress
+    - npx cypress run --browser chrome --config baseUrl=http://localhost:5173
+    
+    # Cleanup
+    - kill $DJANGO_PID $VITE_PID 2>/dev/null || true
   
   artifacts:
     when: on_failure
