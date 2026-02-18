@@ -92,7 +92,7 @@ cypress-tests:
     - echo "✓ Vite prêt"
     
     # Lancement Cypress
-    - npx cypress run --browser chrome --config baseUrl=http://localhost:5173
+    - npx cypress run --config baseUrl=http://localhost:5173
     
     # Cleanup
     - kill $DJANGO_PID $VITE_PID 2>/dev/null || true
