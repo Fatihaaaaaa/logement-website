@@ -32,7 +32,7 @@ django-tests:
 
 cypress-tests:
   stage: test-frontend
-  image: node:20-bullseye   # ✅ Image Node au lieu de cypress/included
+  image: node:20-bookworm  # ✅ bookworm = Debian 12 avec Python 3.11
   services:
     - postgres:15
   
@@ -42,7 +42,8 @@ cypress-tests:
     - apt-get install -y python3 python3-pip python3-venv netcat-openbsd
     - apt-get install -y libgtk2.0-0 libgtk-3-0 libgbm-dev libnotify-dev libnss3 libxss1 libasound2 libxtst6 xauth xvfb
     
-    # Python / Django
+    # Python / Django (Python 3.11 dans bookworm)
+    - python3 --version  # devrait afficher 3.11
     - python3 -m venv /venv
     - /venv/bin/pip install --upgrade pip
     - /venv/bin/pip install -r requirements.txt
@@ -50,10 +51,10 @@ cypress-tests:
     # Node / Cypress
     - cd frontend
     - npm ci
-    - npx cypress install  # ✅ Installation explicite de Cypress
+    - npx cypress install
     - npx cypress verify
     - cd ..
-  
+    
   script:
     # Migration Django
     - cd logement_website
