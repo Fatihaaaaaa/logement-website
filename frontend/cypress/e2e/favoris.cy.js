@@ -43,7 +43,7 @@ describe('Test des favoris', () => {
 
     // Le popup s'ouvre — attendre qu'il soit visible
     // Adapter le sélecteur au nom réel de ta modal/popup
-    cy.get('[data-testid="ml-detail"]', {
+    cy.get('[data-testid="annonce-detail"]', {
       timeout: 8000,
     }).should('be.visible');
 
@@ -55,7 +55,7 @@ describe('Test des favoris', () => {
       .click();
   };
 
-  Cypress.on('uncaught:exception', (err) => {
+Cypress.on('uncaught:exception', (err) => {
   if (err.message.includes('_leaflet_pos')) {
     return false; // empêche Cypress de faire échouer le test
   }

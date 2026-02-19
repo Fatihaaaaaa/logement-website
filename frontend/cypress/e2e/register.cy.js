@@ -1,5 +1,12 @@
 import { generate } from '../support/utils'
 
+Cypress.on('uncaught:exception', (err) => {
+  if (err.message.includes('_leaflet_pos')) {
+    return false; // empêche Cypress de faire échouer le test
+  }
+});
+
+
 describe('inscription nouvel utilisateur', () => {
 	it('should work for a typical user', () => {
 		const user = generate.user()

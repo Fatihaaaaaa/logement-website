@@ -69,6 +69,7 @@ cypress-tests:
     # Migration Django
     - cd logement_website
     - /venv/bin/python manage.py migrate --run-syncdb
+    - /venv/bin/python manage.py loaddata annonces
     - cd ..
     
     # Démarrage Django en arrière-plan
