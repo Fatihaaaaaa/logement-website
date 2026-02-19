@@ -15,3 +15,8 @@
 
 // Import commands.js using ES2015 syntax:
 import './commands'
+
+
+after(() => {
+  cy.request('DELETE', 'http://localhost:8000/api/test/cleanup/');
+});

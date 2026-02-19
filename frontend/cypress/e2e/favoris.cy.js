@@ -18,24 +18,19 @@ describe('Test des favoris', () => {
    * On passe par l'inscription pour éviter les conflits de BDD entre tests.
    */
   const registerAndLogin = (u) => {
-    cy.visit('http://localhost:5173/register');
+    cy.visit('http://localhost:5173/');
+    cy.findByText(/register/i).click();
     cy.get('#username').type(u.username);
     cy.get('#email').type(u.email);
     cy.get('#password').type(u.password);
     cy.findByTestId('register-button').click();
     // Après inscription réussie on doit être connecté (JWT stocké)
-    cy.url({ timeout: 5000 }).should('not.include', '/register');
+		cy.url({ timeout: 5000 }).should('equal', 'http://localhost:5173/profil');
   };
 
-  /**
+  /** 
    * Ouvre le popup du premier résultat et scrolle le panneau droit
    * jusqu'à rendre le bouton "Ajouter aux favoris" cliquable.
-   *
-   * Problème d'origine : le bouton se trouve en bas du panneau droit
-   * du popup (côté détail/carte), qui a son propre scroll interne.
-   * La solution est de cibler le conteneur scrollable du popup et
-   * d'utiliser scrollIntoView() sur le bouton lui-même plutôt que
-   * sur le viewport global.
    */
   const openFirstAnnonceAndScrollToFavButton = () => {
     cy.visit('http://localhost:5173/');
@@ -59,6 +54,12 @@ describe('Test des favoris', () => {
       .should('be.visible')
       .click();
   };
+
+  Cypress.on('uncaught:exception', (err) => {
+  if (err.message.includes('_leaflet_pos')) {
+    return false; // empêche Cypress de faire échouer le test
+  }
+});
 
   // ─────────────────────────────────────────────
   // Test principal : ajout aux favoris

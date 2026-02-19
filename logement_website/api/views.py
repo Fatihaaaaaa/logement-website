@@ -6,6 +6,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
+from django.conf import settings
 
 from rest_framework import generics, viewsets, permissions, status
 from rest_framework.permissions import IsAuthenticated, AllowAny
@@ -24,39 +25,16 @@ from .serializers import UserSerializer, AnnonceSerializer, FavoriteSerializer
 
 User = get_user_model()
 
+@csrf_exempt
+def cleanup_test_users(request):
+    if not settings.DEBUG:
+        return JsonResponse({'error': 'forbidden'}, status=403)
+    deleted, _ = User.objects.filter(username__startswith='testuser').delete()
+    return JsonResponse({'deleted': deleted})
+
 # =========================
 # Annonces
 # =========================
-"""class AnnonceViewSet(viewsets.ModelViewSet):
-    queryset = Annonce.objects.all()
-    serializer_class = AnnonceSerializer
-    permission_classes = [permissions.AllowAny]
-
-    def get_queryset(self):
-        queryset = Annonce.objects.all()
-
-        ville = self.request.query_params.get("ville")
-        prix_min = self.request.query_params.get("prix_min")
-        prix_max = self.request.query_params.get("prix_max")
-        surface_min = self.request.query_params.get("surface_min")
-        surface_max = self.request.query_params.get("surface_max")
-        pieces = self.request.query_params.get("pieces")
-
-        if ville:
-            queryset = queryset.filter(ville__icontains=ville)
-        if prix_min:
-            queryset = queryset.filter(prix__gte=int(prix_min))
-        if prix_max:
-            queryset = queryset.filter(prix__lte=int(prix_max))
-        if surface_min:
-            queryset = queryset.filter(surface__gte=int(surface_min))
-        if surface_max:
-            queryset = queryset.filter(surface__lte=int(surface_max))
-        if pieces:
-            queryset = queryset.filter(pieces=int(pieces))
-
-        return queryset
-"""
 
 class AnnonceViewSet(viewsets.ModelViewSet):
     queryset = Annonce.objects.all()

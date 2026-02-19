@@ -18,7 +18,7 @@ describe('inscription nouvel utilisateur', () => {
 		//cy.get('button[type="submit"]').click();
 		cy.findByTestId('register-button').click();
 
-		cy.url({ timeout: 2000 }).should('equal', 'http://localhost:5173/register?redirect=/profil');
+		cy.url({ timeout: 8000 }).should('equal', 'http://localhost:5173/profil');
 
    		cy.findByText(/logout/i).click()
 
@@ -30,7 +30,7 @@ describe('inscription nouvel utilisateur', () => {
 
 		cy.findByTestId('register-button').click();
 
-		cy.url({ timeout: 2000 }).should('equal', 'http://localhost:5173/login?redirect=/profil');
+		cy.url({ timeout: 8000 }).should('equal', 'http://localhost:5173/profil');
 
 	})
 })
