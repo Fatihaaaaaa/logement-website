@@ -1,0 +1,27 @@
+services:
+  frontend:
+    build: frontend
+    ports:
+      - 8080:8080
+
+  backend:
+    build: logement_website
+    restart: on-failure:3
+    ports:
+      - 8000:8000
+    depends_on:
+      - database
+
+  database:
+    image: postgis/postgis:18-3.6
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: password
+      POSTGRES_USER: logement_website
+    volumes:
+      - db-data:/var/lib/postgresql
+    ports:
+      - 9001:5432
+
+volumes:
+  db-data:

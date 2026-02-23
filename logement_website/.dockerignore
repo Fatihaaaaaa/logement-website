@@ -1,0 +1,6 @@
+Dockerfile
+.dockerignore
+.venv
+**/__pycache__/**
+db.sqlite3
+data.json.bak
