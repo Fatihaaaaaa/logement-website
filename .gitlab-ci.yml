@@ -21,7 +21,7 @@ django-tests:
     - postgres:15
   before_script:
     - pip install --upgrade pip
-    - pip install -r requirements.txt
+    - pip install -r logement_website/requirements.txt
   script:
     - cd logement_website
     - python manage.py test
@@ -56,7 +56,7 @@ cypress-tests:
     - python3 --version  # devrait afficher 3.11
     - python3 -m venv /venv
     - /venv/bin/pip install --upgrade pip
-    - /venv/bin/pip install -r requirements.txt
+    - /venv/bin/pip install -r logement_website/requirements.txt
     
     # Node / Cypress
     - cd frontend
