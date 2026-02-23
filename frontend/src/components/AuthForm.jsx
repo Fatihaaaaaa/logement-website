@@ -80,8 +80,8 @@ const AuthForm = ({ method }) => {
         {success && <div className="success-message">{success}</div>}
 
         <div className="form-group">
-          <label>Nom d'utilisateur:</label>
-          <input
+          <label for="username">Nom d'utilisateur:</label>
+          <input id="username"
             type="text"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
@@ -92,8 +92,8 @@ const AuthForm = ({ method }) => {
 
         {method === "register" && (
           <div className="form-group">
-            <label>Email:</label>
-            <input
+            <label for="email">Email:</label>
+            <input id="email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -104,8 +104,8 @@ const AuthForm = ({ method }) => {
         )}
 
         <div className="form-group">
-          <label>Mot de passe:</label>
-          <input
+          <label for="password">Mot de passe:</label>
+          <input id="password"
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -114,7 +114,7 @@ const AuthForm = ({ method }) => {
           />
         </div>
 
-        <button type="submit" className="form-button" disabled={loading}>
+        <button type="submit" className="form-button" disabled={loading} data-testid="register-button">
           {loading
             ? "Traitement en cours..."
             : method === "register"

@@ -1,10 +1,6 @@
 stages:
-  - test
-
-image: python:3.11
-
-services:
-  - postgres:15
+  - test-backend
+  - test-frontend
 
 variables:
   POSTGRES_DB: test_db
@@ -14,13 +10,97 @@ variables:
   DATABASE_URL: postgres://test_user:test_password@postgres:5432/test_db
   DJANGO_SETTINGS_MODULE: logement_website.settings
 
-before_script:
-  - python --version
-  - pip install --upgrade pip
-  - pip install -r logement_website/requirements.txt
+# ═══════════════════════════════════════════════════════════════════
+# STAGE 1 — Tests unitaires Django
+# ═══════════════════════════════════════════════════════════════════
 
-test:
-  stage: test
+django-tests:
+  stage: test-backend
+  image: python:3.11
+  services:
+    - postgres:15
+  before_script:
+    - pip install --upgrade pip
+    - pip install -r requirements.txt
   script:
     - cd logement_website
     - python manage.py test
+
+# ═══════════════════════════════════════════════════════════════════
+# STAGE 2 — Specs Cypress (Django + Vite démarrés en arrière-plan)
+# ═══════════════════════════════════════════════════════════════════
+
+cypress-tests:
+  stage: test-frontend
+  image: node:20-bookworm  # bookworm = Debian 12 avec Python 3.11
+  services:
+    - postgres:15
+  
+  before_script:
+    # Installation des dépendances système
+    - apt-get update -qq
+    - apt-get install -y python3 python3-pip python3-venv netcat-openbsd
+    - apt-get install -y libgtk2.0-0 libgtk-3-0 libgbm-dev libnotify-dev libnss3 libxss1 libasound2 libxtst6 xauth xvfb
+
+    # Créer token.js pour la CI
+    - |
+      cat > frontend/src/token.js << 'EOF'
+      export const ACCESS_TOKEN = "access_token";
+      export const REFRESH_TOKEN = "refresh_token";
+      export const GOOGLE_ACCESS_TOKEN = "google_access_token";
+      export const GOOGLE_CLIENT_ID = "fake-client-id-for-ci";
+      export const STRIPE_PUBLIC_KEY = "pk_test_fake_key_for_ci";
+      EOF
+    
+    # Python / Django (Python 3.11 dans bookworm)
+    - python3 --version  # devrait afficher 3.11
+    - python3 -m venv /venv
+    - /venv/bin/pip install --upgrade pip
+    - /venv/bin/pip install -r requirements.txt
+    
+    # Node / Cypress
+    - cd frontend
+    - npm ci
+    - npx cypress install
+    - npx cypress verify
+    - cd ..
+    
+  script:
+    # Migration Django
+    - cd logement_website
+    - /venv/bin/python manage.py migrate --run-syncdb
+    - /venv/bin/python manage.py loaddata annonces
+    - cd ..
+    
+    # Démarrage Django en arrière-plan
+    - /venv/bin/python logement_website/manage.py runserver 0.0.0.0:8000 > /tmp/django.log 2>&1 &
+    - DJANGO_PID=$!
+    
+    # Build + démarrage Vite
+    - cd frontend
+    - npm run build
+    - npm run preview -- --port 5173 --host > /tmp/vite.log 2>&1 &
+    - VITE_PID=$!
+    
+    # Attente Django
+    - echo "Attente Django..."
+    - timeout 60 sh -c 'until nc -z localhost 8000; do sleep 1; done' || (echo "Django timeout" && cat /tmp/django.log && exit 1)
+    - echo "✓ Django prêt"
+    
+    # Attente Vite
+    - echo "Attente Vite..."
+    - timeout 60 sh -c 'until nc -z localhost 5173; do sleep 1; done' || (echo "Vite timeout" && cat /tmp/vite.log && exit 1)
+    - echo "✓ Vite prêt"
+    
+    # Lancement Cypress
+    - npx cypress run --config baseUrl=http://localhost:5173
+    
+    # Cleanup
+    - kill $DJANGO_PID $VITE_PID 2>/dev/null || true
+  
+  artifacts:
+    when: on_failure
+    paths:
+      - frontend/cypress/screenshots/
+      - frontend/cypress/videos/
+    expire_in: 7 days

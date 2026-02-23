@@ -287,7 +287,7 @@ const Profile = () => {
               ) : (
                 <div className="fav-grid">
                   {favorites.map((annonce) => (
-                    <div key={annonce.id} className="fav-card">
+                    <div key={annonce.id} className="fav-card" data-testid="favori-item">
                       <div className="fav-img-container">
                         <img
                           src={getAnnonceThumb(annonce)}

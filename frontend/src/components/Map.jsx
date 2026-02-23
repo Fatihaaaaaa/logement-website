@@ -326,7 +326,7 @@ const Map = ({
   isModalOpen = false,
 }) => {
   return (
-    <div className={`map-container ${className}`} style={style}>
+    <div className={`map-container ${className}`} data-testid="map-container" style={style}>
       <MapContainer
         center={position}
         zoom={zoom}
