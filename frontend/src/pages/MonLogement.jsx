@@ -417,6 +417,7 @@ const MonLogement = () => {
 
             <button
               className="ml-sort-button"
+              data-testid="sort-select"
               onClick={() => setSortOrder(sortOrder === "newest" ? "oldest" : "newest")}
               title={sortOrder === "newest" ? "Trier du plus ancien au plus récent" : "Trier du plus récent au plus ancien"}
             >

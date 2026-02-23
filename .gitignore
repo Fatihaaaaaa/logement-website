@@ -145,3 +145,4 @@ frontend/src/token.js
 
 
 node_modules/
+frontend/cypress/e2e/filters.cy.js
