@@ -148,7 +148,6 @@ class FavoriteToggleView(APIView):
         return Response({"detail": "already_exists"}, status=status.HTTP_200_OK)
 
     def delete(self, request, annonce_id):
-        print(request.user, annonce_id)
         fav = Favorite.objects.filter(user=request.user, annonce_id=annonce_id).first()
         if not fav:
             return Response({"detail": "not_found"}, status=status.HTTP_404_NOT_FOUND)

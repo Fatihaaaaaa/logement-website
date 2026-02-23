@@ -99,10 +99,9 @@ class FavoritesViewTest(APITestCase):
 
     def test_delete_favorite(self):
         favorite = Favorite.objects.create(user=self.user, annonce=self.annonce)
-        url = reverse("favorite-toggle", args=[favorite.id])  # URL pour supprimer un favori
+        url = reverse("favorite-toggle", args=[favorite.annonce.id])  # URL pour supprimer un favori
         response = self.client.delete(url)
 
-        print(Favorite.objects.all())
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
         self.assertEqual(Favorite.objects.count(), 0)
 
