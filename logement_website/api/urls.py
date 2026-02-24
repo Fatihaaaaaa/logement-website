@@ -1,4 +1,5 @@
 from django.urls import path, include
+from django.conf import settings
 from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
@@ -11,6 +12,7 @@ from .views import (
     FavoritesListView,
     FavoriteToggleView,
     AroundPOIView,
+    cleanup_test_users,
 )
 
 router = DefaultRouter()
@@ -37,3 +39,8 @@ urlpatterns = [
     # ✅ PMR POI
     path("pois/around/", AroundPOIView.as_view(), name="pois-around"),
 ]
+
+if settings.DEBUG:
+    urlpatterns += [
+        path('test/cleanup/', cleanup_test_users, name='cleanup_test_users'),
+    ]

@@ -67,3 +67,18 @@
 .read-the-docs {
   color: #888;
 }
+
+
+.ml-filter-warnings {
+  background: #fff8e1;
+  border: 1px solid #f59e0b;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 0.88rem;
+  color: #92400e;
+  margin-bottom: 12px;
+}
+.ml-filter-warnings ul {
+  margin: 6px 0 0 16px;
+  padding: 0;
+}

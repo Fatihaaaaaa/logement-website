@@ -1,3 +1,5 @@
+import os
+
 from pathlib import Path
 from datetime import timedelta
 
@@ -85,10 +87,10 @@ WSGI_APPLICATION = "logement_website.wsgi.application"
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
-        "NAME": "logement_website",
-        "USER": "logement_website",
-        "PASSWORD": "password",
-        "HOST": "database",
+        "NAME": os.getenv("POSTGRES_DB", "logement_website"),
+        "USER": os.getenv("POSTGRES_USER", "logement_website"),
+        "PASSWORD": os.getenv("POSTGRES_PASSWORD", "password"),
+        "HOST": os.getenv("DB_HOST", "database"),
         "PORT": "5432",
     }
 }

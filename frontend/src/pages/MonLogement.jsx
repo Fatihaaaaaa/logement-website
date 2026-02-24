@@ -30,6 +30,7 @@ const MonLogement = () => {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [sortOrder, setSortOrder] = useState("newest"); // newest | oldest
+  const [filterWarnings, setFilterWarnings] = useState([]);
 
   // Modal "Voir plus"
   const [selectedAnnonce, setSelectedAnnonce] = useState(null);
@@ -287,7 +288,7 @@ const MonLogement = () => {
 
     const url = query ? `/api/annonces/?${query}` : "/api/annonces/";
 
-    api
+    /*api
       .get(url)
       .then((res) => {
         setAnnonces(res.data || []);
@@ -297,7 +298,21 @@ const MonLogement = () => {
         console.error("Erreur annonces:", err);
         setLoading(false);
       });
-  }, [location.state]);
+  }, [location.state]);*/
+
+    api.get(url)
+      .then((res) => {
+        // ✅ Avant : res.data était un tableau
+        // ✅ Maintenant : res.data = { results: [...], warnings: [...] }
+        setAnnonces(res.data.results || []);
+        setFilterWarnings(res.data.warnings || []);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error("Erreur annonces:", err);
+        setLoading(false);
+      });
+    }, [location.state]);
 
   // ===== UI helpers POI =====
   const pmrLabel = (wheelchair) => {
@@ -379,6 +394,16 @@ const MonLogement = () => {
           </div>
 
           <div className="ml-search-container">
+            {filterWarnings.length > 0 && (
+              <div className="ml-filter-warnings">
+                ⚠️ Certains filtres n'ont pas été appliqués :
+                <ul>
+                  {filterWarnings.map((w, i) => (
+                    <li key={i}>{w}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <div className="ml-search-bar">
               <Search className="ml-search-icon" size={18} />
               <input
@@ -392,6 +417,7 @@ const MonLogement = () => {
 
             <button
               className="ml-sort-button"
+              data-testid="sort-select"
               onClick={() => setSortOrder(sortOrder === "newest" ? "oldest" : "newest")}
               title={sortOrder === "newest" ? "Trier du plus ancien au plus récent" : "Trier du plus récent au plus ancien"}
             >
@@ -418,7 +444,7 @@ const MonLogement = () => {
                     key={annonce.id}
                     className={`ml-annonce-card ${mapExpanded ? "ml-annonce-minimized" : ""}`}
                   >
-                    <div className="ml-annonce-img-container">
+                    <div className="ml-annonce-img-container" data-testid="annonce-card">
                       <img
                         src={images[0]}
                         alt={annonce.titre}
@@ -459,12 +485,13 @@ const MonLogement = () => {
         </div>
 
         <div className={`ml-map-panel ${mapExpanded ? "ml-map-expanded" : ""}`}>
-          <Card className="ml-map-card">
+          <Card className="ml-map-card" data-testid="unique-card">
             <div className="ml-map-header">
               <h3 className="ml-map-title">Carte des logements</h3>
 
               <button
                 className="ml-expand-button"
+                data-testid="expand-map-button"
                 onClick={toggleMapSize}
                 title={mapExpanded ? "Réduire la carte" : "Agrandir la carte"}
               >
@@ -502,8 +529,8 @@ const MonLogement = () => {
 
       {selectedAnnonce && (
         <div className="ml-modal-backdrop" onClick={closeAnnonce}>
-          <div className="ml-modal-with-map" onClick={(e) => e.stopPropagation()}>
-            <button className="ml-modal-close" onClick={closeAnnonce}>
+          <div className="ml-modal-with-map" data-testid="annonce-detail" onClick={(e) => e.stopPropagation()}>
+            <button className="ml-modal-close" data-testid="detail-close" onClick={closeAnnonce}>
               ×
             </button>
 
